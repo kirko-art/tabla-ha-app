@@ -33,6 +33,8 @@ HA = "http://supervisor/core/api"
 PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
 CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment")
+BOX_FIELDS = ("name", "room", "location", "clemas", "note", "status")
+BOX_KEYS = ["id", "name", "room", "location", "clemas", "note", "status", "clema list"]
 DEV_FIELDS = ("label", "poles", "rating", "circuit", "note", "device", "entity", "status")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
@@ -55,9 +57,30 @@ def load():
         return data
     with open(DB, encoding="utf-8") as f:
         data = json.load(f)
+    data.setdefault("boxes", [])
     if ensure_ports(data):
         save(data)
     return data
+
+
+def norm_cl(cl, n):
+    """Clema list: one {what, joins} per clema, exactly n long."""
+    cl = [{"what": str(x.get("what", "")).strip(), "joins": str(x.get("joins", "")).strip()} for x in (cl or []) if isinstance(x, dict)]
+    return (cl + [{"what": "", "joins": ""} for _ in range(n)])[:n]
+
+
+def cl_text(cl):
+    return "\n".join(f"{i}: {x['what']} — {x['joins']}" for i, x in enumerate(cl, 1) if x["what"] or x["joins"])
+
+
+def cl_parse(txt, n):
+    cl = norm_cl([], n)
+    for line in str(txt or "").splitlines():
+        num, _, rest = line.partition(":")
+        if num.strip().isdigit() and 0 < int(num) <= n:
+            what, _, joins = rest.partition("—")
+            cl[int(num) - 1] = {"what": what.strip(), "joins": joins.strip()}
+    return cl
 
 
 PORTS = 24
@@ -106,7 +129,7 @@ def ensure_ports(data):
 def empty():
     rails = [{"id": "A", "name": "Горен ред горе"}, {"id": "B", "name": "Долен ред горе"},
              {"id": "C", "name": "Горен ред доле"}, {"id": "D", "name": "Долен ред доле"}]
-    return {"version": 1, "rails": rails, "cores": [], "devices": []}
+    return {"version": 1, "rails": rails, "cores": [], "devices": [], "boxes": []}
 
 
 def save(data):
@@ -200,6 +223,10 @@ def export_xlsx(data):
     d.append(keys)
     for r in data["devices"]:
         d.append([r.get(k, "") for k in keys])
+    b = wb.create_sheet("Boxes")
+    b.append(BOX_KEYS)
+    for r in data.get("boxes", []):
+        b.append([cl_text(r.get("cl", [])) if k == "clema list" else r.get(k, "") for k in BOX_KEYS])
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
@@ -241,6 +268,17 @@ def import_xlsx(raw, data):
                 d["poles"] = int(d.get("poles") or 1)
                 devs.append(d)
         data["devices"] = devs
+    if "Boxes" in wb.sheetnames:
+        brows = list(wb["Boxes"].iter_rows(values_only=True))
+        bh = [str(h or "").strip() for h in brows[0]]
+        boxes = []
+        for r in brows[1:]:
+            x = {bh[i]: ("" if v is None else v) for i, v in enumerate(r) if i < len(bh) and bh[i]}
+            if x.get("id"):
+                n = int(x.get("clemas") or 0)
+                boxes.append({"id": str(x["id"]), **{k: str(x.get(k, "")) for k in BOX_FIELDS}, "clemas": n,
+                              "status": str(x.get("status") or "unknown"), "cl": cl_parse(x.get("clema list"), n)})
+        data["boxes"] = boxes
     return len(cores)
 
 
@@ -382,6 +420,50 @@ class H(BaseHTTPRequestHandler):
                 if changes:
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": d["id"], "changes": changes})
                 return self.send(200, {"ok": True, "device": d})
+            if p == "box_add":
+                room = str(req.get("room") or "").strip()
+                with lock:
+                    data = load()
+                    ids = {x["id"] for x in data["boxes"]}
+                    n = len(ids) + 1
+                    while f"J-{n}" in ids:
+                        n += 1
+                    b = {"id": f"J-{n}", "name": "", "room": room, "location": "", "clemas": 0, "note": "", "status": "unknown", "cl": []}
+                    same = [x for x in data["boxes"] if x.get("room") == room]
+                    data["boxes"].insert(data["boxes"].index(same[-1]) + 1 if same else len(data["boxes"]), b)
+                    save(data)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"box {room or '—'}", "detail": f"added {b['id']}"})
+                return self.send(200, {"ok": True, "box": b, "boxes": data["boxes"]})
+            if p == "box_remove":
+                with lock:
+                    data = load()
+                    b = next((x for x in data["boxes"] if x["id"] == req["id"]), None)
+                    if not b:
+                        return self.send(404, {"error": "no such box"})
+                    data["boxes"].remove(b)
+                    save(data)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"box {b.get('room') or '—'}",
+                     "detail": f"removed {b.get('name') or b['id']}"})
+                return self.send(200, {"ok": True, "boxes": data["boxes"]})
+            if p == "box":
+                with lock:
+                    data = load()
+                    b = next((x for x in data["boxes"] if x["id"] == req["id"]), None)
+                    if not b:
+                        return self.send(404, {"error": "no such box"})
+                    if "clemas" in req:
+                        req["clemas"] = max(0, min(200, int(req["clemas"] or 0)))
+                    changes = {k: [b.get(k, ""), req[k]] for k in BOX_FIELDS if k in req and str(req[k]) != str(b.get(k, ""))}
+                    for k, (_, v) in changes.items():
+                        b[k] = v if k == "clemas" else str(v).strip()
+                    cl = norm_cl(req["cl"] if "cl" in req else b.get("cl"), int(b.get("clemas") or 0))
+                    if cl != norm_cl(b.get("cl"), int(b.get("clemas") or 0)) and "cl" in req:
+                        changes["clemas list"] = [cl_text(b.get("cl", [])), cl_text(cl)]
+                    b["cl"] = cl
+                    save(data)
+                if changes:
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": b.get("name") or b["id"], "changes": changes})
+                return self.send(200, {"ok": True, "box": b})
             if p == "toggle":
                 eid = req["entity_id"]
                 if eid.split(".")[0] not in ("light", "switch", "input_boolean", "fan"):

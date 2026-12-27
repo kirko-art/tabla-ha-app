@@ -1,3 +1,10 @@
+## 0.1.11
+- New Табела tab "Кутии · junction boxes": boxes grouped by room (HA area) with name, location, клеми count, note and status.
+- Add a box in a room or in another room; remove with ×; all changes logged in History.
+- Edit window per box with an optional list of what each клема joins.
+- "Cables from panel" fills in from cables whose "Cable from…" names the box; "Cable from…" now suggests your boxes.
+- Export/Import include a Boxes sheet.
+
 ## 0.1.10
 - Tapping a network port, breaker, relay or terminal on the map opens the edit window.
 - Clicking a row in the breakers/relays/network tables opens the edit window.

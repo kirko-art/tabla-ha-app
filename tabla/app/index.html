@@ -103,6 +103,12 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1320px;t
 .tt .poles{display:inline-flex;margin:0 10px;border:1px solid var(--ln);border-radius:6px;overflow:hidden}.tt .poles button{border:0;background:none;padding:3px 10px;font-size:12px;color:var(--mu)}.tt .poles button.on{background:var(--ink);color:var(--bg)}
 .tt td.act{text-align:right;padding-right:6px;white-space:nowrap}.tt td.act button{border:0;background:none;color:var(--mu);font-size:15px;width:30px;height:32px;border-radius:4px}.tt td.act button:hover{background:var(--hi);color:var(--ink)}.tt td.act button[data-del]:hover{color:var(--ac)}
 .tt tr.add td{height:40px;padding:0 10px}.tt tr.add button,.newrow{border:1px dashed var(--ln);background:none;border-radius:6px;padding:5px 12px;font-size:13px;color:var(--mu)}.tt tr.add button:hover,.newrow:hover{border-color:var(--mu);color:var(--ink)}
+.hal{font-weight:400;color:#1f6f8b;display:inline-flex;align-items:center;gap:4px;margin-left:4px}.hal.nl{color:var(--mu)}
+.tt td.cabs{padding:3px 10px;vertical-align:middle;white-space:normal}.mc .cabs{white-space:normal}.dvt td{vertical-align:middle}.cabg{border:0;background:var(--hi);border:1px solid var(--ln);border-radius:4px;padding:1px 7px;font-size:12px;margin:2px 4px 2px 0;color:var(--ink)}.cabg:hover{border-color:var(--mu)}
+.numb{display:inline-flex;align-items:center;margin:0 6px;border:1px solid var(--ln);border-radius:6px;overflow:hidden}.numb button{border:0;background:none;width:26px;height:26px;color:var(--mu);font-size:15px}.numb button:hover{background:var(--hi);color:var(--ink)}.tt .numb input{width:40px;height:26px;border:0;text-align:center;padding:0;font-weight:700;font-variant-numeric:tabular-nums}
+.stp{display:inline-flex;align-items:center;border:1px solid var(--ln);border-radius:6px;background:var(--pn)}.stp button{width:36px;height:36px;border:0;background:none;font-size:17px;color:var(--ink)}.stp b{min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+.clt{border:1px solid var(--ln);border-radius:6px;overflow:auto;max-height:300px;background:var(--pn)}.clr{display:grid;grid-template-columns:34px 1fr 1.6fr;border-bottom:1px solid var(--ln)}.clr:last-child{border-bottom:0}.clr b{display:flex;align-items:center;justify-content:center;background:var(--hi);font-size:13px}.clr input{border:0;border-left:1px solid var(--ln);background:none;height:32px;padding:0 8px;font:inherit;font-size:13px;color:var(--ink);min-width:0}.clr input:focus{outline:2px solid var(--ac);outline-offset:-2px}
+input.nr{width:min(460px,100%);border-style:dashed;font:inherit;font-size:13px;background:none;color:var(--ink)}
 .ov{position:fixed;inset:0;background:#1412108c;display:flex;align-items:center;justify-content:center;z-index:20}.ov[hidden]{display:none}
 .md{background:var(--pn);border-radius:12px;width:min(980px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #0005;font-size:14px}
 .mh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ln)}
@@ -158,7 +164,7 @@ textarea.in{min-height:64px;padding:8px 12px;resize:vertical}.in:focus{outline:n
 <aside id="det" aria-live="polite"></aside>
 <div class="ov" id="pop" hidden></div>
 <div class="toast" id="toast"></div>
-<datalist id="ents"></datalist><datalist id="areas"></datalist><datalist id="devs"></datalist>
+<datalist id="ents"></datalist><datalist id="areas"></datalist><datalist id="devs"></datalist><datalist id="boxl"></datalist>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -204,18 +210,18 @@ const TC=[["kind","Kind","kd"],["note","Note","n"],["note2","Note 2","n2"],["en"
 const STC={known:"var(--ink)",check:"#c8371e",unknown:"light-dark(#d4cec6,#5a544d)",confirmed:"#1f6f8b"};
 const FL={check:["To check",c=>c.status=="check","#c8371e"],unknown:["Unknown",c=>c.status=="unknown","transparent"],noent:["No HA entity",c=>!c.entity,""]};
 let view="m",trail="",tf="",sec="t";
-const SECS=[["t","Стеги · terminals"],["breaker","Осигурувачи · breakers"],["relay","Релеи · relays"],["network","Мрежа · network"]];
-const secTabs=()=>`<div class="tabs sect" role="tablist">${SECS.map(([k,n])=>`<button data-sec="${k}" class="${k==sec?"on":""}" role="tab" aria-selected="${k==sec}">${n}<i>${k=="t"?D.cores.length:D.devices.filter(x=>x.group==k).length}</i></button>`).join("")}</div>`;
+const SECS=[["t","Стеги · terminals"],["breaker","Осигурувачи · breakers"],["relay","Релеи · relays"],["network","Мрежа · network"],["box","Кутии · junction boxes"]];
+const secTabs=()=>`<div class="tabs sect" role="tablist">${SECS.map(([k,n])=>`<button data-sec="${k}" class="${k==sec?"on":""}" role="tab" aria-selected="${k==sec}">${n}<i>${k=="t"?D.cores.length:k=="box"?(D.boxes||[]).length:D.devices.filter(x=>x.group==k).length}</i></button>`).join("")}</div>`;
 const inRail=c=>!trail||c.rail==trail;
-function fbar(){if(sec!="t")return dfbar();const base=D.cores.filter(c=>inRail(c)&&hit(c)),shown=tf?base.filter(FL[tf][1]):base;
+function fbar(){if(sec=="box")return bfbar();if(sec!="t")return dfbar();const base=D.cores.filter(c=>inRail(c)&&hit(c)),shown=tf?base.filter(FL[tf][1]):base;
 $("fb").innerHTML=secTabs()+`<div class="tabs" role="tablist">${[["","Сите"],...D.rails.map(r=>[r.id,r.name])].map(([id,n])=>`<button data-rail="${esc(id)}" class="${id==trail?"on":""}" role="tab" aria-selected="${id==trail}">${esc(n)}<i>${D.cores.filter(c=>(!id||c.rail==id)&&hit(c)).length}</i></button>`).join("")}</div>
 ${Object.entries(FL).map(([k,[n,f,c]])=>`<button class="chip${tf==k?" on":""}" data-tf="${k}" aria-pressed="${tf==k}">${c?`<i style="background:${c};${c=="transparent"?"border:1px solid var(--mu)":""}"></i>`:""}${n} · ${base.filter(f).length}</button>`).join("")}
 <span class="cnt">${shown.length==D.cores.length?`${shown.length} terminals`:`${shown.length} of ${D.cores.length} terminals`}</span>`}
 const pill=k=>{const[b,f]=KC[k]||KC[""];return `background-color:${b};color:${f}`};
 function liveBits(e){const st=S[e];return `<span class="dot" data-ld style="background:${ls(e)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span>`}
-function table(){if(sec!="t")return dtable();fbar();if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
+function table(){fillBoxes();if(sec=="box")return btable();if(sec!="t")return dtable();fbar();if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
 const rows=D.cores.filter(c=>inRail(c)&&hit(c)&&(!tf||FL[tf][1](c)));ROWS=rows;let pk=null,h="";const rn=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
-rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="${TC.length+1}"><span class="gh" data-rail="${esc(c.rail)}" data-cab="${esc(c.cable)}"><input class="gi go" data-cf="origin" data-o="${esc(c.origin)}" value="${esc(c.origin)}" placeholder="Cable from…" aria-label="Cable origin" title="Edit cable – applies to all ${all.length} wires"><input class="gi gt" data-cf="ctype" data-o="${esc(c.ctype)}" value="${esc(c.ctype)}" placeholder="type" aria-label="Cable type" title="Cable type"><span>${esc(rn(c.rail))} · терминали ${all[0].term}–${all.at(-1).term}</span></span></td></tr>`}
+rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="${TC.length+1}"><span class="gh" data-rail="${esc(c.rail)}" data-cab="${esc(c.cable)}"><input class="gi go" list="boxl" data-cf="origin" data-o="${esc(c.origin)}" value="${esc(c.origin)}" placeholder="Cable from…" aria-label="Cable origin" title="Edit cable – applies to all ${all.length} wires"><input class="gi gt" data-cf="ctype" data-o="${esc(c.ctype)}" value="${esc(c.ctype)}" placeholder="type" aria-label="Cable type" title="Cable type"><span>${esc(rn(c.rail))} · терминали ${all[0].term}–${all.at(-1).term}</span></span></td></tr>`}
 h+=`<tr class="r" data-r="${esc(c.rail)}" data-t="${c.term}"><td class="k">${esc(c.rail)}<b>${c.term}</b></td>${TC.map(([k])=>{const v=c[k]??"",a=`data-f="${k}" data-row="${i}" data-o="${esc(v)}" aria-label="${k} ${esc(c.rail)}${c.term}"`;
 if(k=="kind")return `<td><select class="pill" ${a} style="${pill(v)}">${KINDS.map(o=>`<option value="${esc(o)}"${o==v?" selected":""}>${o||"—"}</option>`).join("")}</select></td>`;
 if(k=="status")return `<td><div class="stw"><span class="dot" style="background:${STC[v]||STC.unknown}"></span><select ${a}>${STAT.map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select></div></td>`;
@@ -234,7 +240,7 @@ const m=el.closest(".lk")?.querySelector(".m");if(m)m.innerHTML=mark(k,val);
 for(const f of auto){const x=tr.querySelector(`[data-f="${f}"]`);x.value=c[f];x.dataset.o=c[f];x.title=c[f];x.closest(".lk").querySelector(".m").innerHTML=mark(f,c[f]);const xt=x.closest("td");xt.classList.remove("ok");void xt.offsetWidth;xt.classList.add("ok","au")}
 if(k=="entity"){td.dataset.e=val;liveTable()}stats();fbar();void td.offsetWidth;td.classList.add("ok");if(auto.length)toast("Room / device filled in from Home Assistant")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
 $("tw").addEventListener("focusin",e=>{const el=e.target;if(el.dataset.df=="entity")return entList(el.closest("tr").querySelector('[data-df="device"]')?.value.trim()||"");if(el.dataset.f=="entity")entList(el.closest("tr").querySelector('[data-f="device"]').value.trim())});
-$("tw").addEventListener("change",e=>{if(e.target.dataset.df)return devCell(e.target);if(e.target.dataset.rn)return rowRename(e.target);if(e.target.dataset.f)cell(e.target);if(e.target.dataset.cf)cabCell(e.target)});
+$("tw").addEventListener("change",e=>{if(e.target.dataset.bf)return boxCell(e.target);if(e.target.hasAttribute("data-newroom"))return boxAdd(e.target.value.trim());if(e.target.dataset.df)return devCell(e.target);if(e.target.dataset.rn)return rowRename(e.target);if(e.target.dataset.f)cell(e.target);if(e.target.dataset.cf)cabCell(e.target)});
 async function saveCable(rail,cable,body){const r=await api("cable",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rail,cable,...body})});
 for(const x of D.cores)if(x.rail==rail&&String(x.cable)==String(cable)){if("origin" in body)x.origin=body.origin.trim();if("ctype" in body)x.ctype=body.ctype.trim()}return r}
 async function cabCell(el){const g=el.closest(".gh"),td=el.closest("td"),k=el.dataset.cf,v=el.value.trim();if(v==el.dataset.o)return;
@@ -299,21 +305,86 @@ ${d.entity?`<div class="plive"><span class="dot" style="background:${ls(d.entity
 </div></div>
 <div class="mf"><span class="h">Esc close · ‹ › previous / next · Ctrl+Enter save</span><span class="sp"></span><button class="btn" data-x>Cancel</button><button class="btn" data-sn ${next?"":"disabled"}>Save &amp; next ›</button><button class="btn pri" data-sv>Save</button></div></div>`;
 if(P.open)setTimeout(()=>{const q=$("pq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
+// ---- junction boxes ----
+const BOX_F=["name","room","location","clemas","note","status"];
+const BFL={check:["To check",b=>b.status=="check","#c8371e"],unknown:["Unknown",b=>b.status=="unknown","transparent"],nocab:["No cable from panel",b=>!boxCables(b).length,""]};
+let BROWS=[];
+const boxById=id=>(D.boxes||[]).find(x=>x.id==id);
+const clFix=b=>{const n=+b.clemas||0,cl=(b.cl||[]).slice(0,n);while(cl.length<n)cl.push({what:"",joins:""});return cl};
+const low=v=>String(v||"").trim().toLowerCase();
+function boxCables(b){if(!b.name)return[];const m=new Map();for(const c of D.cores)if(low(c.origin)==low(b.name)){const k=c.rail+"|"+c.cable;if(!m.has(k))m.set(k,{rail:c.rail,cable:c.cable,ctype:c.ctype,t:[]});m.get(k).t.push(c.term)}return[...m.values()]}
+const cabTag=(g,long)=>`<button class="cabg" data-ocab="${esc(g.rail+"|"+g.cable)}" title="Open ${esc(g.cable)}">${esc(g.cable||g.rail)}${g.ctype?" · "+esc(g.ctype):""}${long?` · terminals ${esc(g.rail)}${g.t[0]}–${esc(g.rail)}${g.t.at(-1)}`:""}</button>`;
+const bhit=b=>!q||[b.name,b.room,b.location,b.note,...(b.cl||[]).flatMap(x=>[x.what,x.joins])].join(" ").toLowerCase().includes(q);
+function fillBoxes(){$("boxl").innerHTML=(D.boxes||[]).filter(b=>b.name).map(b=>`<option value="${esc(b.name)}">${esc(b.room)}</option>`).join("")}
+function bfbar(){const all=D.boxes||[],base=all.filter(bhit),shown=tf&&BFL[tf]?base.filter(BFL[tf][1]):base,rooms=new Set(all.map(b=>b.room)).size,cl=all.reduce((a,b)=>a+(+b.clemas||0),0);
+$("fb").innerHTML=secTabs()+Object.entries(BFL).map(([k,[n,f,c]])=>`<button class="chip${tf==k?" on":""}" data-tf="${k}" aria-pressed="${tf==k}">${c?`<i style="background:${c};${c=="transparent"?"border:1px solid var(--mu)":""}"></i>`:""}${n} · ${base.filter(f).length}</button>`).join("")+
+`<span class="cnt">${shown.length==all.length?all.length:shown.length+" of "+all.length} box${all.length==1?"":"es"} in ${rooms} room${rooms==1?"":"s"} · ${cl} clema${cl==1?"":"s"}</span>`}
+function btable(){bfbar();fillBoxes();const all=D.boxes||[],f=tf&&BFL[tf]?BFL[tf][1]:()=>true;BROWS=all.filter(b=>bhit(b)&&f(b));
+const rooms=[...new Set(all.map(b=>b.room))];let h="",i=0;
+for(const rm of rooms){const inR=all.filter(b=>b.room==rm),vis=BROWS.filter(b=>b.room==rm);if(!vis.length&&(q||tf))continue;const ar=areaOf(rm);
+h+=`<tr class="g"><td colspan="7"><span class="gh"><b>${esc(rm||"No room")}</b>${ar?`<span class="hal">${LINK} HA area ${esc(ar)}</span>`:rm?'<span class="hal nl">not an HA area</span>':""}<span>${inR.length} box${inR.length==1?"":"es"} · ${inR.reduce((a,b)=>a+(+b.clemas||0),0)} clemas</span></span></td></tr>`;
+for(const b of vis){const r=i++,a=k=>`data-bf="${k}" data-row="${r}" data-o="${esc(b[k]??"")}" aria-label="${k} ${esc(b.name||b.id)}"`,cabs=boxCables(b);
+h+=`<tr class="r" data-id="${esc(b.id)}"><td class="k dk"><input class="lbi" ${a("name")} value="${esc(b.name)}" placeholder="+ name" title="${esc(b.name)}"></td>
+<td><input ${a("location")} value="${esc(b.location)}" placeholder="—" title="${esc(b.location)}"></td>
+<td><span class="numb"><button data-bstep="-1" aria-label="Fewer clemas">−</button><input ${a("clemas")} value="${+b.clemas||0}" inputmode="numeric"><button data-bstep="1" aria-label="More clemas">+</button></span></td>
+<td class="cabs">${cabs.length?cabs.map(g=>cabTag(g)).join(""):'<span class="mu">— not linked</span>'}</td>
+<td><input ${a("note")} value="${esc(b.note)}" placeholder="—" title="${esc(b.note)}"></td>
+<td><div class="stw"><span class="dot" style="background:${STC[b.status]||STC.unknown}"></span><select ${a("status")}>${STAT.map(o=>`<option${o==b.status?" selected":""}>${o}</option>`).join("")}</select></div></td>
+<td class="act"><button data-open title="Open edit window" aria-label="Open ${esc(b.name||b.id)}">⤢</button><button data-del title="Remove" aria-label="Remove ${esc(b.name||b.id)}">×</button></td></tr>`}
+if(!q&&!tf)h+=`<tr class="add"><td colspan="7"><button data-badd="${esc(rm)}">+ Add box in ${esc(rm||"No room")}</button></td></tr>`}
+$("tw").innerHTML=(h?`<table class="tt dvt"><colgroup><col style="width:240px"><col style="width:22%"><col style="width:130px"><col style="width:22%"><col><col style="width:130px"><col style="width:76px"></colgroup><thead><tr><th class="k">Name</th><th>Location</th><th>Клеми</th><th>Cables from panel</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table>`:`<div style="padding:12px" class="mu">${all.length?"Nothing matches.":"No junction boxes yet. Add the first one by room below."}</div>`)+
+(!q&&!tf?`<div style="padding:8px 10px"><input class="newrow nr" data-newroom list="areas" placeholder="+ Add box in another room… (type or pick HA area)" aria-label="Add box in another room"></div>`:"")}
+async function boxPost(id,body){const r=await api("box",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,...body})});Object.assign(boxById(id),r.box);return r.box}
+async function boxCell(el){const tr=el.closest("tr"),td=el.closest("td"),b=boxById(tr.dataset.id),k=el.dataset.bf;let v=el.value.trim();
+if(k=="clemas"){v=String(Math.max(0,parseInt(v)||0));el.value=v}if(k=="status")el.previousElementSibling.style.background=STC[v]||STC.unknown;
+if(!b||String(b[k]??"")==v)return;td.classList.remove("ok","er");
+try{await boxPost(b.id,{[k]:k=="clemas"?+v:v});el.dataset.o=v;el.title=v;if(k=="name"||k=="clemas"){table();return}bfbar();void td.offsetWidth;td.classList.add("ok")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
+async function boxAdd(room){try{const r=await api("box_add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({room:areaOf(room)||room})});D.boxes=r.boxes;tf="";table();
+const ni=$("tw").querySelector(`tr[data-id="${CSS.escape(r.box.id)}"] [data-bf="name"]`);if(ni){ni.focus();ni.scrollIntoView({block:"center"})}toast("Added box in "+(r.box.room||"No room"))}catch(e){toast("Add failed: "+e.message)}}
+async function boxClick(e){const b=e.target.closest("button");const tr=e.target.closest("tr.r"),x=tr&&boxById(tr.dataset.id);
+if(!b){if(x&&!e.target.closest("input,select"))openBoxPop(x);return}
+if(b.dataset.ocab){const [r,cb]=b.dataset.ocab.split("|");const c=D.cores.find(y=>y.rail==r&&y.cable==cb);if(c){ROWS=D.cores.filter(y=>y.rail==r);openPop(c)}return}
+if(b.dataset.bstep&&x){const n=Math.max(0,(+x.clemas||0)+ +b.dataset.bstep);try{await boxPost(x.id,{clemas:n});table()}catch(er){toast("Save failed: "+er.message)}return}
+if(b.hasAttribute("data-open")&&x)return openBoxPop(x);
+if(b.hasAttribute("data-del")&&x){if(!confirm(`Remove junction box ${x.name||x.id}${x.room?" in "+x.room:""}?`))return;try{const r=await api("box_remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id})});D.boxes=r.boxes;toast("Removed "+(x.name||x.id));table()}catch(er){toast("Remove failed: "+er.message)}return}
+if(b.dataset.badd!==undefined)return boxAdd(b.dataset.badd)}
+function openBoxPop(x){if(!BROWS.includes(x))BROWS=D.boxes||[];P={c:x,d:{...x,cl:(x.cl||[]).map(y=>({...y}))},open:"",q:"",kind:"b"};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop();if(matchMedia("(min-width:701px)").matches)setTimeout(()=>$("p-name")?.focus(),0)}
+async function saveBoxPop(){const body={cl:clFix(P.d)};for(const k of BOX_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=k=="clemas"?+P.d[k]||0:String(P.d[k]??"").trim();
+try{await boxPost(P.c.id,body);toast("Saved "+(P.c.name||P.c.id));return true}catch(e){toast("Save failed: "+e.message);return false}}
+function drawBoxPop(){const {c,d}=P,prev=navPop(-1),next=navPop(1),cl=clFix(d),cabs=boxCables(d),sib=(D.boxes||[]).filter(x=>x.room==c.room);
+const inp=(k,l,ph="")=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k]??"")}" placeholder="${ph}"></div>`;
+$("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit junction box ${esc(c.name||c.id)}">
+<div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous box">‹</button><div><div class="t">${esc(d.name||"New junction box")}</div><div class="s">${esc(d.room||"No room")} · ${esc(c.id)} · ${+d.clemas||0} clemas</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next box">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
+<div class="mb"><div class="mc">
+${inp("name","Name","Разводна кутија …")}
+${pickHTML("room","Room · HA area")}
+${inp("location","Location","над врата, 2.1 m")}
+<span class="lab">Клеми · clemas</span><div class="stp"><button data-step="-1" aria-label="Fewer clemas">−</button><b>${+d.clemas||0}</b><button data-step="1" aria-label="More clemas">+</button></div>
+<span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
+${inp("note","Note")}
+</div><div class="mc">
+<span class="lab">Clemas · what each one joins (optional)</span>
+${cl.length?`<div class="clt">${cl.map((x,i)=>`<div class="clr"><b>${i+1}</b><input data-ci="${i}" data-ck="what" value="${esc(x.what)}" placeholder="L / N / PE …" aria-label="Clema ${i+1} what"><input data-ci="${i}" data-ck="joins" value="${esc(x.joins)}" placeholder="from → to" aria-label="Clema ${i+1} joins"></div>`).join("")}</div>`:'<div class="mu" style="font-size:13px">Set the number of clemas with + to list them.</div>'}
+<span class="lab">Cables from panel</span><div class="cabs">${cabs.length?cabs.map(g=>cabTag(g,1)).join(""):`<span class="mu" style="font-size:13px">${d.name?"No panel cable has “Cable from…” = this name yet.":"Give the box a name, then pick it as “Cable from…” on a cable."}</span>`}</div>
+${sib.length>1?`<span class="lab">Same room · ${esc(c.room||"No room")}</span><div class="cabt">${sib.map(x=>`<button data-bgo="${esc(x.id)}" class="${x==c?"on":""}" style="background:var(--pn);width:auto;padding:0 10px" title="${esc(x.location||"")}">${esc(x.name||x.id)}</button>`).join("")}</div>`:""}
+</div></div>
+<div class="mf"><span class="h">Esc close · ‹ › previous / next box · Ctrl+Enter save</span><span class="sp"></span><button class="btn" data-x>Cancel</button><button class="btn" data-sn ${next?"":"disabled"}>Save &amp; next ›</button><button class="btn pri" data-sv>Save</button></div></div>`;
+if(P.open)setTimeout(()=>{const q=$("pq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
 // ---- row popup ----
 let ROWS=[],P=null;
 const coreOf=(r,t)=>D.cores.find(x=>x.rail==r&&x.term==+t);
 const rnm=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
-$("tw").addEventListener("click",e=>{if(sec!="t")return devClick(e);if(e.target.closest("input,select,button"))return;const tr=e.target.closest("tr.r");if(tr)openPop(coreOf(tr.dataset.r,tr.dataset.t))});
+$("tw").addEventListener("click",e=>{if(sec=="box")return boxClick(e);if(sec!="t")return devClick(e);if(e.target.closest("input,select,button"))return;const tr=e.target.closest("tr.r");if(tr)openPop(coreOf(tr.dataset.r,tr.dataset.t))});
 function openPop(c){if(!c)return;P={c,d:{...c},open:"",q:"",kind:"t"};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop();if(matchMedia("(min-width:701px)").matches)setTimeout(()=>$("pop").querySelector("#p-note")?.focus(),0)}
-const CAB_F=["origin","ctype"];function dirty(){return P&&(P.kind=="d"?DEV_F:[...CORE_F,...CAB_F]).some(k=>String(P.d[k]??"")!==String(P.c[k]??""))}
+const CAB_F=["origin","ctype"];function dirty(){if(P&&P.kind=="b")return BOX_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""))||JSON.stringify(clFix(P.d))!==JSON.stringify(clFix(P.c));return P&&(P.kind=="d"?DEV_F:[...CORE_F,...CAB_F]).some(k=>String(P.d[k]??"")!==String(P.c[k]??""))}
 const CORE_F=["note","note2","en","kind","status","room","device","relay","entity","comment"];
-async function savePop(){if(!dirty())return true;if(P.kind=="d")return saveDevPop();const cb={};for(const k of CAB_F)if(String(P.d[k]??"")!==String(P.c[k]??""))cb[k]=String(P.d[k]??"");
+async function savePop(){if(!dirty())return true;if(P.kind=="d")return saveDevPop();if(P.kind=="b")return saveBoxPop();const cb={};for(const k of CAB_F)if(String(P.d[k]??"")!==String(P.c[k]??""))cb[k]=String(P.d[k]??"");
 if(Object.keys(cb).length){try{await saveCable(P.c.rail,P.c.cable,cb)}catch(e){toast("Save failed: "+e.message);return false}}
 if(!CORE_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""))){toast("Cable updated");return true}const body={rail:P.c.rail,term:P.c.term};for(const k of CORE_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=String(P.d[k]??"").trim();
 try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(P.c,r.core);toast(`Saved ${P.c.rail}${P.c.term}`);stats();return true}catch(e){toast("Save failed: "+e.message);return false}}
 function closePop(){$("pop").hidden=true;$("pop").innerHTML="";document.body.style.overflow="";P=null;if(view=="t")table();else draw()}
-async function goPop(c){if(!c||!(await savePop()))return;P={c,d:{...c},open:"",q:"",kind:P.kind};drawPop()}
-function navPop(step){if(P.kind=="d")return DROWS[DROWS.indexOf(P.c)+step];const i=ROWS.indexOf(P.c);const list=i<0?D.cores:ROWS,j=(i<0?D.cores.indexOf(P.c):i)+step;return list[j]}
+async function goPop(c){if(!c||!(await savePop()))return;P={c,d:{...c,cl:(c.cl||[]).map(x=>({...x}))},open:"",q:"",kind:P.kind};drawPop()}
+function navPop(step){if(P.kind=="b")return BROWS[BROWS.indexOf(P.c)+step];if(P.kind=="d")return DROWS[DROWS.indexOf(P.c)+step];const i=ROWS.indexOf(P.c);const list=i<0?D.cores:ROWS,j=(i<0?D.cores.indexOf(P.c):i)+step;return list[j]}
 function pickItems(f){const d=P.d,q=P.q.toLowerCase(),m=x=>!q||x.toLowerCase().includes(q),G=[];
 if(f=="room"){G.push(["Home Assistant areas",R.areas.filter(m).map(a=>({v:a,l:a,s:R.devices.filter(x=>x.area==a).length+" devices"}))])}
 if(f=="device"){const ar=areaOf(d.room),ok=x=>m(x.name+" "+x.area);if(ar)G.push(["In "+ar,R.devices.filter(x=>x.area==ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))]);G.push([ar?"Other devices":"Devices",R.devices.filter(x=>x.area!=ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))])}
@@ -331,13 +402,13 @@ const sub=f=="device"&&linked?(R.devices.find(x=>x.name==linked)||{}).area:f=="e
 const btn=`<button class="pb" data-pk="${f}" aria-expanded="${isO}"><span class="m">${!v?"":linked?LINK:'<i title="Not linked to Home Assistant"></i>'}</span><span class="v">${v?(f=="entity"?`<code>${esc(v)}</code>`:esc(v)):`<span class="ph">Choose ${label.toLowerCase()}…</span>`}</span>${sub?`<small>${esc(sub)}</small>`:""}<span aria-hidden="true">${isO?"▴":"▾"}</span></button>`;
 let list="";if(isO){const G=pickItems(f);list=`<div class="pl"><input id="pq" placeholder="Search…" value="${esc(P.q)}" autocomplete="off" spellcheck="false"><div class="ls">${v?`<button class="o" data-pv=""><span>× Clear</span></button>`:""}${G.map(([h,it])=>`<div class="h">${esc(h)}</div>${it.map(o=>`<button class="o${o.v==v?" a":""}" data-pv="${esc(o.v)}">${o.code?`<code>${esc(o.l)}</code>`:`<span>${esc(o.l)}</span>`}<small>${esc(o.s||"")}</small></button>`).join("")}`).join("")||'<div class="e">No matches</div>'}</div></div>`}
 return `<label class="lab">${label}</label><div class="pk${isO?" open":""}">${btn}${list}</div>`}
-function drawPop(){if(P.kind=="d")return drawDevPop();const {c,d}=P,cab=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable),prev=navPop(-1),next=navPop(1);
+function drawPop(){if(P.kind=="b")return drawBoxPop();if(P.kind=="d")return drawDevPop();const {c,d}=P,cab=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable),prev=navPop(-1),next=navPop(1);
 const inp=(k,l)=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k])}"></div>`;
 const st=d.entity?S[d.entity]:undefined,dom=(d.entity||"").split(".")[0];
 $("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${esc(c.rail)}${c.term}">
 <div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous terminal">‹</button><div><div class="t">${esc(c.rail)}${c.term}${d.note?" · "+esc(d.note):""}</div><div class="s">${esc(rnm(c.rail))} · ${esc(c.origin||"")}${c.ctype?" · "+esc(c.ctype):""}${c.core?" · жила "+esc(c.core):""}</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next terminal">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
 <div class="mb"><div class="mc">
-<div class="g2 cabf">${inp("origin","Cable · all "+cab.length+" wires")}${inp("ctype","Cable type")}</div>
+<div class="g2 cabf">${inp("origin","Cable · all "+cab.length+" wires").replace("<input ",'<input list="boxl" ')}${inp("ctype","Cable type")}</div>
 <span class="lab">Kind</span><div class="chs">${KINDS.filter(Boolean).map(k=>`<button data-kind="${esc(k)}" class="${d.kind==k?"on":""}" style="${pill(k)}" aria-pressed="${d.kind==k}">${esc(k)}</button>`).join("")}</div>
 <span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
 <div class="g2">${inp("note","Note")}${inp("note2","Note 2")}</div><div class="g2">${inp("en","Function (EN)")}${inp("relay","Ch.")}</div>
@@ -349,7 +420,7 @@ ${d.entity?`<div class="plive"><span class="dot" style="background:${ls(d.entity
 </div></div>
 <div class="mf"><span class="h">Esc close · ‹ › previous / next · Ctrl+Enter save</span><span class="sp"></span><button class="btn" data-x>Cancel</button><button class="btn" data-sn ${next?"":"disabled"}>Save &amp; next ›</button><button class="btn pri" data-sv>Save</button></div></div>`;
 if(P.open)setTimeout(()=>{const q=$("pq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
-$("pop").addEventListener("input",e=>{const k=e.target.dataset.pf;if(k){P.d[k]=e.target.value;return}if(e.target.id=="pq"){P.q=e.target.value;const pos=e.target.selectionStart;drawPop();const q=$("pq");if(q){q.focus();q.setSelectionRange(pos,pos)}}});
+$("pop").addEventListener("input",e=>{const ci=e.target.dataset.ci;if(ci!==undefined){P.d.cl=clFix(P.d);P.d.cl[+ci][e.target.dataset.ck]=e.target.value;return}const k=e.target.dataset.pf;if(k){P.d[k]=e.target.value;return}if(e.target.id=="pq"){P.q=e.target.value;const pos=e.target.selectionStart;drawPop();const q=$("pq");if(q){q.focus();q.setSelectionRange(pos,pos)}}});
 $("pop").addEventListener("click",async e=>{const t=e.target;if(t==$("pop")){if(!dirty()||confirm("Discard changes?"))closePop();return}
 const b=t.closest("button");if(!b){if(P.open&&!t.closest(".pk")){P.open="";drawPop()}return}
 if(b.dataset.pk!==undefined){P.open=P.open==b.dataset.pk?"":b.dataset.pk;P.q="";drawPop();return}
@@ -357,6 +428,9 @@ if(b.dataset.pv!==undefined){pickVal(b.closest(".pk").querySelector("[data-pk]")
 if(b.dataset.kind!==undefined){P.d.kind=P.d.kind==b.dataset.kind?"":b.dataset.kind;drawPop();return}
 if(b.dataset.st){P.d.status=b.dataset.st;drawPop();return}
 if(b.dataset.pole){P.d.poles=+b.dataset.pole;drawPop();return}
+if(b.dataset.step){P.d.cl=clFix(P.d);P.d.clemas=Math.max(0,(+P.d.clemas||0)+ +b.dataset.step);P.d.cl=clFix(P.d);drawPop();return}
+if(b.dataset.bgo)return goPop(boxById(b.dataset.bgo));
+if(b.dataset.ocab){const [r,cb]=b.dataset.ocab.split("|");const c=D.cores.find(x=>x.rail==r&&x.cable==cb);if(c&&(await savePop())){ROWS=D.cores.filter(x=>x.rail==r);P=null;openPop(c)}return}
 if(b.dataset.nav)return goPop(navPop(+b.dataset.nav));
 if(b.dataset.go)return goPop(coreOf(P.c.rail,b.dataset.go));
 if(b.dataset.dgo)return goPop(devById(b.dataset.dgo));
@@ -368,7 +442,7 @@ document.addEventListener("keydown",async e=>{if(!P)return;
 if(e.key=="Escape"){e.preventDefault();if(P.open){P.open="";drawPop();return}if(!dirty()||confirm("Discard changes?"))closePop();return}
 if(e.key=="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(await savePop())closePop();return}
 if(e.key=="Enter"&&e.target.id=="pq"){e.preventDefault();const o=$("pop").querySelector(".pl .o[data-pv]:not([data-pv=''])");if(o)pickVal(P.open,o.dataset.pv)}});
-$("tw").addEventListener("keydown",e=>{const el=e.target;if(el.dataset.df||el.dataset.rn){if(e.key=="Escape"){el.value=el.dataset.o;el.blur()}else if(e.key=="Enter"&&el.tagName=="INPUT"){e.preventDefault();const n=el.dataset.df&&$("tw").querySelector(`[data-df="${el.dataset.df}"][data-row="${+el.dataset.row+(e.shiftKey?-1:1)}"]`);if(n){n.focus();n.select?.()}else el.blur()}return}if(!el.dataset.f)return;
+$("tw").addEventListener("keydown",e=>{const el=e.target;if(el.dataset.df||el.dataset.rn||el.dataset.bf){if(e.key=="Escape"){el.value=el.dataset.o;el.blur()}else if(e.key=="Enter"&&el.tagName=="INPUT"){e.preventDefault();const fk=el.dataset.df?"df":"bf",n=el.dataset[fk]&&$("tw").querySelector(`[data-${fk}="${el.dataset[fk]}"][data-row="${+el.dataset.row+(e.shiftKey?-1:1)}"]`);if(n){n.focus();n.select?.()}else el.blur()}return}if(!el.dataset.f)return;
 if(e.key=="Escape"){el.value=el.dataset.o;if(el.dataset.f=="kind")el.style.cssText=pill(el.value);el.blur();return}
 if(e.key!="Enter"||el.tagName!="INPUT")return;e.preventDefault();const n=$("tw").querySelector(`[data-f="${el.dataset.f}"][data-row="${+el.dataset.row+(e.shiftKey?-1:1)}"]`);if(n){n.focus();n.select?.()}else el.blur()});
 $("fb").addEventListener("click",e=>{const sb=e.target.closest("[data-sec]");if(sb){sec=sb.dataset.sec;tf="";table();return}const r=e.target.closest("[data-rail]");if(r){trail=r.dataset.rail;table();return}const f=e.target.closest("[data-tf]");if(f){tf=tf==f.dataset.tf?"":f.dataset.tf;table()}});
