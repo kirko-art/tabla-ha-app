@@ -1,3 +1,11 @@
+## 0.1.12
+- Bridge tags (Мост): terminals with the same tag are physically connected.
+- Табела: new Мост column — pick a tag from the list or type one; each tag gets its own colour.
+- Edit window: tag chips, "+ new tag" (suggests the next free letter), "none", and "Connected with" links to the other terminals.
+- Filter chips per tag, plus a warning chip for tags used on only one terminal.
+- Мапа: coloured stripe and tag under connected terminals; tap a Мост chip to outline one bridge.
+- Export/Import include a Bridge column.
+
 ## 0.1.11
 - New Табела tab "Кутии · junction boxes": boxes grouped by room (HA area) with name, location, клеми count, note and status.
 - Add a box in a room or in another room; remove with ×; all changes logged in History.

@@ -32,14 +32,14 @@ TOKEN = _token()
 HA = "http://supervisor/core/api"
 PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
-CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment")
+CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge")
 BOX_FIELDS = ("name", "room", "location", "clemas", "note", "status")
 BOX_KEYS = ["id", "name", "room", "location", "clemas", "note", "status", "clema list"]
 DEV_FIELDS = ("label", "poles", "rating", "circuit", "note", "device", "entity", "status")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
-        ("Status", "status"), ("Comment", "comment")]
+        ("Status", "status"), ("Comment", "comment"), ("Bridge", "bridge")]
 
 lock = threading.Lock()
 
