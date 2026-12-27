@@ -1,0 +1,254 @@
+"""Табла — small HTTP backend for the Home Assistant app (ingress)."""
+import io
+import json
+import os
+import threading
+import time
+import urllib.request
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+APP = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.environ.get("TABLA_DATA", "/data")
+DB = os.path.join(DATA_DIR, "tabla.json")
+HIST = os.path.join(DATA_DIR, "history.jsonl")
+TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
+HA = "http://supervisor/core/api"
+PORT = 8099
+DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
+CORE_FIELDS = ("note", "note2", "en", "kind", "room", "relay", "entity", "status", "comment")
+DEV_FIELDS = ("label", "rating", "circuit", "note", "entity", "status")
+COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
+        ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
+        ("Tabla_wires_1", "file"), ("Room", "room"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
+        ("Status", "status"), ("Comment", "comment")]
+
+lock = threading.Lock()
+
+
+def load():
+    if not os.path.exists(DB):
+        os.makedirs(DATA_DIR, exist_ok=True)
+        seed = os.path.join(APP, "seed.json")
+        if os.path.exists(seed):
+            with open(seed, encoding="utf-8") as f:
+                data = json.load(f)
+        else:
+            data = empty()
+        save(data)
+        return data
+    with open(DB, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def empty():
+    rails = [{"id": "A", "name": "Горен ред горе"}, {"id": "B", "name": "Долен ред горе"},
+             {"id": "C", "name": "Горен ред доле"}, {"id": "D", "name": "Долен ред доле"}]
+    return {"version": 1, "rails": rails, "cores": [], "devices": []}
+
+
+def save(data):
+    tmp = DB + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+    os.replace(tmp, DB)
+
+
+def log(entry):
+    with open(HIST, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
+def history(n=200):
+    if not os.path.exists(HIST):
+        return []
+    with open(HIST, encoding="utf-8") as f:
+        lines = f.readlines()[-n:]
+    return [json.loads(x) for x in reversed(lines)]
+
+
+def ha(method, path, body=None):
+    if not TOKEN:
+        return None
+    req = urllib.request.Request(HA + path, method=method, data=json.dumps(body).encode() if body is not None else None,
+                                 headers={"Authorization": "Bearer " + TOKEN, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read() or b"null")
+
+
+_cache = {"t": 0, "states": []}
+
+
+def states():
+    if time.time() - _cache["t"] > 1.5:
+        try:
+            _cache["states"] = [s for s in (ha("GET", "/states") or []) if s["entity_id"].split(".")[0] in DOMAINS]
+        except Exception as e:  # HA unreachable: keep last
+            print("states error:", e)
+        _cache["t"] = time.time()
+    return _cache["states"]
+
+
+def export_xlsx(data):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Cores"
+    ws.append([c[0] for c in COLS])
+    for c in ws[1]:
+        c.font = Font(bold=True, color="FFFFFF")
+        c.fill = PatternFill("solid", start_color="1F3A5F")
+    for r in data["cores"]:
+        ws.append([r.get(k, "") for _, k in COLS])
+    ws.freeze_panes = "E2"
+    ws.auto_filter.ref = ws.dimensions
+    d = wb.create_sheet("Devices")
+    keys = ["id", "group", "row", "label", "poles", "rating", "circuit", "note", "entity", "status"]
+    d.append(keys)
+    for r in data["devices"]:
+        d.append([r.get(k, "") for k in keys])
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def import_xlsx(raw, data):
+    from openpyxl import load_workbook
+    wb = load_workbook(io.BytesIO(raw), data_only=True)
+    if "Cores" not in wb.sheetnames:
+        raise ValueError("No sheet named Cores")
+    rows = list(wb["Cores"].iter_rows(values_only=True))
+    head = [str(h or "").strip() for h in rows[0]]
+    alias = {h: k for h, k in COLS}
+    alias.update({"Table": "rail", "Cable origin (printed)": "origin", "Note (merged)": "note", "Note 2 (merged)": "note2",
+                  "Your file (Tabla_wires_1)": "file"})
+    idx = {alias[h]: i for i, h in enumerate(head) if h in alias}
+    if "rail" not in idx or "term" not in idx:
+        raise ValueError("Cores sheet needs Rail and Terminal columns")
+    status_map = {"from sheet": "known", "from sheet – check": "check"}
+    cores = []
+    for r in rows[1:]:
+        if r[idx["rail"]] in (None, "") or r[idx["term"]] in (None, ""):
+            continue
+        c = {k: ("" if r[i] is None else r[i]) for k, i in idx.items()}
+        c["term"] = int(c["term"])
+        c["core"] = int(c.get("core") or 0)
+        c["status"] = status_map.get(c.get("status", ""), c.get("status") or "unknown")
+        for _, k in COLS:
+            c.setdefault(k, "")
+        cores.append(c)
+    data["cores"] = cores
+    if "Devices" in wb.sheetnames:
+        drows = list(wb["Devices"].iter_rows(values_only=True))
+        dh = [str(h or "").strip() for h in drows[0]]
+        devs = []
+        for r in drows[1:]:
+            d = {dh[i]: ("" if v is None else v) for i, v in enumerate(r) if i < len(dh) and dh[i]}
+            if d.get("id"):
+                d["poles"] = int(d.get("poles") or 1)
+                devs.append(d)
+        data["devices"] = devs
+    return len(cores)
+
+
+class H(BaseHTTPRequestHandler):
+    def user(self):
+        return self.headers.get("X-Remote-User-Display-Name") or self.headers.get("X-Remote-User-Name") or "local"
+
+    def send(self, code, body, ctype="application/json", extra=None):
+        if not isinstance(body, (bytes, bytearray)):
+            body = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(n) if n else b""
+
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        p = urlparse(self.path).path.rstrip("/").split("/")[-1] or "index"
+        if p in ("index", "index.html"):
+            with open(os.path.join(APP, "index.html"), "rb") as f:
+                return self.send(200, f.read(), "text/html; charset=utf-8")
+        if p == "data":
+            with lock:
+                return self.send(200, load())
+        if p == "states":
+            return self.send(200, {"live": bool(TOKEN), "states": {s["entity_id"]: s["state"] for s in states()}})
+        if p == "entities":
+            return self.send(200, [{"id": s["entity_id"], "name": s["attributes"].get("friendly_name", "")} for s in states()])
+        if p == "history":
+            return self.send(200, history())
+        if p == "export":
+            with lock:
+                x = export_xlsx(load())
+            name = "Tabla " + datetime.now().strftime("%Y-%m-%d") + ".xlsx"
+            return self.send(200, x, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                             {"Content-Disposition": 'attachment; filename="tabla.xlsx"; filename*=UTF-8\'\'' + urllib.request.quote(name)})
+        self.send(404, {"error": "not found"})
+
+    def do_POST(self):
+        p = urlparse(self.path).path.rstrip("/").split("/")[-1]
+        try:
+            if p == "import":
+                with lock:
+                    data = load()
+                    n = import_xlsx(self.body(), data)
+                    save(data)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": "import", "detail": f"{n} cores"})
+                return self.send(200, {"ok": True, "cores": n})
+            req = json.loads(self.body() or b"{}")
+            if p == "core":
+                with lock:
+                    data = load()
+                    c = next((x for x in data["cores"] if x["rail"] == req["rail"] and x["term"] == int(req["term"])), None)
+                    if not c:
+                        return self.send(404, {"error": "no such terminal"})
+                    changes = {k: [c.get(k, ""), str(req[k])] for k in CORE_FIELDS if k in req and str(req[k]) != str(c.get(k, ""))}
+                    for k, (_, v) in changes.items():
+                        c[k] = v
+                    save(data)
+                if changes:
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{req['rail']}{req['term']}", "changes": changes})
+                return self.send(200, {"ok": True, "core": c, "changed": list(changes)})
+            if p == "device":
+                with lock:
+                    data = load()
+                    d = next((x for x in data["devices"] if x["id"] == req["id"]), None)
+                    if not d:
+                        return self.send(404, {"error": "no such device"})
+                    changes = {k: [d.get(k, ""), str(req[k])] for k in DEV_FIELDS if k in req and str(req[k]) != str(d.get(k, ""))}
+                    for k, (_, v) in changes.items():
+                        d[k] = v
+                    save(data)
+                if changes:
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": d["id"], "changes": changes})
+                return self.send(200, {"ok": True, "device": d})
+            if p == "toggle":
+                eid = req["entity_id"]
+                if eid.split(".")[0] not in ("light", "switch", "input_boolean", "fan"):
+                    return self.send(400, {"error": "not toggleable"})
+                ha("POST", "/services/homeassistant/toggle", {"entity_id": eid})
+                _cache["t"] = 0
+                return self.send(200, {"ok": True})
+        except Exception as e:
+            return self.send(400, {"error": str(e)})
+        self.send(404, {"error": "not found"})
+
+
+if __name__ == "__main__":
+    with lock:
+        load()
+    print(f"Табла listening on {PORT}, live={'yes' if TOKEN else 'no'}")
+    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()

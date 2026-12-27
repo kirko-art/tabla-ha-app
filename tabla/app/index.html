@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="mk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Табла</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pn:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#ece8e2);--mu:light-dark(#6b655e,#a39c93);--ln:light-dark(#cfc9c1,#3a3530);--ac:#c8371e;--kn:light-dark(#141210,#ece8e2);--kt:light-dark(#fff,#141210);--un:light-dark(#fff,#2a2622);--hi:light-dark(#f4f1ec,#2b2723)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:16px 16px 0}
+h1{font-size:28px;line-height:1.1;margin:0;font-weight:700}
+h2{font-size:18px;margin:22px 0 8px;font-weight:700}
+.mu{color:var(--mu);font-size:13px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;margin-bottom:12px}
+.stats{display:flex;gap:16px}.stats b{display:block;font-size:24px;line-height:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 12px;min-height:40px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{min-height:40px;padding:0 12px;border:1px solid var(--ln);border-radius:6px;background:var(--pn)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{flex:1 1 200px;min-height:40px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);padding:0 12px;font-size:16px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mu);margin:0 0 12px}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px;border:1px solid var(--ln)}
+.live{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--hi)}
+.rail{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px;margin:0 0 10px}
+.rh{display:flex;justify-content:space-between;margin:0 0 8px;font-weight:600}
+.cabs{display:flex;flex-wrap:wrap;gap:8px 6px}
+.cab{display:flex;gap:1px;padding:2px;border:1px solid var(--ln);border-radius:5px}
+.cab.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.tm{width:24px;height:32px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums;border:1px solid transparent;padding:0}
+.tm.sel{outline:2px solid var(--ac);outline-offset:1px}
+.tm.glow{box-shadow:0 0 0 2px #EF9F27}
+.dim{opacity:.18}
+.brow{display:flex;flex-wrap:wrap;gap:4px;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px;margin:0 0 8px}
+.bl{font-size:12px;color:var(--mu);width:100%;margin-bottom:2px}
+.br{min-width:34px;min-height:52px;border:1px solid var(--ln);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 6px;font-size:12px}
+.br i{width:12px;height:14px;border-radius:2px;background:currentColor;opacity:.6}
+.br.sel{outline:2px solid var(--ac);outline-offset:1px}
+#det{position:sticky;bottom:0;max-width:1240px;margin:0 auto;background:var(--pn);border-top:2px solid var(--ac);padding:10px 16px 14px;max-height:62vh;overflow:auto;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.dh{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.dt{font-size:17px;font-weight:700;line-height:1.2}
+.x{min-width:40px;min-height:40px;border:0;background:none;font-size:22px}
+.cr{display:grid;grid-template-columns:30px 12px minmax(0,1fr);gap:8px;padding:6px 4px;border-top:1px solid var(--ln);font-size:14px;cursor:pointer}
+.cr.on{background:var(--hi)}
+.cr .d{width:12px;height:12px;border-radius:3px;margin-top:4px;border:1px solid var(--ln)}
+.cr small{display:block;color:var(--mu);font-size:12px}
+.cr em{display:block;color:var(--ac);font-style:normal;font-size:12px}
+.ed{border:1px solid var(--ln);border-radius:8px;padding:10px;margin:8px 0}
+.f{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px}
+.f label{color:var(--mu)}
+.f input,.f select{min-height:36px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);padding:0 8px;font-size:16px;width:100%}
+.lv{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px;border-radius:8px;background:var(--hi);margin:0 0 8px}
+.sw{margin-left:auto;width:44px;height:24px;border-radius:12px;background:var(--ln);position:relative;border:0}
+.sw.o{background:#EF9F27}.sw i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.sw.o i{left:22px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:14px;z-index:9;display:none}
+.hist div{border-top:1px solid var(--ln);padding:6px 0;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main>
+<div class="top"><div><h1>Табла</h1><div class="mu">Main panel · terminals, breakers, relays, network <span class="live" id="lv">connecting…</span></div></div>
+<div class="stats"><div><b id="sK">–</b><span class="mu">known</span></div><div><b id="sC" style="color:var(--ac)">–</b><span class="mu">to check</span></div><div><b id="sU">–</b><span class="mu">unknown</span></div></div></div>
+<div class="bar">
+<div class="seg" role="group" aria-label="Colour by"><button data-m="s" class="on">Status</button><button data-m="k">Kind</button><button data-m="l">Live</button></div>
+<input id="q" type="search" placeholder="кујна, тераса, light.…" aria-label="Search">
+<a class="btn" href="api/export" download style="display:flex;align-items:center;text-decoration:none;color:inherit">Export</a>
+<label class="btn" style="display:flex;align-items:center">Import<input type="file" id="imp" accept=".xlsx" hidden></label>
+<button class="btn" id="hb">History</button>
+</div>
+<div class="lg" id="lg"></div>
+<section id="rails"></section>
+<h2>Breakers</h2><div id="g-breaker"></div>
+<h2>Relay boards</h2><div id="g-relay"></div>
+<h2>Network</h2><div id="g-network"></div>
+<p class="mu" style="margin:20px 0 10px">Edits are saved in the app and logged in History. Export gives the full schedule as Excel.</p>
+</main>
+<aside id="det" aria-live="polite"></aside>
+<div class="toast" id="toast"></div>
+<datalist id="ents"></datalist>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SC={known:["var(--kn)","var(--kt)","Known"],check:["#c8371e","#fff","Check"],unknown:["var(--un)","var(--mu)","Unknown"],confirmed:["#1f6f8b","#fff","Confirmed"]};
+const KC={"Light":["#f2c14e","#141210"],"Switch input":["#7b6fd6","#fff"],"Common":["#4a4540","#fff"],"Power":["#e07a4f","#141210"],"Earth":["#3f8f6f","#fff"],"Spare":["#d9d4cc","#141210"],"Other":["#5b9bd5","#141210"],"":["var(--un)","var(--mu)"]};
+const LC={on:["#f2c14e","#141210","On"],off:["var(--kn)","var(--kt)","Off"],na:["var(--un)","var(--mu)","No entity / unavailable"]};
+const KINDS=["","Light","Switch input","Common","Power","Earth","Spare","Other"],STAT=["known","check","unknown","confirmed"];
+const TOG=["light","switch","input_boolean","fan"];
+let D=null,S={},live=false,mode="s",sel=null,q="";
+const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2200)};
+const api=async(p,o)=>{const r=await fetch("api/"+p,o);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j};
+const ls=e=>{const v=S[e];return !e?"na":v==="on"?"on":(v===undefined||v==="unavailable"||v==="unknown")?"na":"off"};
+function col(c){if(mode=="k")return KC[c.kind]||KC[""];if(mode=="l")return LC[ls(c.entity)];return SC[c.status]||SC.unknown}
+const hit=c=>!q||[c.origin,c.note,c.note2,c.en,c.room,c.entity,c.relay,c.comment,c.file].join(" ").toLowerCase().includes(q);
+function legend(){const m=mode=="s"?Object.values(SC):mode=="l"?Object.values(LC):Object.entries(KC).map(([k,v])=>[v[0],v[1],k||"Unknown"]);$("lg").innerHTML=m.map(v=>`<span><i style="background:${v[0]}"></i>${esc(v[2])}</span>`).join("")}
+function stats(){const c=D.cores;$("sK").textContent=c.filter(x=>x.status=="known"||x.status=="confirmed").length;$("sC").textContent=c.filter(x=>x.status=="check").length;$("sU").textContent=c.filter(x=>x.status=="unknown").length}
+function cables(rail){const out=[];for(const c of D.cores.filter(x=>x.rail==rail)){let g=out.at(-1);if(!g||g.id!=c.cable){g={id:c.cable,origin:c.origin,ctype:c.ctype,t:[]};out.push(g)}g.t.push(c)}return out}
+function rails(){if(!D.cores.length){$("rails").innerHTML=`<div class="rail"><b>No schedule loaded yet.</b><div class="mu">Press Import and choose your Tabla Excel file (sheet Cores, optional sheet Devices).</div></div>`;return}$("rails").innerHTML=D.rails.map(r=>{const cs=cables(r.id);const last=cs.at(-1)?.t.at(-1)?.term||0;return `<div class="rail"><div class="rh"><span>${esc(r.name)}</span><span class="mu">1–${last}</span></div><div class="cabs">${cs.map(g=>{const on=sel&&sel.k=="t"&&sel.rail==r.id&&g.t.some(c=>c.term==sel.term);return `<div class="cab${on?" on":""}" title="${esc(g.origin)}">${g.t.map(c=>{const[b,f]=col(c);const glow=mode!="l"&&ls(c.entity)=="on";return `<button class="tm${on&&sel.term==c.term?" sel":""}${hit(c)?"":" dim"}${glow?" glow":""}" style="background:${b};color:${f};border-color:${b.includes("--un")?"var(--ln)":"transparent"}" data-r="${esc(r.id)}" data-t="${c.term}" aria-label="${esc(r.name)} ${c.term}">${c.term}</button>`}).join("")}</div>`}).join("")}</div></div>`}).join("")}
+function devices(){for(const g of["breaker","relay","network"]){const ds=D.devices.filter(d=>d.group==g);const rows=[...new Set(ds.map(d=>d.row))];$("g-"+g).innerHTML=rows.map(rw=>`<div class="brow"><div class="bl">${esc(rw)} · ${ds.filter(d=>d.row==rw).length}</div>${ds.filter(d=>d.row==rw).map(d=>{const[b,f]=mode=="l"?LC[ls(d.entity)]:(SC[d.status]||SC.unknown);return `<button class="br${sel&&sel.k=="d"&&sel.id==d.id?" sel":""}${(!q||[d.label,d.note,d.circuit,d.rating,d.entity].join(" ").toLowerCase().includes(q))?"":" dim"}" style="background:${b};color:${f};min-width:${30*(+d.poles||1)+4}px" data-d="${esc(d.id)}"><span>${esc(d.label)}</span><i></i></button>`}).join("")}</div>`).join("")}}
+function fld(id,label,val,type){if(type=="sel")return `<label for="${id}">${label}</label><select id="${id}">${val[1].map(o=>`<option${o==val[0]?" selected":""}>${esc(o)}</option>`).join("")}</select>`;return `<label for="${id}">${label}</label><input id="${id}" value="${esc(val)}"${type=="ent"?' list="ents" autocomplete="off"':""}>`}
+function liveRow(e){if(!e)return "";const dom=e.split(".")[0],st=S[e];return `<div class="lv"><span>${esc(e)}</span><span class="mu">${esc(st??"not found")}</span>${TOG.includes(dom)&&st!==undefined?`<button class="sw${st=="on"?" o":""}" id="tg" data-e="${esc(e)}" aria-label="Toggle"><i></i></button>`:""}</div>`}
+function det(){const d=$("det");if(!sel){d.innerHTML=`<div class="mu">Tap a terminal, breaker, relay or port to see and edit it.${q?` Search “${esc(q)}”: ${D.cores.filter(hit).length} terminals match.`:""}</div>`;return}
+if(sel.k=="h"){api("history").then(h=>{d.innerHTML=`<div class="dh"><div class="dt">History</div><button class="x" id="cx" aria-label="Close">×</button></div><div class="hist">${h.length?h.map(e=>`<div><b>${esc(e.what)}</b> · ${esc(e.user)} · <span class="mu">${esc(e.t.replace("T"," "))}</span>${e.changes?Object.entries(e.changes).map(([k,v])=>`<br><span class="mu">${esc(k)}:</span> ${esc(v[0]||"—")} → ${esc(v[1]||"—")}`).join(""):e.detail?`<br>${esc(e.detail)}`:""}</div>`).join(""):'<div class="mu">No changes yet</div>'}</div>`;$("cx").onclick=close})}
+else if(sel.k=="t"){const c=D.cores.find(x=>x.rail==sel.rail&&x.term==sel.term);const g=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);const rn=D.rails.find(r=>r.id==c.rail).name;
+d.innerHTML=`<div class="dh"><div><div class="dt">${esc(c.origin)}</div><div class="mu">${esc(rn)} · terminals ${g[0].term}–${g.at(-1).term} · ${esc(c.ctype)}</div></div><button class="x" id="cx" aria-label="Close">×</button></div>
+${g.map(x=>`<div class="cr${x.term==c.term?" on":""}" data-r="${esc(x.rail)}" data-t="${x.term}"><b>${x.term}</b><span class="d" style="background:${col(x)[0]}"></span><span>${x.note?esc(x.note):'<span class="mu">—</span>'}${x.note2?` · ${esc(x.note2)}`:""}${x.en?`<small>${esc(x.en)}</small>`:""}${x.entity?`<small>HA: ${esc(x.entity)}${S[x.entity]?" · "+esc(S[x.entity]):""}</small>`:""}${x.comment?`<em>${esc(x.comment)}</em>`:""}</span></div>${x.term==c.term?`<div class="ed">${liveRow(c.entity)}<div class="f">${fld("f-note","Note",c.note)}${fld("f-note2","Note 2",c.note2)}${fld("f-en","Function (EN)",c.en)}${fld("f-kind","Kind",[c.kind,KINDS],"sel")}${fld("f-status","Status",[c.status,STAT],"sel")}${fld("f-room","Room",c.room)}${fld("f-relay","Relay / ESP",c.relay)}${fld("f-entity","HA entity",c.entity,"ent")}${fld("f-comment","Comment",c.comment)}</div>${c.file?`<div class="mu" style="margin-top:6px">Tabla_wires_1: ${esc(c.file)}</div>`:""}<div class="row"><button class="btn pri" id="sv">Save</button><span class="mu">${esc(rn)} · ${c.term}</span></div></div>`:""}`).join("")}`;
+$("sv").onclick=async()=>{const body={rail:c.rail,term:c.term};for(const k of["note","note2","en","kind","status","room","relay","entity","comment"])body[k]=$("f-"+k).value.trim();try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(c,r.core);toast(r.changed.length?`Saved ${c.rail}${c.term}`:"No changes");draw()}catch(e){toast("Save failed: "+e.message)}}}
+else{const x=D.devices.find(v=>v.id==sel.id);d.innerHTML=`<div class="dh"><div><div class="dt">${esc(x.group=="network"?"Network port "+x.label:x.group=="relay"?x.label:"Breaker "+x.label)}</div><div class="mu">${esc(x.row)}${x.poles>1?` · ${x.poles}-pole`:""}</div></div><button class="x" id="cx" aria-label="Close">×</button></div><div class="ed">${liveRow(x.entity)}<div class="f">${fld("f-label","Label",x.label)}${fld("f-rating",x.group=="network"?"Patch / switch":x.group=="relay"?"Board / channels":"Rating",x.rating)}${fld("f-circuit",x.group=="network"?"Goes to":"Circuit / feeds",x.circuit)}${fld("f-note","Note",x.note)}${fld("f-entity","HA entity",x.entity||"","ent")}${fld("f-status","Status",[x.status,STAT],"sel")}</div><div class="row"><button class="btn pri" id="sv">Save</button></div></div>`;
+$("sv").onclick=async()=>{const body={id:x.id};for(const k of["label","rating","circuit","note","entity","status"])body[k]=$("f-"+k).value.trim();try{const r=await api("device",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(x,r.device);toast("Saved "+x.label);draw()}catch(e){toast("Save failed: "+e.message)}}}
+const cx=$("cx");if(cx)cx.onclick=close;const tg=$("tg");if(tg)tg.onclick=async()=>{try{await api("toggle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entity_id:tg.dataset.e})});tg.classList.toggle("o");setTimeout(poll,600)}catch(e){toast("Toggle failed: "+e.message)}}}
+function close(){sel=null;draw()}
+function paint(){rails();devices()}
+function draw(){stats();paint();det()}
+document.addEventListener("click",e=>{const t=e.target.closest(".tm,.cr");if(t){sel={k:"t",rail:t.dataset.r,term:+t.dataset.t};draw();return}const b=e.target.closest("[data-d]");if(b){sel={k:"d",id:b.dataset.d};draw()}});
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x==b));legend();paint();if(sel&&sel.k!="h")det()});
+$("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();paint();if(!sel)det()});
+$("hb").onclick=()=>{sel={k:"h"};paint();det()};
+$("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await api("import",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f});toast(`Imported ${r.cores} cores`);D=await api("data");sel=null;draw()}catch(er){toast("Import failed: "+er.message)}e.target.value=""};
+async function poll(){if(document.hidden)return;try{const r=await api("states");live=r.live;const ch=JSON.stringify(r.states)!==JSON.stringify(S);S=r.states;$("lv").textContent=live?`live · ${D.cores.filter(c=>ls(c.entity)=="on").length} on`:"offline";if(ch){paint();if(sel&&sel.k!="h"&&!document.activeElement.closest?.(".ed"))det()}}catch{$("lv").textContent="offline"}}
+async function ents(){try{const l=await api("entities");$("ents").innerHTML=l.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}catch{}}
+(async()=>{try{D=await api("data")}catch(e){$("det").textContent="Could not load data: "+e.message;return}legend();draw();await poll();ents();setInterval(poll,3000)})();
+}
+</script>
+</body></html>
