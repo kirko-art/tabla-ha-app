@@ -1,3 +1,7 @@
+## 0.1.8
+- Cable description and type are editable (cable header row in Табела, and in the edit window); the change applies to all wires of that cable.
+- Network patch panel has ports 1–24: missing ports are added as empty "unknown" ports.
+
 ## 0.1.7
 - Click a row number in Табела to open an edit window: big Kind and Status buttons, searchable Area / Device / Entity pickers (filtered by each other), live state with toggle, same-cable tiles, Save & next.
 

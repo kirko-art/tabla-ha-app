@@ -75,7 +75,11 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1320px;t
 .tt tr.r:hover td{background:color-mix(in srgb,var(--hi) 60%,var(--pn))}
 .tt tr.r:focus-within td{background:color-mix(in srgb,var(--ac) 6%,var(--pn))}.tt tr.r:focus-within td.k{box-shadow:inset 3px 0 var(--ac)}
 .tt tr.g td{background:var(--hi);height:30px;padding:0 10px;font-size:12px;color:var(--mu);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);white-space:nowrap}
-.tt tr.g span{position:sticky;left:10px}.tt tr.g b{color:var(--ink);font-size:13px;margin-right:8px}
+.tt tr.g .gh{position:sticky;left:10px;display:inline-flex;align-items:center;gap:6px}
+.tt .gi{field-sizing:content;min-width:60px;max-width:420px;height:24px;border:1px solid transparent;border-radius:4px;background:none;padding:0 6px;font-size:13px;color:var(--ink)}
+.tt .gi.go{font-weight:700;min-width:140px}.tt .gi.gt{color:var(--mu);min-width:50px}
+.tt .gi:hover{border-color:var(--ln);background:var(--pn)}.tt .gi:focus{outline:none;border:2px solid var(--ac);background:var(--pn);padding:0 5px}
+.tt td.ok .gi{background:#3f8f6f30}
 .tt input{display:block;width:100%;height:38px;border:1px solid transparent;border-radius:4px;background:none;padding:0 10px;font-size:15px;text-overflow:ellipsis}
 .tt input:hover{border-color:var(--ln)}.tt input::placeholder{color:color-mix(in srgb,var(--mu) 55%,transparent)}
 .tt input:focus{outline:none;border:2px solid var(--ac);background:var(--pn);padding:0 9px}
@@ -103,7 +107,7 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1320px;t
 .lab{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:14px 0 6px}.mc>.lab:first-child{margin-top:0}
 .chs{display:flex;flex-wrap:wrap;gap:6px}.chs button{font-weight:600;font-size:13px;padding:6px 12px;border-radius:20px;border:2px solid transparent;opacity:.4}.chs button.on{opacity:1;border-color:var(--ink)}
 .chs.st button{background:var(--pn);border:1px solid var(--ln);opacity:1;font-weight:500;display:inline-flex;align-items:center;gap:6px}.chs.st button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.cabf{grid-template-columns:2fr 1fr;padding-bottom:12px;margin-bottom:2px;border-bottom:1px dashed var(--ln)}.cabf .lab{margin-top:0}
 .in{width:100%;min-height:40px;border:1px solid var(--ln);border-radius:8px;padding:0 12px;font-size:15px;background:var(--pn)}
 textarea.in{min-height:64px;padding:8px 12px;resize:vertical}.in:focus{outline:none;border:2px solid var(--ac);padding:0 11px}textarea.in:focus{padding:7px 11px}
 .pk{position:relative}
@@ -203,7 +207,7 @@ const pill=k=>{const[b,f]=KC[k]||KC[""];return `background-color:${b};color:${f}
 function liveBits(e){const st=S[e];return `<span class="dot" data-ld style="background:${ls(e)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span>`}
 function table(){fbar();if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
 const rows=D.cores.filter(c=>inRail(c)&&hit(c)&&(!tf||FL[tf][1](c)));ROWS=rows;let pk=null,h="";const rn=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
-rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="${TC.length+1}"><span><b>${esc(c.origin||"—")}</b>${esc(rn(c.rail))}${c.ctype?" · "+esc(c.ctype):""} · терминали ${all[0].term}–${all.at(-1).term}</span></td></tr>`}
+rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="${TC.length+1}"><span class="gh" data-rail="${esc(c.rail)}" data-cab="${esc(c.cable)}"><input class="gi go" data-cf="origin" data-o="${esc(c.origin)}" value="${esc(c.origin)}" placeholder="Cable from…" aria-label="Cable origin" title="Edit cable – applies to all ${all.length} wires"><input class="gi gt" data-cf="ctype" data-o="${esc(c.ctype)}" value="${esc(c.ctype)}" placeholder="type" aria-label="Cable type" title="Cable type"><span>${esc(rn(c.rail))} · терминали ${all[0].term}–${all.at(-1).term}</span></span></td></tr>`}
 h+=`<tr class="r" data-r="${esc(c.rail)}" data-t="${c.term}"><td class="k">${esc(c.rail)}<b>${c.term}</b></td>${TC.map(([k])=>{const v=c[k]??"",a=`data-f="${k}" data-row="${i}" data-o="${esc(v)}" aria-label="${k} ${esc(c.rail)}${c.term}"`;
 if(k=="kind")return `<td><select class="pill" ${a} style="${pill(v)}">${KINDS.map(o=>`<option value="${esc(o)}"${o==v?" selected":""}>${o||"—"}</option>`).join("")}</select></td>`;
 if(k=="status")return `<td><div class="stw"><span class="dot" style="background:${STC[v]||STC.unknown}"></span><select ${a}>${STAT.map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select></div></td>`;
@@ -222,16 +226,22 @@ const m=el.closest(".lk")?.querySelector(".m");if(m)m.innerHTML=mark(k,val);
 for(const f of auto){const x=tr.querySelector(`[data-f="${f}"]`);x.value=c[f];x.dataset.o=c[f];x.title=c[f];x.closest(".lk").querySelector(".m").innerHTML=mark(f,c[f]);const xt=x.closest("td");xt.classList.remove("ok");void xt.offsetWidth;xt.classList.add("ok","au")}
 if(k=="entity"){td.dataset.e=val;liveTable()}stats();fbar();void td.offsetWidth;td.classList.add("ok");if(auto.length)toast("Room / device filled in from Home Assistant")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
 $("tw").addEventListener("focusin",e=>{const el=e.target;if(el.dataset.f=="entity")entList(el.closest("tr").querySelector('[data-f="device"]').value.trim())});
-$("tw").addEventListener("change",e=>{if(e.target.dataset.f)cell(e.target)});
+$("tw").addEventListener("change",e=>{if(e.target.dataset.f)cell(e.target);if(e.target.dataset.cf)cabCell(e.target)});
+async function saveCable(rail,cable,body){const r=await api("cable",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rail,cable,...body})});
+for(const x of D.cores)if(x.rail==rail&&String(x.cable)==String(cable)){if("origin" in body)x.origin=body.origin.trim();if("ctype" in body)x.ctype=body.ctype.trim()}return r}
+async function cabCell(el){const g=el.closest(".gh"),td=el.closest("td"),k=el.dataset.cf,v=el.value.trim();if(v==el.dataset.o)return;
+try{const r=await saveCable(g.dataset.rail,g.dataset.cab,{[k]:v});el.dataset.o=v;td.classList.remove("ok");void td.offsetWidth;td.classList.add("ok");toast(`Cable updated · ${r.cores.length} wires`)}catch(e){el.value=el.dataset.o;toast("Save failed: "+e.message)}}
 // ---- row popup ----
 let ROWS=[],P=null;
 const coreOf=(r,t)=>D.cores.find(x=>x.rail==r&&x.term==+t);
 const rnm=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
 $("tw").addEventListener("click",e=>{if(e.target.closest("input,select,button"))return;const tr=e.target.closest("tr.r");if(tr)openPop(coreOf(tr.dataset.r,tr.dataset.t))});
 function openPop(c){if(!c)return;P={c,d:{...c},open:"",q:""};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop();if(matchMedia("(min-width:701px)").matches)setTimeout(()=>$("pop").querySelector("#p-note")?.focus(),0)}
-function dirty(){return P&&CORE_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""))}
+const CAB_F=["origin","ctype"];function dirty(){return P&&[...CORE_F,...CAB_F].some(k=>String(P.d[k]??"")!==String(P.c[k]??""))}
 const CORE_F=["note","note2","en","kind","status","room","device","relay","entity","comment"];
-async function savePop(){if(!dirty())return true;const body={rail:P.c.rail,term:P.c.term};for(const k of CORE_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=String(P.d[k]??"").trim();
+async function savePop(){if(!dirty())return true;const cb={};for(const k of CAB_F)if(String(P.d[k]??"")!==String(P.c[k]??""))cb[k]=String(P.d[k]??"");
+if(Object.keys(cb).length){try{await saveCable(P.c.rail,P.c.cable,cb)}catch(e){toast("Save failed: "+e.message);return false}}
+if(!CORE_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""))){toast("Cable updated");return true}const body={rail:P.c.rail,term:P.c.term};for(const k of CORE_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=String(P.d[k]??"").trim();
 try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(P.c,r.core);toast(`Saved ${P.c.rail}${P.c.term}`);stats();return true}catch(e){toast("Save failed: "+e.message);return false}}
 function closePop(){$("pop").hidden=true;$("pop").innerHTML="";document.body.style.overflow="";P=null;if(view=="t")table();else draw()}
 async function goPop(c){if(!c||!(await savePop()))return;P={c,d:{...c},open:"",q:""};drawPop()}
@@ -259,6 +269,7 @@ const st=d.entity?S[d.entity]:undefined,dom=(d.entity||"").split(".")[0];
 $("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${esc(c.rail)}${c.term}">
 <div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous terminal">‹</button><div><div class="t">${esc(c.rail)}${c.term}${d.note?" · "+esc(d.note):""}</div><div class="s">${esc(rnm(c.rail))} · ${esc(c.origin||"")}${c.ctype?" · "+esc(c.ctype):""}${c.core?" · жила "+esc(c.core):""}</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next terminal">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
 <div class="mb"><div class="mc">
+<div class="g2 cabf">${inp("origin","Cable · all "+cab.length+" wires")}${inp("ctype","Cable type")}</div>
 <span class="lab">Kind</span><div class="chs">${KINDS.filter(Boolean).map(k=>`<button data-kind="${esc(k)}" class="${d.kind==k?"on":""}" style="${pill(k)}" aria-pressed="${d.kind==k}">${esc(k)}</button>`).join("")}</div>
 <span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
 <div class="g2">${inp("note","Note")}${inp("note2","Note 2")}</div><div class="g2">${inp("en","Function (EN)")}${inp("relay","Ch.")}</div>

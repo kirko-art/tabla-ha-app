@@ -54,7 +54,34 @@ def load():
         save(data)
         return data
     with open(DB, encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    if ensure_ports(data):
+        save(data)
+    return data
+
+
+PORTS = 24
+
+
+def ensure_ports(data):
+    """The patch panel has ports 1..PORTS: add any missing network port as an empty 'unknown' entry."""
+    net = [d for d in data.get("devices", []) if d.get("group") == "network"]
+    if not net:
+        return False
+    have = {str(d.get("label")) for d in net}
+    row = net[0].get("row", "Ports")
+    added = [str(n) for n in range(1, PORTS + 1) if str(n) not in have]
+    if not added:
+        return False
+    for n in added:
+        data["devices"].append({"id": "N" + n, "group": "network", "row": row, "label": n, "poles": 1, "rating": "",
+                                "circuit": "", "note": "", "entity": "", "status": "unknown"})
+    num = lambda d: int(d["label"]) if str(d.get("label", "")).isdigit() else 10 ** 6
+    others = [d for d in data["devices"] if d.get("group") != "network"]
+    data["devices"] = others + sorted((d for d in data["devices"] if d.get("group") == "network"), key=num)
+    log({"t": datetime.now().isoformat(timespec="seconds"), "user": "Табла", "what": "network",
+         "detail": "added empty patch ports " + ", ".join(added)})
+    return True
 
 
 def empty():
@@ -269,6 +296,22 @@ class H(BaseHTTPRequestHandler):
                 if changes:
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{req['rail']}{req['term']}", "changes": changes})
                 return self.send(200, {"ok": True, "core": c, "changed": list(changes)})
+            if p == "cable":
+                with lock:
+                    data = load()
+                    cs = [x for x in data["cores"] if x["rail"] == req["rail"] and str(x.get("cable")) == str(req["cable"])]
+                    if not cs:
+                        return self.send(404, {"error": "no such cable"})
+                    changes = {k: [cs[0].get(k, ""), str(req[k]).strip()] for k in ("origin", "ctype")
+                               if k in req and str(req[k]).strip() != str(cs[0].get(k, ""))}
+                    for c in cs:
+                        for k, (_, v) in changes.items():
+                            c[k] = v
+                    save(data)
+                if changes:
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(),
+                         "what": f"cable {req['rail']} {req['cable']} ({len(cs)} wires)", "changes": changes})
+                return self.send(200, {"ok": True, "changed": list(changes), "cores": cs})
             if p == "device":
                 with lock:
                     data = load()
