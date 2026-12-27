@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Табла — Табела mockup</title>
+<style>
+:root{color-scheme:light;--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--pn);border-bottom:1px solid var(--ln2);flex-wrap:wrap}
+h1{font-size:20px;margin:0}.st{display:flex;gap:14px;font-size:12px;color:var(--mu)}.st b{font-size:16px;color:var(--ink);margin-right:3px}.st .c b{color:var(--ac)}
+.seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}.seg button{border:0;background:none;padding:0 12px;height:34px;font:inherit}.seg .on{background:var(--ink);color:#fff}
+.q{flex:1 1 240px;height:34px;border:1px solid var(--ln2);border-radius:6px;padding:0 10px;font:inherit}
+.btn{height:34px;padding:0 12px;border:1px solid var(--ln2);border-radius:6px;background:var(--pn);font:inherit}
+.fb{display:flex;gap:8px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+.tabs{display:flex;overflow-x:auto;max-width:100%;white-space:nowrap;gap:2px;background:#d9d4cc;padding:2px;border-radius:7px}.tabs button{border:0;background:none;padding:5px 12px;border-radius:5px;font:inherit;color:var(--mu)}.tabs .on{background:var(--pn);color:var(--ink);box-shadow:0 1px 2px #0002}.tabs i{font-style:normal;font-size:11px;margin-left:5px;opacity:.7}
+.chip{border:1px solid var(--ln2);background:var(--pn);border-radius:20px;padding:4px 11px;font:inherit;font-size:13px}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.sp{flex:1}.cnt{font-size:12px;color:var(--mu)}
+.wrap{margin:0 20px 20px;background:var(--pn);border:1px solid var(--ln2);border-radius:8px;overflow:auto;max-height:calc(100vh - 128px)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;table-layout:fixed}
+col.k{width:74px}col.kd{width:130px}col.n{width:15%}col.n2{width:10%}col.en{width:13%}col.r{width:9%}col.re{width:9%}col.e{width:17%}col.s{width:118px}col.cm{width:auto}
+th{position:sticky;top:0;z-index:3;background:var(--hi);text-align:left;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--mu);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ln2)}
+td{border-bottom:1px solid var(--ln);padding:0;height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.k{position:sticky;left:0;background:inherit;padding:0 10px;font-variant-numeric:tabular-nums;color:var(--mu);border-right:1px solid var(--ln)}td.k b{color:var(--ink);font-size:15px;margin-left:2px}
+th.k{left:0;z-index:4}
+tr.r{background:var(--pn)}tr.r:hover{background:#faf8f5}tr.r.sel{box-shadow:inset 3px 0 var(--ac);background:#fbf3f1}
+.ce{display:block;padding:0 10px;line-height:36px;height:36px;border:1px solid transparent;overflow:hidden;text-overflow:ellipsis}
+tr.r:hover .ce{border-color:transparent}.ce:hover{border-color:var(--ln2)!important;border-radius:4px;cursor:text}
+.ce.f{background:#fff;border:2px solid var(--ac);border-radius:4px;line-height:32px}
+.ce.ok{background:#e6f2ec}.ce.ok::after{content:" ✓";color:#3f8f6f;font-size:12px}
+.mu{color:#b3ada5}
+.pill{display:inline-flex;align-items:center;gap:6px;margin:0 8px;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.pill::after{content:"▾";font-size:9px;opacity:.6}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.stx{display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-size:13px}.stx::after{content:"▾";font-size:9px;opacity:.5;margin-left:2px}
+.ent{display:flex;align-items:center;gap:7px;padding:0 10px}.ent code{font:12.5px ui-monospace,Menlo,monospace}.ent .lv{font-size:11px;color:var(--mu);margin-left:auto}
+tr.g td{background:#f0ece6;height:30px;padding:0 10px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--ln2);border-top:1px solid var(--ln2)}
+tr.g b{color:var(--ink);font-size:13px;margin-right:8px}tr.g .gk{position:sticky;left:0;background:#f0ece6}
+.ft{display:flex;gap:16px;padding:0 20px 14px;font-size:12px;color:var(--mu)}kbd{font:11px ui-monospace,monospace;border:1px solid var(--ln2);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--pn)}
+.note{position:fixed;right:20px;bottom:16px;background:#141210;color:#fff;padding:8px 12px;border-radius:6px;font-size:13px}
+@media (max-width:700px){.top,.fb{padding-left:12px;padding-right:12px}.wrap{margin:0 12px 12px}.q{order:9;flex-basis:100%}}
+</style><style>
+.sec{display:flex;gap:2px;background:#d9d4cc;padding:2px;border-radius:7px}.sec button{border:0;background:none;padding:6px 14px;border-radius:5px;font:inherit;color:#6b655e}.sec .on{background:#fff;color:#141210;box-shadow:0 1px 2px #0002;font-weight:600}.sec i{font-style:normal;font-size:11px;margin-left:5px;opacity:.7}
+col.lb{width:90px}col.pl{width:90px}col.rt{width:110px}col.cc{width:24%}col.nt{width:auto}col.en{width:20%}col.st{width:130px}col.ac{width:44px}
+.lbl{display:block;margin:0 6px;padding:0 8px;line-height:30px;border:1px solid transparent;border-radius:4px;font-weight:700;font-size:15px}.lbl:hover{border-color:#cfc9c1}
+.lbl.f{border:2px solid #c8371e;background:#fff}
+.del{border:0;background:none;color:#b3ada5;font-size:16px;width:100%;height:36px}.del:hover{color:#c8371e}
+tr.add td{height:38px;padding:0 10px}tr.add button{border:1px dashed #cfc9c1;background:none;border-radius:6px;padding:4px 12px;font:inherit;font-size:13px;color:#6b655e}
+tr.g .gn{font-weight:700;color:#141210;font-size:13px;border:1px solid transparent;border-radius:4px;padding:1px 6px}tr.g .gn:hover{border-color:#cfc9c1;background:#fff}
+.poles{display:inline-flex;margin:0 8px;border:1px solid #cfc9c1;border-radius:6px;overflow:hidden}.poles b{padding:2px 9px;font-size:12px;font-weight:500;color:#6b655e}.poles b.on{background:#141210;color:#fff}
+.newrow{margin:0 20px 10px;border:1px dashed #cfc9c1;background:none;border-radius:8px;padding:8px 14px;font:inherit;color:#6b655e}
+.tip{position:absolute;background:#141210;color:#fff;font-size:12px;padding:6px 10px;border-radius:6px}
+</style></head><body>
+<div class="top"><h1>Табла</h1><div class="st"><span><b>64</b>known</span><span class="c"><b>21</b>to check</span><span><b>11</b>unknown</span></div>
+<div class="seg"><button>Мапа</button><button class="on">Табела</button></div>
+<input class="q" placeholder="Пребарај: кујна, тераса, light.…"><button class="btn">Export</button><button class="btn">Import</button><button class="btn">History</button></div>
+<div class="fb"><div class="sec"><button>Стеги · terminals<i>243</i></button><button class="on">Осигурувачи · breakers<i>39</i></button><button>Релеи · relays<i>14</i></button><button>Мрежа · network<i>24</i></button></div>
+<button class="chip">To check · 0</button><button class="chip">Unknown · 37</button><button class="chip">No HA entity · 39</button><span class="sp"></span><span class="cnt">39 breakers in 2 rows</span></div>
+<div class="wrap" style="position:relative"><table><colgroup><col class="lb"><col class="pl"><col class="rt"><col class="cc"><col class="nt"><col class="en"><col class="st"><col class="ac"></colgroup>
+<thead><tr><th>Number</th><th>Poles</th><th>Rating</th><th>Circuit / feeds</th><th>Note</th><th>HA entity</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<button class="newrow">+ New row of breakers</button>
+<div class="ft"><span>Click a number to rename it (1 → Q1, F3…)</span><span><kbd>Enter</kbd> down</span><span>× removes a breaker (asks first, logged in History)</span><span>Click the row name to rename the row</span></div>
+<script>
+const rows=[["Row 1",[["1",1,"B16","Кујна штекери","","switch.kujna_shteker","known"],["2",1,"B10","Кујна светла","","","check"],["3",3,"C20","Шпорет","трифазно","","known"],["4",1,"","","","","unknown"],["5",2,"B16","Бојлер","","switch.bojler","known"]]],["Row 2",[["1",1,"","","","","unknown"],["2",1,"","","","","unknown"]]]];
+let h="";for(const[rn,rs]of rows){h+=`<tr class="g"><td colspan="8"><span class="gk"><span class="gn">${rn}</span> · ${rs.length} breakers</span></td></tr>`;
+rs.forEach(([lb,pl,rt,cc,nt,en,st],i)=>{const S={known:"#141210",check:"#c8371e",unknown:"#d4cec6"};h+=`<tr class="r${rn=="Row 1"&&i==2?" sel":""}"><td><span class="lbl${rn=="Row 1"&&i==2?" f":""}">${rn=="Row 1"&&i==2?"Q1.3":lb}</span></td><td><span class="poles">${[1,2,3].map(n=>`<b class="${n==pl?"on":""}">${n}</b>`).join("")}</span></td>
+<td><span class="ce">${rt||'<span class="mu">—</span>'}</span></td><td><span class="ce">${cc||'<span class="mu">—</span>'}</span></td><td><span class="ce">${nt||'<span class="mu">—</span>'}</span></td>
+<td>${en?`<span class="ent"><span class="dot" style="background:#EF9F27"></span><code>${en}</code><span class="lv">on</span></span>`:'<span class="ce"><span class="mu">+ link entity</span></span>'}</td><td><span class="stx"><span class="dot" style="background:${S[st]}"></span>${st}</span></td><td><button class="del" title="Remove">×</button></td></tr>`});
+h+=`<tr class="add"><td colspan="8"><button>+ Add breaker to ${rn}</button></td></tr>`}
+document.getElementById("tb").innerHTML=h;
+</script></body></html>
