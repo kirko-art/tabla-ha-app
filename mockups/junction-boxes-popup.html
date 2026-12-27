@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Табла — junction boxes mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--pn);border-bottom:1px solid var(--ln2)}
+h1{font-size:20px;margin:0}.seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}.seg button{border:0;background:none;padding:0 12px;height:34px;font:inherit}.seg .on{background:var(--ink);color:#fff}
+.q{flex:1;height:34px;border:1px solid var(--ln2);border-radius:6px;padding:0 10px;font:inherit}.btn{height:34px;padding:0 12px;border:1px solid var(--ln2);border-radius:6px;background:var(--pn);font:inherit}.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fb{display:flex;gap:8px;align-items:center;padding:10px 20px}
+.tabs{display:flex;gap:2px;background:#d9d4cc;padding:2px;border-radius:7px}.tabs button{border:0;background:none;padding:5px 12px;border-radius:5px;font:inherit;color:var(--mu)}.tabs .on{background:var(--pn);color:var(--ink);font-weight:700;box-shadow:0 1px 2px #0002}.tabs i{font-style:normal;font-size:11px;margin-left:5px;opacity:.7}
+.new{border:2px solid var(--ac)!important}
+.chip{border:1px solid var(--ln2);background:var(--pn);border-radius:20px;padding:4px 11px;font:inherit;font-size:13px}.chip .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.sp{flex:1}.cnt{font-size:12px;color:var(--mu)}
+.wrap{margin:0 20px 12px;background:var(--pn);border:1px solid var(--ln2);border-radius:8px;overflow:hidden}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{background:var(--hi);text-align:left;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--mu);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ln2)}
+td{border-bottom:1px solid var(--ln);padding:0 10px;height:38px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tr.g td{background:var(--hi);font-weight:600;height:34px}tr.g span{font-weight:400;color:var(--mu);margin-left:10px}tr.g .lk{color:#1f6f8b;font-weight:400}
+td.k{font-weight:700;font-size:15px}.mu{color:#b3ada5}
+.cab{display:inline-block;background:#efe9e1;border-radius:4px;padding:1px 7px;font-size:12px;margin-right:4px}
+.num{display:inline-flex;align-items:center;border:1px solid var(--ln2);border-radius:6px}.num b{padding:2px 10px;font-variant-numeric:tabular-nums}.num i{font-style:normal;color:var(--mu);padding:2px 8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.act{text-align:right;color:var(--mu)}.act span{margin-left:12px}
+tr.add td{height:42px}.add button,.newrow{border:1px dashed var(--ln2);background:none;border-radius:6px;padding:5px 12px;font:inherit;font-size:13px;color:var(--mu)}
+.ov{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center}
+.md{background:var(--pn);border-radius:12px;width:min(1040px,94vw);box-shadow:0 20px 60px #0005}
+.mh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ln)}.mh .t{font-size:18px;font-weight:700}.mh .s{font-size:12px;color:var(--mu)}
+.nb{width:34px;height:34px;border:1px solid var(--ln2);border-radius:6px;background:var(--pn)}
+.mb{display:grid;grid-template-columns:1fr 1.15fr}.mc{padding:16px 18px}.mc+.mc{background:#f7f4ef;border-left:1px solid var(--ln)}
+.lab{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:10px 0 5px}
+.in{width:100%;height:36px;border:1px solid var(--ln2);border-radius:6px;padding:0 10px;font:inherit;background:#fff;display:flex;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stp{display:flex;align-items:center;gap:0;border:1px solid var(--ln2);border-radius:6px;width:max-content;background:#fff}.stp button{width:34px;height:34px;border:0;background:none;font-size:16px}.stp b{width:44px;text-align:center}
+.cl{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--ln2);border-radius:6px;font-size:13px}.cl td{height:30px;padding:0 8px;border-bottom:1px solid var(--ln)}.cl td:first-child{width:34px;font-weight:700;text-align:center;background:var(--hi)}.cl .w{color:var(--mu)}
+.mf{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid var(--ln)}.mf .h{font-size:12px;color:var(--mu)}
+.note{margin:0 20px;font-size:12px;color:var(--mu)}
+</style></head><body>
+<div class="top"><h1>Табла</h1><div class="seg"><button>Мапа</button><button class="on">Табела</button></div><input class="q" placeholder="кујна, тераса, light..."><button class="btn">Export</button><button class="btn">History</button></div>
+<div class="fb"><div class="tabs"><button>Стеги · terminals<i>243</i></button><button>Осигурувачи · breakers<i>39</i></button><button>Релеи · relays<i>14</i></button><button>Мрежа · network<i>24</i></button><button class="on new">Кутии · junction boxes<i>5</i></button></div>
+<button class="chip"><span class="d" style="background:#c8371e"></span>To check · 1</button><button class="chip">No cable from panel · 1</button><span class="sp"></span><span class="cnt">5 boxes in 3 rooms · 23 clemas</span></div>
+<div class="wrap"><table><colgroup><col style="width:220px"><col style="width:24%"><col style="width:120px"><col style="width:22%"><col><col style="width:120px"><col style="width:70px"></colgroup>
+<thead><tr><th>Name</th><th>Location</th><th>Клеми</th><th>Cables from panel</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody>
+<tr class="g"><td colspan="7">кујна <span class="lk">🔗 HA area Kitchen</span><span>2 boxes · 10 clemas</span></td></tr>
+<tr><td class="k">Разводна кутија Кујна</td><td>над врата, 2.1 m</td><td><span class="num"><b>6</b><i>±</i></span></td><td><span class="cab">A1-7 · 7×2.5</span><span class="cab">B1-4</span></td><td>светло + прекинувач</td><td><span class="dot" style="background:#141210"></span>known</td><td class="act"><span>⤢</span><span>×</span></td></tr>
+<tr><td class="k">Кутија шпорет</td><td>зад шпорет, 0.5 m</td><td><span class="num"><b>4</b><i>±</i></span></td><td><span class="cab">C2-3 · 3×4</span></td><td>—</td><td><span class="dot" style="background:#c8371e"></span>check</td><td class="act"><span>⤢</span><span>×</span></td></tr>
+<tr class="add"><td colspan="7"><button>+ Add box in кујна</button></td></tr>
+<tr class="g"><td colspan="7">дневна <span class="lk">🔗 HA area Living room</span><span>2 boxes · 9 clemas</span></td></tr>
+<tr><td class="k">Кутија лустер</td><td>таван, центар</td><td><span class="num"><b>5</b><i>±</i></span></td><td><span class="cab">A3-5 · 5×2.5</span></td><td>лустер 2 круга</td><td><span class="dot" style="background:#1f6f8b"></span>confirmed</td><td class="act"><span>⤢</span><span>×</span></td></tr>
+<tr><td class="k">Кутија ТВ ѕид</td><td>лев ѕид до ТВ, 0.3 m</td><td><span class="num"><b>4</b><i>±</i></span></td><td><span class="mu">— not linked</span></td><td>штекери</td><td><span class="dot" style="background:#d4cec6"></span>unknown</td><td class="act"><span>⤢</span><span>×</span></td></tr>
+<tr class="add"><td colspan="7"><button>+ Add box in дневна</button></td></tr>
+<tr class="g"><td colspan="7">тераса <span class="lk">🔗 HA area Terrace</span><span>1 box · 4 clemas</span></td></tr>
+<tr><td class="k">Кутија тераса</td><td>надвор, лево од врата</td><td><span class="num"><b>4</b><i>±</i></span></td><td><span class="cab">A2-3 · 3×1.5</span></td><td>IP65</td><td><span class="dot" style="background:#141210"></span>known</td><td class="act"><span>⤢</span><span>×</span></td></tr>
+<tr class="add"><td colspan="7"><button>+ Add box in тераса</button></td></tr>
+</tbody></table><div style="padding:8px 10px"><button class="newrow">+ Add box in another room… (pick HA area)</button></div></div>
+<p class="note">"Cables from panel" fills in by itself: every cable whose "Cable from…" names this box. In the terminal cable fields, "Cable from…" becomes a picker of these boxes.</p>
+<div class="ov"><div class="md"><div class="mh"><button class="nb">‹</button><div><div class="t">Разводна кутија Кујна</div><div class="s">кујна · J-1 · 6 clemas</div></div><button class="nb">›</button><span class="sp"></span><button class="nb">×</button></div>
+<div class="mb"><div class="mc"><div class="g2"><div><span class="lab">Name</span><div class="in">Разводна кутија Кујна</div></div><div><span class="lab">Room · HA area</span><div class="in">🔗&nbsp; кујна</div></div></div>
+<span class="lab">Location</span><div class="in">над врата, 2.1 m</div>
+<span class="lab">Клеми · clemas</span><div class="stp"><button>−</button><b>6</b><button>+</button></div>
+<span class="lab">Status</span><div style="display:flex;gap:6px"><button class="chip" style="background:#141210;color:#fff"><span class="d" style="background:#fff"></span>known</button><button class="chip"><span class="d" style="background:#c8371e"></span>check</button><button class="chip"><span class="d" style="background:#d4cec6"></span>unknown</button><button class="chip"><span class="d" style="background:#1f6f8b"></span>confirmed</button></div>
+<span class="lab">Note</span><div class="in">светло + прекинувач</div></div>
+<div class="mc"><span class="lab">Clemas · what each one joins (optional)</span><table class="cl">
+<tr><td>1</td><td>L фаза</td><td class="w">A1 from panel → прекинувач</td></tr><tr><td>2</td><td>L светло</td><td class="w">прекинувач → таван</td></tr><tr><td>3</td><td>N нула</td><td class="w">A3 from panel → таван, штекер</td></tr><tr><td>4</td><td>PE</td><td class="w">A4 from panel → сите</td></tr><tr><td>5</td><td>L штекер</td><td class="w">A5 from panel → штекер шпорет</td></tr><tr><td>6</td><td><span class="mu">—</span></td><td class="w"><span class="mu">free</span></td></tr></table>
+<span class="lab">Cables from panel</span><div><span class="cab">A1-7 · 7×2.5 · terminals A1–A7</span><span class="cab">B1-4</span></div></div></div>
+<div class="mf"><span class="h">Esc close · ‹ › previous / next box</span><span class="sp"></span><button class="btn">Cancel</button><button class="btn">Save &amp; next ›</button><button class="btn pri">Save</button></div></div></div>
+</body></html>
