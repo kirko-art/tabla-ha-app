@@ -1,3 +1,6 @@
+## 0.1.3
+- New Табела view: edit all terminals in a table, filter by rail or search, changes save per cell.
+
 ## 0.1.2
 - Home Assistant pulls prebuilt images from GHCR instead of building on the device.
 
