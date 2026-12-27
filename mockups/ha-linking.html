@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Табла — HA linking mockup</title>
+<style>
+:root{color-scheme:light;--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--pn);border-bottom:1px solid var(--ln2);flex-wrap:wrap}
+h1{font-size:20px;margin:0}.st{display:flex;gap:14px;font-size:12px;color:var(--mu)}.st b{font-size:16px;color:var(--ink);margin-right:3px}.st .c b{color:var(--ac)}
+.seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}.seg button{border:0;background:none;padding:0 12px;height:34px;font:inherit}.seg .on{background:var(--ink);color:#fff}
+.q{flex:1 1 240px;height:34px;border:1px solid var(--ln2);border-radius:6px;padding:0 10px;font:inherit}
+.btn{height:34px;padding:0 12px;border:1px solid var(--ln2);border-radius:6px;background:var(--pn);font:inherit}
+.fb{display:flex;gap:8px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+.tabs{display:flex;overflow-x:auto;max-width:100%;white-space:nowrap;gap:2px;background:#d9d4cc;padding:2px;border-radius:7px}.tabs button{border:0;background:none;padding:5px 12px;border-radius:5px;font:inherit;color:var(--mu)}.tabs .on{background:var(--pn);color:var(--ink);box-shadow:0 1px 2px #0002}.tabs i{font-style:normal;font-size:11px;margin-left:5px;opacity:.7}
+.chip{border:1px solid var(--ln2);background:var(--pn);border-radius:20px;padding:4px 11px;font:inherit;font-size:13px}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.sp{flex:1}.cnt{font-size:12px;color:var(--mu)}
+.wrap{margin:0 20px 20px;background:var(--pn);border:1px solid var(--ln2);border-radius:8px;overflow:auto;max-height:calc(100vh - 128px)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;table-layout:fixed}
+col.k{width:74px}col.kd{width:130px}col.n{width:15%}col.n2{width:10%}col.en{width:13%}col.r{width:10%}col.dv{width:13%}col.re{width:6%}col.e{width:17%}col.s{width:118px}col.cm{width:auto}
+th{position:sticky;top:0;z-index:3;background:var(--hi);text-align:left;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--mu);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ln2)}
+td{border-bottom:1px solid var(--ln);padding:0;height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.k{position:sticky;left:0;background:inherit;padding:0 10px;font-variant-numeric:tabular-nums;color:var(--mu);border-right:1px solid var(--ln)}td.k b{color:var(--ink);font-size:15px;margin-left:2px}
+th.k{left:0;z-index:4}
+tr.r{background:var(--pn)}tr.r:hover{background:#faf8f5}tr.r.sel{box-shadow:inset 3px 0 var(--ac);background:#fbf3f1}
+.ce{display:block;padding:0 10px;line-height:36px;height:36px;border:1px solid transparent;overflow:hidden;text-overflow:ellipsis}
+tr.r:hover .ce{border-color:transparent}.ce:hover{border-color:var(--ln2)!important;border-radius:4px;cursor:text}
+.ce.f{background:#fff;border:2px solid var(--ac);border-radius:4px;line-height:32px}
+.ce.ok{background:#e6f2ec}.ce.ok::after{content:" ✓";color:#3f8f6f;font-size:12px}
+.mu{color:#b3ada5}
+.pill{display:inline-flex;align-items:center;gap:6px;margin:0 8px;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.pill::after{content:"▾";font-size:9px;opacity:.6}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.stx{display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-size:13px}.stx::after{content:"▾";font-size:9px;opacity:.5;margin-left:2px}
+.ent{display:flex;align-items:center;gap:7px;padding:0 10px}.ent code{font:12.5px ui-monospace,Menlo,monospace}.ent .lv{font-size:11px;color:var(--mu);margin-left:auto}
+tr.g td{background:#f0ece6;height:30px;padding:0 10px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--ln2);border-top:1px solid var(--ln2)}
+tr.g b{color:var(--ink);font-size:13px;margin-right:8px}tr.g .gk{position:sticky;left:0;background:#f0ece6}
+.ft{display:flex;gap:16px;padding:0 20px 14px;font-size:12px;color:var(--mu)}kbd{font:11px ui-monospace,monospace;border:1px solid var(--ln2);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--pn)}
+.note{position:fixed;right:20px;bottom:16px;background:#141210;color:#fff;padding:8px 12px;border-radius:6px;font-size:13px}
+@media (max-width:700px){.top,.fb{padding-left:12px;padding-right:12px}.wrap{margin:0 12px 12px}.q{order:9;flex-basis:100%}}
+.ha{display:inline-flex;align-items:center;gap:6px;padding:0 10px;line-height:36px}.ha svg{flex:none}.ha.no{color:#b3ada5}
+.warn{color:#c8371e;font-size:11px;margin-left:4px}
+.dd{position:absolute;z-index:9;background:#fff;border:1px solid #cfc9c1;border-radius:8px;box-shadow:0 8px 24px #0002;width:330px;font-size:13px;padding:4px}
+.dd .h{font-size:11px;color:#6b655e;text-transform:uppercase;letter-spacing:.03em;padding:6px 8px 4px}
+.dd div.o{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:5px}.dd div.o.a{background:#f4f1ec}.dd code{font:12px ui-monospace,monospace}.dd small{color:#6b655e}
+.dd .sep{border-top:1px solid #e2ddd6;margin:4px 0}
+.auto{font-size:10px;color:#3f8f6f;border:1px solid #3f8f6f66;border-radius:3px;padding:0 3px;margin-left:4px;line-height:14px}
+</style></head><body>
+<div class="top"><h1>Табла</h1><div class="st"><span><b>64</b>known</span><span class="c"><b>21</b>to check</span><span><b>11</b>unknown</span></div>
+<div class="seg"><button>Мапа</button><button class="on">Табела</button></div>
+<input class="q" placeholder="Пребарај: кујна, тераса, light.…"><button class="btn">Export</button><button class="btn">Import</button><button class="btn">History</button></div>
+<div class="fb"><div class="tabs"><button class="on">Сите<i>96</i></button><button>Горен ред горе<i>24</i></button><button>Долен ред горе<i>24</i></button><button>Горен ред доле<i>24</i></button><button>Долен ред доле<i>24</i></button></div>
+<button class="chip"><span class="d" style="background:#c8371e"></span>To check · 21</button><button class="chip"><span class="d" style="background:#fff;border:1px solid #999"></span>Unknown · 11</button><button class="chip">No HA entity · 40</button>
+<span class="sp"></span><span class="cnt">96 terminals</span></div>
+<div class="wrap"><table><colgroup><col class="k"><col class="kd"><col class="n"><col class="n2"><col class="en"><col class="r"><col class="dv"><col class="re"><col class="e"><col class="s"><col class="cm"></colgroup>
+<thead><tr><th class="k">#</th><th>Kind</th><th>Note</th><th>Note 2</th><th>Function (EN)</th><th>Room · HA area</th><th>Device · HA</th><th>Ch.</th><th>HA entity</th><th>Status</th><th>Comment</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="ft"><span><kbd>Enter</kbd> down</span><span><kbd>Tab</kbd> right</span><span><kbd>Esc</kbd> undo cell</span><span>Pick an entity → Room and Device fill in from Home Assistant</span><span>Pick a device → entities list shows only that device</span></div>
+<script>
+const K={"Light":["#f2c14e","#141210"],"Switch input":["#7b6fd6","#fff"],"Common":["#4a4540","#fff"],"Power":["#e07a4f","#141210"],"Earth":["#3f8f6f","#fff"],"Spare":["#e7e2da","#6b655e"],"":["#f1eee9","#9a938a"]};
+const S={known:["#141210","known"],check:["#c8371e","check"],unknown:["#d4cec6","unknown"]};
+const link='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1f6f8b" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+const cab=[["A · Кабел 01","кујна","NYM 5×1.5",[
+["Light","светло таван","","Kitchen ceiling",["Кујна",1],["ESP1 Кујна",1],"K3","light.kujna_tavan","on","check","",1],
+["Switch input","прекинувач","кај врата","Switch at door",["Кујна",1],["ESP1 Кујна",1],"IN2","","","check","",0],
+["Common","N","","Neutral",["кујна",0],["",0],"","","","known",""],
+["Earth","PE","","",["кујна",0],["",0],"","","","known",""]]],
+["A · Кабел 02","тераса","NYM 3×1.5",[
+["Light","надворешно","лево","Terrace light L",["Тераса",1],["ESP2 Тераса",1],"K1","light.terasa_levo","off","check","",1],
+["Common","N","","",["тераса",0],["",0],"","","","known",""],
+["Power","штекер","","",["Гаража",1],["Shelly Гаража",1],"","switch.garaza","on","check","",1]]]];
+let h="",t=0;for(const[c,room,typ,rows]of cab){h+=`<tr class="g"><td colspan="11"><span class="gk"><b>${c}</b>${room} · ${typ}</span></td></tr>`;
+for(const r of rows){t++;const[kd,n,n2,en,[rm,rl],[dv,dl],ch,e,lv,st,cm,au]=r;const kc=K[kd]||K[""];
+const cell=(v,cls="")=>`<td><span class="ce ${cls}">${v||'<span class="mu">—</span>'}</span></td>`;
+const ha=(v,l,ph,id)=>`<td ${id?`id="${id}"`:""}>${v?`<span class="ha">${l?link:'<span title="not linked to an HA area" style="color:#d08a1e;font-size:12px">●</span>'}${v}${au&&l?'<span class="auto">auto</span>':""}</span>`:`<span class="ha no">${ph}</span>`}</td>`;
+h+=`<tr class="r${t==2?" sel":""}"><td class="k">A<b>${t}</b></td><td><span class="pill" style="background:${kc[0]};color:${kc[1]}">${kd||"—"}</span></td>${cell(n)}${cell(n2)}${cell(en)}${ha(rm,rl,"+ area")}${ha(dv,dl,"+ device")}${cell(ch)}<td ${t==2?'id="ec"':""}>${e?`<span class="ent"><span class="dot" style="background:${lv=="on"?"#EF9F27":"#bbb"}"></span><code>${e}</code><span class="lv">${lv}</span></span>`:t==2?'<span class="ce f">light.kujna_</span>':'<span class="ce"><span class="mu">+ link entity</span></span>'}</td><td><span class="stx"><span class="dot" style="background:${S[st][0]}"></span>${S[st][1]}</span></td>${cell(cm)}</tr>`}}
+document.getElementById("tb").innerHTML=h;
+const ec=document.getElementById("ec").getBoundingClientRect();const dd=document.createElement("div");dd.className="dd";dd.style.left=(ec.left+window.scrollX)+"px";dd.style.top=(ec.bottom+window.scrollY+2)+"px";
+dd.innerHTML=`<div class="h">ESP1 Кујна · Кујна</div><div class="o a"><code>light.kujna_sank</code><small>Шанк</small></div><div class="o"><code>light.kujna_led</code><small>LED лента</small></div><div class="o"><code>binary_sensor.kujna_in2</code><small>Input 2</small></div><div class="sep"></div><div class="h">Other devices</div><div class="o"><code>light.kujna_tavan</code><small>ESP1 · already on A1</small></div>`;document.body.appendChild(dd);
+const rc=document.querySelectorAll("tr.r")[0].children[5].getBoundingClientRect();
+</script></body></html>
