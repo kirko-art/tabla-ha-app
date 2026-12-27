@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — connect terminals mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--pn);border-bottom:1px solid var(--ln2)}h1{font-size:20px;margin:0}
+.seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}.seg button{border:0;background:none;padding:0 12px;height:34px;font:inherit}.seg .on{background:var(--ink);color:#fff}
+.btn{height:34px;padding:0 12px;border:1px solid var(--ln2);border-radius:6px;background:var(--pn);font:inherit}.pri{background:var(--ink);color:#fff;border-color:var(--ink)}.new{border:2px solid var(--ac)!important}
+.q{flex:1;height:34px;border:1px solid var(--ln2);border-radius:6px;padding:0 10px;font:inherit}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;padding:14px 20px}
+.card{background:var(--pn);border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:0 0 6px}
+.rail{font-weight:700;margin:6px 0 4px}.tr{display:flex;gap:4px;position:relative;z-index:1}
+.tm{width:34px;height:40px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;border:1px solid var(--ln2);background:#fff;position:relative}
+.k{background:#141210;color:#fff;border-color:#141210}.c{background:#c8371e;color:#fff;border-color:#c8371e}.f{background:#1f6f8b;color:#fff}
+.tm.s{outline:3px solid #2f7de1;outline-offset:1px}.tm.s::after{content:"✓";position:absolute;top:-9px;right:-7px;background:#2f7de1;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;display:flex;align-items:center;justify-content:center}
+.lk i{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;border:2px solid #fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln2);border-radius:20px;padding:3px 10px;font-size:12px;background:#fff}.lg b{width:10px;height:10px;border-radius:50%}
+.bar{margin-top:14px;display:flex;gap:8px;align-items:center;background:#eaf2fd;border:1px solid #2f7de1;border-radius:8px;padding:8px 10px}
+.bar .in{flex:1;height:32px;border:1px solid var(--ln2);border-radius:6px;padding:0 8px;display:flex;align-items:center;background:#fff;color:var(--mu)}
+.chipt{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--ln2);border-radius:20px;padding:3px 6px 3px 10px;font-size:13px;margin:0 4px 4px 0}.chipt b{width:10px;height:10px;border-radius:50%}.chipt span{color:var(--mu)}
+.in2{height:36px;border:1px solid var(--ln2);border-radius:6px;padding:0 10px;display:flex;align-items:center;background:#fff;font-family:ui-monospace,Menlo,monospace}
+.note{font-size:12px;color:var(--mu);margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}th{background:var(--hi);text-align:left;font-size:11px;text-transform:uppercase;color:var(--mu);padding:6px 8px}td{border-bottom:1px solid var(--ln);padding:6px 8px}
+.mono{font-family:ui-monospace,Menlo,monospace}.pill{display:inline-flex;align-items:center;gap:6px}.pill b{width:9px;height:9px;border-radius:50%}
+svg{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+.wrapm{position:relative}
+</style></head><body>
+<div class="top"><h1>Табла</h1><div class="seg"><button class="on">Мапа</button><button>Табела</button></div><button class="btn new">⛓ Connect terminals</button><input class="q" placeholder="кујна, тераса, light..."><button class="btn">History</button></div>
+<div class="grid">
+<div class="card"><div class="lab">1 · Graphical — on the map</div>
+<div class="wrapm" id="m">
+<div class="rail">Горен ред горе</div>
+<div class="tr" id="ra"></div>
+<div style="height:30px"></div>
+<div class="rail">Долен ред горе</div>
+<div class="tr" id="rb"></div>
+<svg id="sv"></svg>
+</div>
+<div class="legend"><span class="lg"><b style="background:#2f9e6b"></b>PE · A4 A7 B4</span><span class="lg"><b style="background:#3d6fd9"></b>N кујна · A3 B3</span><span class="lg"><b style="background:#d98b1f"></b>Мост L · A8 A9</span></div>
+<div class="bar"><b style="color:#2f7de1">Connect mode</b><span>2 selected: <b>A1, A2</b></span><div class="in">name, e.g. "L кујна" (optional)</div><button class="btn pri">⛓ Connect</button><button class="btn">Cancel</button></div>
+<p class="note">Tap ⛓ Connect terminals, tap two or more terminals (any rail), then Connect. Lines show what is physically joined. Tap a line or dot to edit or remove the connection.</p>
+</div>
+<div style="display:grid;gap:16px;align-content:start">
+<div class="card"><div class="lab">2 · Selectable — in the terminal edit window (A4)</div>
+<div style="font-size:12px;color:var(--mu);margin-bottom:6px">Connected to · PE</div>
+<span class="chipt"><b style="background:#2f9e6b"></b>A7 <span>PE</span> ×</span><span class="chipt"><b style="background:#2f9e6b"></b>B4 <span>PE</span> ×</span><span class="chipt" style="border-style:dashed;color:var(--mu)">+ add terminal… (search A7, “PE”, кујна)</span>
+<p class="note">Picker lists terminals with their note; picking one adds it to this connection.</p></div>
+<div class="card"><div class="lab">3 · Text — type it</div>
+<div class="in2">A4+A7+B4</div>
+<p class="note">In the table's new <b>Мост</b> column or the edit window: type terminals joined with + (or spaces/commas). <span class="mono">A1-A5</span> = range. Unknown terminals are flagged red.</p></div>
+<div class="card"><div class="lab">All connections — Табела › Мостови</div>
+<table><tr><th>Name</th><th>Terminals</th><th>Note</th><th></th></tr>
+<tr><td><span class="pill"><b style="background:#2f9e6b"></b>PE</span></td><td class="mono">A4+A7+B4</td><td>заземјување</td><td>× </td></tr>
+<tr><td><span class="pill"><b style="background:#3d6fd9"></b>N кујна</span></td><td class="mono">A3+B3</td><td>—</td><td>×</td></tr>
+<tr><td><span class="pill"><b style="background:#d98b1f"></b>Мост L</span></td><td class="mono">A8+A9</td><td>жица мост</td><td>×</td></tr>
+<tr><td colspan="4" style="color:var(--mu)">+ New connection (type A1+B2 …)</td></tr></table></div>
+</div></div>
+<script>
+const st={1:"c",2:"c",3:"f",4:"k",5:"c",6:"k",7:"",8:"c",9:"c",10:"k"},stb={1:"c",2:"c",3:"k",4:"k",5:"c",6:"k",7:"",8:"c",9:"c",10:"k"};
+const L={A4:"#2f9e6b",A7:"#2f9e6b",B4:"#2f9e6b",A3:"#3d6fd9",B3:"#3d6fd9",A8:"#d98b1f",A9:"#d98b1f"};
+for(const [id,s,r] of [["ra",st,"A"],["rb",stb,"B"]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>{const n=i+1,k=r+n;return `<div class="tm ${s[n]} ${k=="A1"||k=="A2"?"s":""} ${L[k]?"lk":""}" id="t${k}">${n}${L[k]?`<i style="background:${L[k]}"></i>`:""}</div>`}).join("");
+const m=document.getElementById("m").getBoundingClientRect(),c=k=>{const r=document.getElementById("t"+k).getBoundingClientRect();return[r.left-m.left+r.width/2,r.top-m.top,r.bottom-m.top]};
+const sv=document.getElementById("sv");sv.setAttribute("width",m.width);sv.setAttribute("height",m.height);let h="";
+const arc=(a,b,col)=>{const[x1,,y1]=c(a),[x2,,y2]=c(b);const y=y1+3;h+=`<path d="M${x1} ${y} C ${x1} ${y+16}, ${x2} ${y+16}, ${x2} ${y}" stroke="${col}" stroke-width="3" fill="none"/>`};
+const vert=(a,b,col)=>{const[x1,,y1]=c(a),[x2,y2]=c(b);h+=`<path d="M${x1} ${y1+3} L ${x2} ${y2-1}" stroke="${col}" stroke-width="3" stroke-dasharray="1 0" fill="none"/>`};
+arc("A4","A7","#2f9e6b");vert("A4","B4","#2f9e6b");vert("A3","B3","#3d6fd9");arc("A8","A9","#d98b1f");sv.innerHTML=h;
+</script></body></html>
