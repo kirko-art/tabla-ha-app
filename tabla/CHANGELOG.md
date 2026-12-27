@@ -1,3 +1,8 @@
+## 0.1.10
+- Tapping a network port, breaker, relay or terminal on the map opens the edit window.
+- Clicking a row in the breakers/relays/network tables opens the edit window.
+- Dark theme: brighter text, labels, headers and lines.
+
 ## 0.1.9
 - Табела has section tabs: terminals, breakers, relays, network.
 - Breakers, relays and network ports are editable in the table: number, poles, rating, circuit, note, HA device, HA entity, status.
