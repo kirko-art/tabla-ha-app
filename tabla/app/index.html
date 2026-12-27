@@ -97,6 +97,11 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1320px;t
 .kb{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px;font-size:12px;color:var(--mu)}kbd{font:11px ui-monospace,monospace;border:1px solid var(--ln);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--pn)}
 @media (max-width:700px){body.tab main{padding:12px 12px 0}}
 .tt td.k{cursor:pointer}.tt td.k::after{content:"⤢";margin-left:6px;font-size:11px;color:var(--mu);opacity:0}.tt tr.r:hover td.k::after{opacity:1}
+.sect button{font-weight:500}.sect button.on{font-weight:700}
+.tt.dvt{min-width:1100px}.tt td.dk{padding:0}.tt td.dk::after{content:none}.tt .lbi{font-weight:700;font-size:15px;padding:0 10px;color:var(--ink)}
+.tt .poles{display:inline-flex;margin:0 10px;border:1px solid var(--ln);border-radius:6px;overflow:hidden}.tt .poles button{border:0;background:none;padding:3px 10px;font-size:12px;color:var(--mu)}.tt .poles button.on{background:var(--ink);color:var(--bg)}
+.tt td.act{text-align:right;padding-right:6px;white-space:nowrap}.tt td.act button{border:0;background:none;color:var(--mu);font-size:15px;width:30px;height:32px;border-radius:4px}.tt td.act button:hover{background:var(--hi);color:var(--ink)}.tt td.act button[data-del]:hover{color:var(--ac)}
+.tt tr.add td{height:40px;padding:0 10px}.tt tr.add button,.newrow{border:1px dashed var(--ln);background:none;border-radius:6px;padding:5px 12px;font-size:13px;color:var(--mu)}.tt tr.add button:hover,.newrow:hover{border-color:var(--mu);color:var(--ink)}
 .ov{position:fixed;inset:0;background:#1412108c;display:flex;align-items:center;justify-content:center;z-index:20}.ov[hidden]{display:none}
 .md{background:var(--pn);border-radius:12px;width:min(980px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #0005;font-size:14px}
 .mh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ln)}
@@ -197,15 +202,17 @@ async function loadHA(){try{const n=await api("ha");if(JSON.stringify(n)==JSON.s
 const TC=[["kind","Kind","kd"],["note","Note","n"],["note2","Note 2","n2"],["en","Function (EN)","en"],["room","Room · HA area","r"],["device","Device · HA","dv"],["relay","Ch.","re"],["entity","HA entity","e"],["status","Status","s"],["comment","Comment",""]];
 const STC={known:"var(--ink)",check:"#c8371e",unknown:"light-dark(#d4cec6,#5a544d)",confirmed:"#1f6f8b"};
 const FL={check:["To check",c=>c.status=="check","#c8371e"],unknown:["Unknown",c=>c.status=="unknown","transparent"],noent:["No HA entity",c=>!c.entity,""]};
-let view="m",trail="",tf="";
+let view="m",trail="",tf="",sec="t";
+const SECS=[["t","Стеги · terminals"],["breaker","Осигурувачи · breakers"],["relay","Релеи · relays"],["network","Мрежа · network"]];
+const secTabs=()=>`<div class="tabs sect" role="tablist">${SECS.map(([k,n])=>`<button data-sec="${k}" class="${k==sec?"on":""}" role="tab" aria-selected="${k==sec}">${n}<i>${k=="t"?D.cores.length:D.devices.filter(x=>x.group==k).length}</i></button>`).join("")}</div>`;
 const inRail=c=>!trail||c.rail==trail;
-function fbar(){const base=D.cores.filter(c=>inRail(c)&&hit(c)),shown=tf?base.filter(FL[tf][1]):base;
-$("fb").innerHTML=`<div class="tabs" role="tablist">${[["","Сите"],...D.rails.map(r=>[r.id,r.name])].map(([id,n])=>`<button data-rail="${esc(id)}" class="${id==trail?"on":""}" role="tab" aria-selected="${id==trail}">${esc(n)}<i>${D.cores.filter(c=>(!id||c.rail==id)&&hit(c)).length}</i></button>`).join("")}</div>
+function fbar(){if(sec!="t")return dfbar();const base=D.cores.filter(c=>inRail(c)&&hit(c)),shown=tf?base.filter(FL[tf][1]):base;
+$("fb").innerHTML=secTabs()+`<div class="tabs" role="tablist">${[["","Сите"],...D.rails.map(r=>[r.id,r.name])].map(([id,n])=>`<button data-rail="${esc(id)}" class="${id==trail?"on":""}" role="tab" aria-selected="${id==trail}">${esc(n)}<i>${D.cores.filter(c=>(!id||c.rail==id)&&hit(c)).length}</i></button>`).join("")}</div>
 ${Object.entries(FL).map(([k,[n,f,c]])=>`<button class="chip${tf==k?" on":""}" data-tf="${k}" aria-pressed="${tf==k}">${c?`<i style="background:${c};${c=="transparent"?"border:1px solid var(--mu)":""}"></i>`:""}${n} · ${base.filter(f).length}</button>`).join("")}
 <span class="cnt">${shown.length==D.cores.length?`${shown.length} terminals`:`${shown.length} of ${D.cores.length} terminals`}</span>`}
 const pill=k=>{const[b,f]=KC[k]||KC[""];return `background-color:${b};color:${f}`};
 function liveBits(e){const st=S[e];return `<span class="dot" data-ld style="background:${ls(e)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span>`}
-function table(){fbar();if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
+function table(){if(sec!="t")return dtable();fbar();if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
 const rows=D.cores.filter(c=>inRail(c)&&hit(c)&&(!tf||FL[tf][1](c)));ROWS=rows;let pk=null,h="";const rn=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
 rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="${TC.length+1}"><span class="gh" data-rail="${esc(c.rail)}" data-cab="${esc(c.cable)}"><input class="gi go" data-cf="origin" data-o="${esc(c.origin)}" value="${esc(c.origin)}" placeholder="Cable from…" aria-label="Cable origin" title="Edit cable – applies to all ${all.length} wires"><input class="gi gt" data-cf="ctype" data-o="${esc(c.ctype)}" value="${esc(c.ctype)}" placeholder="type" aria-label="Cable type" title="Cable type"><span>${esc(rn(c.rail))} · терминали ${all[0].term}–${all.at(-1).term}</span></span></td></tr>`}
 h+=`<tr class="r" data-r="${esc(c.rail)}" data-t="${c.term}"><td class="k">${esc(c.rail)}<b>${c.term}</b></td>${TC.map(([k])=>{const v=c[k]??"",a=`data-f="${k}" data-row="${i}" data-o="${esc(v)}" aria-label="${k} ${esc(c.rail)}${c.term}"`;
@@ -225,27 +232,87 @@ try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application
 const m=el.closest(".lk")?.querySelector(".m");if(m)m.innerHTML=mark(k,val);
 for(const f of auto){const x=tr.querySelector(`[data-f="${f}"]`);x.value=c[f];x.dataset.o=c[f];x.title=c[f];x.closest(".lk").querySelector(".m").innerHTML=mark(f,c[f]);const xt=x.closest("td");xt.classList.remove("ok");void xt.offsetWidth;xt.classList.add("ok","au")}
 if(k=="entity"){td.dataset.e=val;liveTable()}stats();fbar();void td.offsetWidth;td.classList.add("ok");if(auto.length)toast("Room / device filled in from Home Assistant")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
-$("tw").addEventListener("focusin",e=>{const el=e.target;if(el.dataset.f=="entity")entList(el.closest("tr").querySelector('[data-f="device"]').value.trim())});
-$("tw").addEventListener("change",e=>{if(e.target.dataset.f)cell(e.target);if(e.target.dataset.cf)cabCell(e.target)});
+$("tw").addEventListener("focusin",e=>{const el=e.target;if(el.dataset.df=="entity")return entList(el.closest("tr").querySelector('[data-df="device"]')?.value.trim()||"");if(el.dataset.f=="entity")entList(el.closest("tr").querySelector('[data-f="device"]').value.trim())});
+$("tw").addEventListener("change",e=>{if(e.target.dataset.df)return devCell(e.target);if(e.target.dataset.rn)return rowRename(e.target);if(e.target.dataset.f)cell(e.target);if(e.target.dataset.cf)cabCell(e.target)});
 async function saveCable(rail,cable,body){const r=await api("cable",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rail,cable,...body})});
 for(const x of D.cores)if(x.rail==rail&&String(x.cable)==String(cable)){if("origin" in body)x.origin=body.origin.trim();if("ctype" in body)x.ctype=body.ctype.trim()}return r}
 async function cabCell(el){const g=el.closest(".gh"),td=el.closest("td"),k=el.dataset.cf,v=el.value.trim();if(v==el.dataset.o)return;
 try{const r=await saveCable(g.dataset.rail,g.dataset.cab,{[k]:v});el.dataset.o=v;td.classList.remove("ok");void td.offsetWidth;td.classList.add("ok");toast(`Cable updated · ${r.cores.length} wires`)}catch(e){el.value=el.dataset.o;toast("Save failed: "+e.message)}}
+// ---- devices table ----
+const DEV_F=["label","poles","rating","circuit","note","device","entity","status"];
+const DC={breaker:{one:"breaker",row:"Row",cols:[["poles","Poles","pl"],["rating","Rating","rt"],["circuit","Circuit / feeds","cc"],["note","Note",""],["entity","HA entity","e"],["status","Status","s"]]},
+relay:{one:"relay",row:"Group",cols:[["rating","Board / channels","rt"],["circuit","Feeds","cc"],["note","Note",""],["device","HA device","dv"],["entity","HA entity","e"],["status","Status","s"]]},
+network:{one:"port",row:"Ports",cols:[["rating","Patch / switch","rt"],["circuit","Goes to","cc"],["note","Note",""],["device","HA device","dv"],["entity","HA entity","e"],["status","Status","s"]]}};
+let DROWS=[];
+const devById=id=>D.devices.find(x=>x.id==id);
+const dhit=x=>!q||[x.label,x.row,x.rating,x.circuit,x.note,x.device,x.entity].join(" ").toLowerCase().includes(q);
+function dfbar(){const all=D.devices.filter(x=>x.group==sec),base=all.filter(dhit),shown=tf?base.filter(FL[tf][1]):base,rows=new Set(all.map(x=>x.row)).size,cf=DC[sec];
+$("fb").innerHTML=secTabs()+Object.entries(FL).map(([k,[n,f,c]])=>`<button class="chip${tf==k?" on":""}" data-tf="${k}" aria-pressed="${tf==k}">${c?`<i style="background:${c};${c=="transparent"?"border:1px solid var(--mu)":""}"></i>`:""}${n} · ${base.filter(f).length}</button>`).join("")+
+`<span class="cnt">${shown.length==all.length?all.length:shown.length+" of "+all.length} ${cf.one}${all.length==1?"":"s"} in ${rows} ${cf.row.toLowerCase()}${rows==1?"":"s"}</span>`}
+function dtable(){dfbar();const cf=DC[sec],all=D.devices.filter(x=>x.group==sec);DROWS=all.filter(x=>dhit(x)&&(!tf||FL[tf][1](x)));
+const rows=[...new Set(all.map(x=>x.row))];let h="",i=0;
+for(const rn of rows){const inRow=all.filter(x=>x.row==rn),vis=DROWS.filter(x=>x.row==rn);if(!vis.length&&(q||tf))continue;
+h+=`<tr class="g"><td colspan="${cf.cols.length+2}"><span class="gh"><input class="gi go" data-rn="${esc(rn)}" data-o="${esc(rn)}" value="${esc(rn)}" aria-label="Rename row" title="Rename this ${cf.row.toLowerCase()}"><span>${inRow.length} ${cf.one}${inRow.length==1?"":"s"}</span></span></td></tr>`;
+for(const x of vis){const r=i++,a=k=>`data-df="${k}" data-row="${r}" data-o="${esc(x[k]??"")}" aria-label="${k} ${esc(x.label)}"`;
+h+=`<tr class="r" data-id="${esc(x.id)}"><td class="k dk"><input class="lbi" ${a("label")} value="${esc(x.label)}" placeholder="#" title="Number – click to rename"></td>${cf.cols.map(([k])=>{const v=x[k]??"";
+if(k=="poles")return `<td><span class="poles" role="group" aria-label="Poles">${[1,2,3].map(n=>`<button data-pole="${n}" class="${+v==n||(!v&&n==1)?"on":""}" aria-pressed="${+v==n}">${n}</button>`).join("")}</span></td>`;
+if(k=="status")return `<td><div class="stw"><span class="dot" style="background:${STC[v]||STC.unknown}"></span><select ${a(k)}>${STAT.map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select></div></td>`;
+if(k=="entity")return `<td data-e="${esc(v)}"><div class="ent">${liveBits(v)}<input ${a(k)} value="${esc(v)}" placeholder="+ link entity" list="ents" autocomplete="off" spellcheck="false"></div><span class="lvs">${esc(v?S[v]??"":"")}</span></td>`;
+if(k=="device")return `<td><div class="lk"><span class="m">${mark(k,v)}</span><input ${a(k)} value="${esc(v)}" placeholder="+ device" list="devs" autocomplete="off" title="${esc(v)}"></div></td>`;
+return `<td><input ${a(k)} value="${esc(v)}" placeholder="—" title="${esc(v)}"></td>`}).join("")}<td class="act"><button data-open title="Open edit window" aria-label="Open ${esc(x.label)}">⤢</button><button data-del title="Remove" aria-label="Remove ${esc(x.label)}">×</button></td></tr>`}
+if(!q&&!tf)h+=`<tr class="add"><td colspan="${cf.cols.length+2}"><button data-add="${esc(rn)}">+ Add ${cf.one} to ${esc(rn)}</button></td></tr>`}
+const W={pl:"120px",rt:"150px",cc:"24%",dv:"15%",e:"19%",s:"130px"};
+$("tw").innerHTML=(h?`<table class="tt dvt"><colgroup><col style="width:110px">${cf.cols.map(c=>`<col${W[c[2]]?` style="width:${W[c[2]]}"`:""}>`).join("")}<col style="width:76px"></colgroup><thead><tr><th class="k">Number</th>${cf.cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>${h}</tbody></table>`:'<div style="padding:12px" class="mu">Nothing matches.</div>')+
+(!q&&!tf?`<div style="padding:8px 10px"><button class="newrow" data-newrow>+ New ${cf.row.toLowerCase()} of ${cf.one}s</button></div>`:"")}
+async function devPost(id,body){const r=await api("device",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,...body})});Object.assign(devById(id),r.device);return r.device}
+async function devCell(el){const tr=el.closest("tr"),td=el.closest("td"),x=devById(tr.dataset.id),k=el.dataset.df;let v=el.value.trim();
+if(k=="device")v=devOf(v)||v;if(v!=el.value)el.value=v;if(k=="status")el.previousElementSibling.style.background=STC[v]||STC.unknown;
+if(!x||String(x[k]??"")==v)return;const body={[k]:v},auto=[];const en=k=="entity"&&entOf(v);if(en&&en.device&&sec!="breaker"&&!devOf(x.device)){body.device=en.device;auto.push("device")}
+td.classList.remove("ok","er");try{await devPost(x.id,body);el.dataset.o=v;el.title=v;const m=el.closest(".lk")?.querySelector(".m");if(m)m.innerHTML=mark(k,v);
+for(const f of auto){const y=tr.querySelector(`[data-df="${f}"]`);y.value=x[f];y.dataset.o=x[f];y.closest(".lk").querySelector(".m").innerHTML=mark(f,x[f]);const yt=y.closest("td");yt.classList.remove("ok");void yt.offsetWidth;yt.classList.add("ok","au")}
+if(k=="entity"){td.dataset.e=v;liveTable()}dfbar();void td.offsetWidth;td.classList.add("ok")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
+async function rowRename(el){const to=el.value.trim();if(!to){el.value=el.dataset.o;return}if(to==el.dataset.o)return;
+try{const r=await api("row_rename",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group:sec,row:el.dataset.o,to})});D.devices=r.devices;toast("Renamed to "+to);table()}catch(e){el.value=el.dataset.o;toast("Rename failed: "+e.message)}}
+async function devClick(e){const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),x=tr&&devById(tr.dataset.id);
+if(b.dataset.pole&&x){const n=+b.dataset.pole;if(+x.poles==n)return;try{await devPost(x.id,{poles:String(n)});b.parentElement.querySelectorAll("button").forEach(y=>{y.classList.toggle("on",y==b);y.setAttribute("aria-pressed",y==b)});const td=b.closest("td");td.classList.remove("ok");void td.offsetWidth;td.classList.add("ok")}catch(er){toast("Save failed: "+er.message)}return}
+if(b.hasAttribute("data-open")&&x)return openDevPop(x);
+if(b.hasAttribute("data-del")&&x){if(!confirm(`Remove ${DC[sec].one} ${x.label||x.id}${x.circuit?" ("+x.circuit+")":""}?`))return;try{const r=await api("device_remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id})});D.devices=r.devices;toast("Removed "+(x.label||x.id));table()}catch(er){toast("Remove failed: "+er.message)}return}
+let row=b.dataset.add;if(b.hasAttribute("data-newrow")){const rs=new Set(D.devices.filter(y=>y.group==sec).map(y=>y.row));let n=rs.size+1;while(rs.has(`${DC[sec].row} ${n}`))n++;row=`${DC[sec].row} ${n}`}
+if(row!==undefined){try{const r=await api("device_add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group:sec,row})});D.devices=r.devices;table();const ni=$("tw").querySelector(`tr[data-id="${CSS.escape(r.device.id)}"] [data-df="label"]`);if(ni){ni.focus();ni.select()}toast(`Added ${r.device.label||DC[sec].one}`)}catch(er){toast("Add failed: "+er.message)}}}
+function openDevPop(x){P={c:x,d:{...x},open:"",q:"",kind:"d"};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop()}
+async function saveDevPop(){const body={};for(const k of DEV_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=String(P.d[k]??"").trim();try{await devPost(P.c.id,body);toast("Saved "+(P.c.label||P.c.id));return true}catch(e){toast("Save failed: "+e.message);return false}}
+function drawDevPop(){const {c,d}=P,g=c.group,cf=DC[g],prev=navPop(-1),next=navPop(1),lab=Object.fromEntries(cf.cols.map(x=>[x[0],x[1]]));
+const inp=(k,l)=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k]??"")}"></div>`;
+const st=d.entity?S[d.entity]:undefined,dom=(d.entity||"").split(".")[0],sib=D.devices.filter(x=>x.group==g&&x.row==c.row);
+$("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${esc(cf.one)} ${esc(c.label)}">
+<div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous">‹</button><div><div class="t">${/^[0-9]/.test(d.label||"")||!d.label?esc(cf.one[0].toUpperCase()+cf.one.slice(1))+" ":""}${esc(d.label||"")}${d.circuit?" · "+esc(d.circuit):""}</div><div class="s">${esc(c.row||"")} · ${esc(c.id)}</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
+<div class="mb"><div class="mc">
+<div class="g2">${inp("label","Number")}${g=="breaker"?`<div><span class="lab">Poles</span><div class="chs st">${[1,2,3].map(n=>`<button data-pole="${n}" class="${(+d.poles||1)==n?"on":""}" aria-pressed="${(+d.poles||1)==n}">${n}-pole</button>`).join("")}</div></div>`:inp("rating",lab.rating)}</div>
+${g=="breaker"?`<div class="g2">${inp("rating",lab.rating)}<div></div></div>`:""}
+<span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
+${inp("circuit",lab.circuit)}${inp("note","Note")}
+</div><div class="mc">
+${g!="breaker"?pickHTML("device","Home Assistant · Device"):""}${pickHTML("entity",g=="breaker"?"Home Assistant · Entity":"Entity")}
+${d.entity?`<div class="plive"><span class="dot" style="background:${ls(d.entity)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span><span>${esc(st??"not found")}</span>${TOG.includes(dom)&&st!==undefined?`<button class="sw${st=="on"?" o":""}" id="ptg" aria-label="Toggle"><i></i></button>`:""}</div>`:""}
+<span class="lab">Same ${esc(cf.row.toLowerCase())} · ${esc(c.row||"")}</span><div class="cabt">${sib.map(x=>`<button data-dgo="${esc(x.id)}" class="${x==c?"on":""}" style="background:${x.status=="known"||x.status=="confirmed"?"var(--ink);color:var(--bg)":"var(--pn)"}" title="${esc(x.circuit||"")}">${esc(x.label||"·")}</button>`).join("")}</div>
+</div></div>
+<div class="mf"><span class="h">Esc close · ‹ › previous / next · Ctrl+Enter save</span><span class="sp"></span><button class="btn" data-x>Cancel</button><button class="btn" data-sn ${next?"":"disabled"}>Save &amp; next ›</button><button class="btn pri" data-sv>Save</button></div></div>`;
+if(P.open)setTimeout(()=>{const q=$("pq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
 // ---- row popup ----
 let ROWS=[],P=null;
 const coreOf=(r,t)=>D.cores.find(x=>x.rail==r&&x.term==+t);
 const rnm=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
-$("tw").addEventListener("click",e=>{if(e.target.closest("input,select,button"))return;const tr=e.target.closest("tr.r");if(tr)openPop(coreOf(tr.dataset.r,tr.dataset.t))});
-function openPop(c){if(!c)return;P={c,d:{...c},open:"",q:""};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop();if(matchMedia("(min-width:701px)").matches)setTimeout(()=>$("pop").querySelector("#p-note")?.focus(),0)}
-const CAB_F=["origin","ctype"];function dirty(){return P&&[...CORE_F,...CAB_F].some(k=>String(P.d[k]??"")!==String(P.c[k]??""))}
+$("tw").addEventListener("click",e=>{if(sec!="t")return devClick(e);if(e.target.closest("input,select,button"))return;const tr=e.target.closest("tr.r");if(tr)openPop(coreOf(tr.dataset.r,tr.dataset.t))});
+function openPop(c){if(!c)return;P={c,d:{...c},open:"",q:"",kind:"t"};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop();if(matchMedia("(min-width:701px)").matches)setTimeout(()=>$("pop").querySelector("#p-note")?.focus(),0)}
+const CAB_F=["origin","ctype"];function dirty(){return P&&(P.kind=="d"?DEV_F:[...CORE_F,...CAB_F]).some(k=>String(P.d[k]??"")!==String(P.c[k]??""))}
 const CORE_F=["note","note2","en","kind","status","room","device","relay","entity","comment"];
-async function savePop(){if(!dirty())return true;const cb={};for(const k of CAB_F)if(String(P.d[k]??"")!==String(P.c[k]??""))cb[k]=String(P.d[k]??"");
+async function savePop(){if(!dirty())return true;if(P.kind=="d")return saveDevPop();const cb={};for(const k of CAB_F)if(String(P.d[k]??"")!==String(P.c[k]??""))cb[k]=String(P.d[k]??"");
 if(Object.keys(cb).length){try{await saveCable(P.c.rail,P.c.cable,cb)}catch(e){toast("Save failed: "+e.message);return false}}
 if(!CORE_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""))){toast("Cable updated");return true}const body={rail:P.c.rail,term:P.c.term};for(const k of CORE_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=String(P.d[k]??"").trim();
 try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(P.c,r.core);toast(`Saved ${P.c.rail}${P.c.term}`);stats();return true}catch(e){toast("Save failed: "+e.message);return false}}
 function closePop(){$("pop").hidden=true;$("pop").innerHTML="";document.body.style.overflow="";P=null;if(view=="t")table();else draw()}
-async function goPop(c){if(!c||!(await savePop()))return;P={c,d:{...c},open:"",q:""};drawPop()}
-function navPop(step){const i=ROWS.indexOf(P.c);const list=i<0?D.cores:ROWS,j=(i<0?D.cores.indexOf(P.c):i)+step;return list[j]}
+async function goPop(c){if(!c||!(await savePop()))return;P={c,d:{...c},open:"",q:"",kind:P.kind};drawPop()}
+function navPop(step){if(P.kind=="d")return DROWS[DROWS.indexOf(P.c)+step];const i=ROWS.indexOf(P.c);const list=i<0?D.cores:ROWS,j=(i<0?D.cores.indexOf(P.c):i)+step;return list[j]}
 function pickItems(f){const d=P.d,q=P.q.toLowerCase(),m=x=>!q||x.toLowerCase().includes(q),G=[];
 if(f=="room"){G.push(["Home Assistant areas",R.areas.filter(m).map(a=>({v:a,l:a,s:R.devices.filter(x=>x.area==a).length+" devices"}))])}
 if(f=="device"){const ar=areaOf(d.room),ok=x=>m(x.name+" "+x.area);if(ar)G.push(["In "+ar,R.devices.filter(x=>x.area==ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))]);G.push([ar?"Other devices":"Devices",R.devices.filter(x=>x.area!=ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))])}
@@ -263,7 +330,7 @@ const sub=f=="device"&&linked?(R.devices.find(x=>x.name==linked)||{}).area:f=="e
 const btn=`<button class="pb" data-pk="${f}" aria-expanded="${isO}"><span class="m">${!v?"":linked?LINK:'<i title="Not linked to Home Assistant"></i>'}</span><span class="v">${v?(f=="entity"?`<code>${esc(v)}</code>`:esc(v)):`<span class="ph">Choose ${label.toLowerCase()}…</span>`}</span>${sub?`<small>${esc(sub)}</small>`:""}<span aria-hidden="true">${isO?"▴":"▾"}</span></button>`;
 let list="";if(isO){const G=pickItems(f);list=`<div class="pl"><input id="pq" placeholder="Search…" value="${esc(P.q)}" autocomplete="off" spellcheck="false"><div class="ls">${v?`<button class="o" data-pv=""><span>× Clear</span></button>`:""}${G.map(([h,it])=>`<div class="h">${esc(h)}</div>${it.map(o=>`<button class="o${o.v==v?" a":""}" data-pv="${esc(o.v)}">${o.code?`<code>${esc(o.l)}</code>`:`<span>${esc(o.l)}</span>`}<small>${esc(o.s||"")}</small></button>`).join("")}`).join("")||'<div class="e">No matches</div>'}</div></div>`}
 return `<label class="lab">${label}</label><div class="pk${isO?" open":""}">${btn}${list}</div>`}
-function drawPop(){const {c,d}=P,cab=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable),prev=navPop(-1),next=navPop(1);
+function drawPop(){if(P.kind=="d")return drawDevPop();const {c,d}=P,cab=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable),prev=navPop(-1),next=navPop(1);
 const inp=(k,l)=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k])}"></div>`;
 const st=d.entity?S[d.entity]:undefined,dom=(d.entity||"").split(".")[0];
 $("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${esc(c.rail)}${c.term}">
@@ -288,8 +355,10 @@ if(b.dataset.pk!==undefined){P.open=P.open==b.dataset.pk?"":b.dataset.pk;P.q="";
 if(b.dataset.pv!==undefined){pickVal(b.closest(".pk").querySelector("[data-pk]").dataset.pk,b.dataset.pv);return}
 if(b.dataset.kind!==undefined){P.d.kind=P.d.kind==b.dataset.kind?"":b.dataset.kind;drawPop();return}
 if(b.dataset.st){P.d.status=b.dataset.st;drawPop();return}
+if(b.dataset.pole){P.d.poles=+b.dataset.pole;drawPop();return}
 if(b.dataset.nav)return goPop(navPop(+b.dataset.nav));
 if(b.dataset.go)return goPop(coreOf(P.c.rail,b.dataset.go));
+if(b.dataset.dgo)return goPop(devById(b.dataset.dgo));
 if(b.hasAttribute("data-x")){if(!dirty()||confirm("Discard changes?"))closePop();return}
 if(b.hasAttribute("data-sv")){if(await savePop())closePop();return}
 if(b.hasAttribute("data-sn"))return goPop(navPop(1));
@@ -298,10 +367,10 @@ document.addEventListener("keydown",async e=>{if(!P)return;
 if(e.key=="Escape"){e.preventDefault();if(P.open){P.open="";drawPop();return}if(!dirty()||confirm("Discard changes?"))closePop();return}
 if(e.key=="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(await savePop())closePop();return}
 if(e.key=="Enter"&&e.target.id=="pq"){e.preventDefault();const o=$("pop").querySelector(".pl .o[data-pv]:not([data-pv=''])");if(o)pickVal(P.open,o.dataset.pv)}});
-$("tw").addEventListener("keydown",e=>{const el=e.target;if(!el.dataset.f)return;
+$("tw").addEventListener("keydown",e=>{const el=e.target;if(el.dataset.df||el.dataset.rn){if(e.key=="Escape"){el.value=el.dataset.o;el.blur()}else if(e.key=="Enter"&&el.tagName=="INPUT"){e.preventDefault();const n=el.dataset.df&&$("tw").querySelector(`[data-df="${el.dataset.df}"][data-row="${+el.dataset.row+(e.shiftKey?-1:1)}"]`);if(n){n.focus();n.select?.()}else el.blur()}return}if(!el.dataset.f)return;
 if(e.key=="Escape"){el.value=el.dataset.o;if(el.dataset.f=="kind")el.style.cssText=pill(el.value);el.blur();return}
 if(e.key!="Enter"||el.tagName!="INPUT")return;e.preventDefault();const n=$("tw").querySelector(`[data-f="${el.dataset.f}"][data-row="${+el.dataset.row+(e.shiftKey?-1:1)}"]`);if(n){n.focus();n.select?.()}else el.blur()});
-$("fb").addEventListener("click",e=>{const r=e.target.closest("[data-rail]");if(r){trail=r.dataset.rail;table();return}const f=e.target.closest("[data-tf]");if(f){tf=tf==f.dataset.tf?"":f.dataset.tf;table()}});
+$("fb").addEventListener("click",e=>{const sb=e.target.closest("[data-sec]");if(sb){sec=sb.dataset.sec;tf="";table();return}const r=e.target.closest("[data-rail]");if(r){trail=r.dataset.rail;table();return}const f=e.target.closest("[data-tf]");if(f){tf=tf==f.dataset.tf?"":f.dataset.tf;table()}});
 function setView(v){view=v;document.body.classList.toggle("tab",v=="t");document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle("on",x.dataset.v==v));if(v=="t")table();else draw()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 function close(){sel=null;draw()}

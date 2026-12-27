@@ -33,7 +33,7 @@ HA = "http://supervisor/core/api"
 PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
 CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment")
-DEV_FIELDS = ("label", "rating", "circuit", "note", "entity", "status")
+DEV_FIELDS = ("label", "poles", "rating", "circuit", "note", "device", "entity", "status")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
@@ -61,6 +61,25 @@ def load():
 
 
 PORTS = 24
+
+
+def next_id(data, group):
+    pre = {"breaker": "Q", "relay": "E", "network": "N"}.get(group, "X")
+    ids = {x["id"] for x in data["devices"]}
+    n = 1
+    while f"{pre}{n}" in ids or f"{pre}-{n}" in ids:
+        n += 1
+    return f"{pre}-{n}"
+
+
+def next_label(same, group):
+    """Number after the last one in the row: 7 -> 8, 'Relay 7' -> 'Relay 8', 'Q1.3' -> 'Q1.4'."""
+    import re
+    if not same:
+        return "Relay 1" if group == "relay" else "1"
+    last = str(same[-1].get("label", ""))
+    m = re.match(r"^(.*?)(\d+)$", last)
+    return f"{m.group(1)}{int(m.group(2)) + 1}" if m else ""
 
 
 def ensure_ports(data):
@@ -177,7 +196,7 @@ def export_xlsx(data):
     ws.freeze_panes = "E2"
     ws.auto_filter.ref = ws.dimensions
     d = wb.create_sheet("Devices")
-    keys = ["id", "group", "row", "label", "poles", "rating", "circuit", "note", "entity", "status"]
+    keys = ["id", "group", "row", "label", "poles", "rating", "circuit", "note", "device", "entity", "status"]
     d.append(keys)
     for r in data["devices"]:
         d.append([r.get(k, "") for k in keys])
@@ -312,6 +331,44 @@ class H(BaseHTTPRequestHandler):
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(),
                          "what": f"cable {req['rail']} {req['cable']} ({len(cs)} wires)", "changes": changes})
                 return self.send(200, {"ok": True, "changed": list(changes), "cores": cs})
+            if p == "device_add":
+                with lock:
+                    data = load()
+                    g, row = req["group"], str(req.get("row") or "").strip() or "Row 1"
+                    same = [x for x in data["devices"] if x.get("group") == g and x.get("row") == row]
+                    d = {"id": next_id(data, g), "group": g, "row": row, "label": next_label(same, g), "poles": 1, "rating": "",
+                         "circuit": "", "note": "", "device": "", "entity": "", "status": "unknown"}
+                    at = data["devices"].index(same[-1]) + 1 if same else len(data["devices"])
+                    data["devices"].insert(at, d)
+                    save(data)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{g} {row}",
+                     "detail": f"added {d['label'] or d['id']}"})
+                return self.send(200, {"ok": True, "device": d, "devices": data["devices"]})
+            if p == "device_remove":
+                with lock:
+                    data = load()
+                    d = next((x for x in data["devices"] if x["id"] == req["id"]), None)
+                    if not d:
+                        return self.send(404, {"error": "no such device"})
+                    data["devices"].remove(d)
+                    save(data)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{d['group']} {d.get('row', '')}",
+                     "detail": f"removed {d.get('label') or d['id']}" + (f" ({d['circuit']})" if d.get("circuit") else "")})
+                return self.send(200, {"ok": True, "devices": data["devices"]})
+            if p == "row_rename":
+                to = str(req.get("to") or "").strip()
+                if not to:
+                    return self.send(400, {"error": "empty name"})
+                with lock:
+                    data = load()
+                    ds = [x for x in data["devices"] if x.get("group") == req["group"] and x.get("row") == req["row"]]
+                    for x in ds:
+                        x["row"] = to
+                    save(data)
+                if ds and to != req["row"]:
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{req['group']} row",
+                         "changes": {"row": [req["row"], to]}})
+                return self.send(200, {"ok": True, "devices": data["devices"]})
             if p == "device":
                 with lock:
                     data = load()
@@ -320,7 +377,7 @@ class H(BaseHTTPRequestHandler):
                         return self.send(404, {"error": "no such device"})
                     changes = {k: [d.get(k, ""), str(req[k])] for k in DEV_FIELDS if k in req and str(req[k]) != str(d.get(k, ""))}
                     for k, (_, v) in changes.items():
-                        d[k] = v
+                        d[k] = int(v) if k == "poles" and v.isdigit() else v
                     save(data)
                 if changes:
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": d["id"], "changes": changes})

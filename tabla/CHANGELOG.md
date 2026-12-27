@@ -1,3 +1,9 @@
+## 0.1.9
+- Табела has section tabs: terminals, breakers, relays, network.
+- Breakers, relays and network ports are editable in the table: number, poles, rating, circuit, note, HA device, HA entity, status.
+- Add or remove breakers/relays/ports, add a new row, rename a row; all logged in History.
+- Edit window for breakers/relays/ports (⤢ button).
+
 ## 0.1.8
 - Cable description and type are editable (cable header row in Табела, and in the edit window); the change applies to all wires of that cable.
 - Network patch panel has ports 1–24: missing ports are added as empty "unknown" ports.
