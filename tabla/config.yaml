@@ -1,8 +1,9 @@
 name: Табла
-version: "0.1.1"
+version: "0.1.2"
 slug: tabla
 description: Interactive map of the main electrical panel — terminals, breakers, relays and network, with live Home Assistant states.
 url: https://github.com/kirko-art/tabla-ha-app
+image: ghcr.io/kirko-art/{arch}-addon-tabla
 arch:
   - amd64
   - aarch64

@@ -1,3 +1,6 @@
+## 0.1.2
+- Home Assistant pulls prebuilt images from GHCR instead of building on the device.
+
 ## 0.1.1
 - No schedule data in the repository: the app starts empty, load yours with Import.
 - Import also reads the Devices sheet (breakers, relays, network).
