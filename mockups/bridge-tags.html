@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — bridge tags mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 20px}
+.card{background:var(--pn);border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}.wide{grid-column:1/3}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:0 0 8px}
+.rail{font-weight:700;margin:4px 0 6px}.tr{display:flex;gap:4px;margin-bottom:10px}
+.tw{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tm{width:34px;height:40px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;border:1px solid var(--ln2);background:#fff;position:relative;overflow:hidden}
+.tm s{position:absolute;left:0;right:0;bottom:0;height:5px;text-decoration:none}
+.k{background:#141210;color:#fff;border-color:#141210}.c{background:#c8371e;color:#fff;border-color:#c8371e}.f{background:#1f6f8b;color:#fff}
+.tg{font-size:10px;font-weight:700;height:13px;line-height:13px}
+.on .tm{outline:2px solid #2f9e6b;outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chip{border:1px solid var(--ln2);background:#fff;border-radius:20px;padding:4px 11px;font-size:13px;display:inline-flex;align-items:center;gap:6px}.chip b{width:10px;height:10px;border-radius:50%}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip i{font-style:normal;opacity:.7;font-size:11px}
+table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--hi);text-align:left;font-size:11px;text-transform:uppercase;color:var(--mu);padding:7px 10px}td{border-bottom:1px solid var(--ln);padding:0 10px;height:38px}
+.new{outline:2px solid var(--ac);outline-offset:-2px}
+.bt{display:inline-flex;align-items:center;gap:5px;border-radius:12px;padding:2px 10px;font-weight:700;font-size:12px;color:#fff}.bt.e{background:none;color:#b3ada5;border:1px dashed var(--ln2);font-weight:400}
+.dd{position:absolute;background:#fff;border:1px solid var(--ln2);border-radius:8px;box-shadow:0 8px 24px #0003;padding:6px;width:220px;z-index:3}
+.dd div{padding:5px 8px;border-radius:5px;display:flex;align-items:center;gap:8px;font-size:13px}.dd div:hover,.dd .h{background:var(--hi)}.dd span{color:var(--mu);font-size:12px;margin-left:auto}
+.in{height:32px;border:1px solid var(--ac);border-radius:6px;padding:0 8px;display:flex;align-items:center;margin-bottom:4px}
+.pill{display:inline-block;border-radius:12px;padding:2px 10px;font-size:12px;font-weight:600}
+.note{font-size:12px;color:var(--mu);margin:8px 0 0}
+.same{display:flex;gap:4px;margin-top:6px}.same button{border:1px solid var(--ln2);background:#fff;border-radius:5px;padding:4px 10px;font:inherit}
+</style></head><body><div class="grid">
+<div class="card"><div class="lab">On the map — stripe + tag under each terminal (tap a tag chip to highlight)</div>
+<div class="chips" style="margin-bottom:10px">Мост: <span class="chip on"><b style="background:#2f9e6b"></b>PE <i>3</i></span><span class="chip"><b style="background:#3d6fd9"></b>N1 <i>2</i></span><span class="chip"><b style="background:#d98b1f"></b>a <i>2</i></span><span class="chip"><b style="background:#9b59b6"></b>L1 <i>2</i></span></div>
+<div class="rail">Горен ред горе</div><div class="tr" id="ra"></div>
+<div class="rail">Долен ред горе</div><div class="tr" id="rb"></div>
+<p class="note">Same tag = physically connected. "PE" is selected, so its 3 terminals are outlined and the rest stay normal.</p></div>
+<div class="card"><div class="lab">Edit window — Мост field (A4)</div>
+<div style="font-size:12px;color:var(--mu);margin-bottom:6px">МОСТ · BRIDGE</div>
+<div class="chips"><span class="chip on"><b style="background:#2f9e6b"></b>PE</span><span class="chip"><b style="background:#3d6fd9"></b>N1</span><span class="chip"><b style="background:#d98b1f"></b>a</span><span class="chip"><b style="background:#9b59b6"></b>L1</span><span class="chip" style="border-style:dashed;color:var(--mu)">+ new tag…</span><span class="chip" style="color:var(--mu)">none</span></div>
+<div style="font-size:12px;color:var(--mu);margin:12px 0 0">Connected with (same tag PE)</div>
+<div class="same"><button>A7 · PE</button><button>B4 · PE</button></div>
+<p class="note">One tap picks a tag. "+ new tag" suggests the next free letter (b) or type anything: PE, N2, L3, мост кујна.</p></div>
+<div class="card wide"><div class="lab">Table — new Мост column: pick from the dropdown or just type the tag</div>
+<div style="position:relative"><table><tr><th style="width:70px">#</th><th style="width:130px">Kind</th><th>Note</th><th style="width:150px" class="new">Мост</th><th>Room</th><th>HA entity</th><th style="width:120px">Status</th></tr>
+<tr><td><b>A3</b></td><td><span class="pill" style="background:#555;color:#fff">Common</span></td><td>N</td><td><span class="bt" style="background:#3d6fd9">N1</span></td><td>кујна</td><td>—</td><td>confirmed</td></tr>
+<tr><td><b>A4</b></td><td><span class="pill" style="background:#2f9e6b;color:#fff">Earth</span></td><td>PE</td><td><span class="bt" style="background:#2f9e6b">PE</span></td><td>кујна</td><td>—</td><td>known</td></tr>
+<tr><td><b>A5</b></td><td><span class="pill" style="background:#f2c14e">Light</span></td><td>надворешно</td><td class="new"><div class="in">b▏</div></td><td>тераса</td><td>light.terasa_levo</td><td>check</td></tr>
+<tr><td><b>A6</b></td><td><span class="pill" style="background:#555;color:#fff">Common</span></td><td>N</td><td><span class="bt e">+ мост</span></td><td>тераса</td><td>—</td><td>known</td></tr></table>
+<div class="dd" style="left:calc(70px + 130px + 30% - 10px);top:150px"><div class="h"><b style="width:10px;height:10px;border-radius:50%;background:#c0392b"></b>b <span>new tag</span></div><div><b style="width:10px;height:10px;border-radius:50%;background:#2f9e6b"></b>PE <span>A4 A7 B4</span></div><div><b style="width:10px;height:10px;border-radius:50%;background:#3d6fd9"></b>N1 <span>A3 B3</span></div><div><b style="width:10px;height:10px;border-radius:50%;background:#d98b1f"></b>a <span>A8 A9</span></div><div><b style="width:10px;height:10px;border-radius:50%;background:#9b59b6"></b>L1 <span>B1 B2</span></div></div></div>
+<p class="note">Each tag gets its own colour automatically. Filter chips in Табела ("Мост: PE") show all terminals of one bridge; a warning chip lists tags used on only one terminal. Export/Import get a "Bridge" column.</p></div>
+</div>
+<script>
+const st={1:"c",2:"c",3:"f",4:"k",5:"c",6:"k",7:"",8:"c",9:"c",10:"k"},stb={1:"c",2:"c",3:"k",4:"k",5:"c",6:"k",7:"",8:"c",9:"c",10:"k"};
+const T={A3:"N1",B3:"N1",A4:"PE",A7:"PE",B4:"PE",A8:"a",A9:"a",B1:"L1",B2:"L1"},C={N1:"#3d6fd9",PE:"#2f9e6b",a:"#d98b1f",L1:"#9b59b6"};
+for(const [id,s,r] of [["ra",st,"A"],["rb",stb,"B"]])document.getElementById(id).innerHTML=Array.from({length:10},(_,i)=>{const n=i+1,k=r+n,t=T[k];return `<div class="tw${t=="PE"?" on":""}"><div class="tm ${s[n]}">${n}${t?`<s style="background:${C[t]}"></s>`:""}</div><div class="tg" style="color:${t?C[t]:"transparent"}">${t||"·"}</div></div>`}).join("");
+</script></body></html>
