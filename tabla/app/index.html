@@ -58,20 +58,37 @@ button{cursor:pointer}
 .toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:14px;z-index:9;display:none}
 .hist div{border-top:1px solid var(--ln);padding:6px 0;font-size:13px}
 #tv{display:none}body.tab #tv{display:block}body.tab #map,body.tab #det,body.tab .seg[aria-label="Colour by"],body.tab #lg{display:none}
-.tw{overflow:auto;max-height:calc(100vh - 150px);background:var(--pn);border:1px solid var(--ln);border-radius:8px}
-table.tt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
-.tt th{position:sticky;top:0;z-index:2;background:var(--hi);text-align:left;font-weight:600;font-size:12px;color:var(--mu);padding:6px 6px;border-bottom:1px solid var(--ln);white-space:nowrap}
-.tt td{border-bottom:1px solid var(--ln);padding:0;vertical-align:middle}
-.tt td.k,.tt th.k{position:sticky;left:0;z-index:1;background:var(--pn);padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums;border-right:1px solid var(--ln)}
-.tt th.k{z-index:3;background:var(--hi)}
-.tt td.o{padding:0 8px;color:var(--mu);font-size:12px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
-.tt tr.cb td{border-top:2px solid var(--ln)}
-.tt input,.tt select{border:0;background:none;width:100%;min-height:34px;padding:0 6px;font-size:15px;border-radius:0}
-.tt input{min-width:110px}.tt td.w input{min-width:180px}.tt select{min-width:96px}
-.tt input:focus,.tt select:focus{background:var(--hi);outline:2px solid var(--ac);outline-offset:-2px}
-.tt .ok{animation:ok 1.2s}.tt .er{background:#c8371e33}
-@keyframes ok{from{background:#3f8f6f55}to{background:none}}
-.tsel{min-height:40px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);padding:0 8px}
+body.tab main{max-width:none;padding:12px 20px 0}body.tab h1{font-size:22px}body.tab .top{margin-bottom:8px}
+.fb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.tabs{display:flex;gap:2px;background:light-dark(#d9d4cc,#2e2a26);padding:2px;border-radius:7px;overflow-x:auto;max-width:100%;white-space:nowrap}
+.tabs button{border:0;background:none;padding:6px 12px;border-radius:5px;color:var(--mu)}.tabs button.on{background:var(--pn);color:var(--ink);box-shadow:0 1px 2px #0002}.tabs i{font-style:normal;font-size:11px;margin-left:5px;opacity:.7}
+.chip{border:1px solid var(--ln);background:var(--pn);border-radius:20px;padding:5px 12px;font-size:13px}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i,.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.chip i{margin-right:6px}
+.fb .cnt{margin-left:auto;font-size:12px;color:var(--mu)}
+.tw{overflow:auto;max-height:calc(100vh - 190px);background:var(--pn);border:1px solid var(--ln);border-radius:8px}
+table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;table-layout:fixed;font-size:14px}
+.tt col.k{width:76px}.tt col.kd{width:140px}.tt col.n{width:14%}.tt col.n2{width:10%}.tt col.en{width:12%}.tt col.r{width:9%}.tt col.re{width:9%}.tt col.e{width:16%}.tt col.s{width:124px}
+.tt th{position:sticky;top:0;z-index:3;background:var(--hi);text-align:left;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--mu);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ln)}
+.tt td{border-bottom:1px solid color-mix(in srgb,var(--ln) 60%,transparent);padding:0;height:38px;position:relative}
+.tt td.k,.tt th.k{position:sticky;left:0;padding:0 10px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mu);border-right:1px solid var(--ln)}
+.tt td.k{z-index:1;background:var(--pn)}.tt th.k{z-index:4}.tt td.k b{color:var(--ink);font-size:15px;margin-left:3px}
+.tt tr.r:hover td{background:color-mix(in srgb,var(--hi) 60%,var(--pn))}
+.tt tr.r:focus-within td{background:color-mix(in srgb,var(--ac) 6%,var(--pn))}.tt tr.r:focus-within td.k{box-shadow:inset 3px 0 var(--ac)}
+.tt tr.g td{background:var(--hi);height:30px;padding:0 10px;font-size:12px;color:var(--mu);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);white-space:nowrap}
+.tt tr.g span{position:sticky;left:10px}.tt tr.g b{color:var(--ink);font-size:13px;margin-right:8px}
+.tt input{display:block;width:100%;height:38px;border:1px solid transparent;border-radius:4px;background:none;padding:0 10px;font-size:15px;text-overflow:ellipsis}
+.tt input:hover{border-color:var(--ln)}.tt input::placeholder{color:color-mix(in srgb,var(--mu) 55%,transparent)}
+.tt input:focus{outline:none;border:2px solid var(--ac);background:var(--pn);padding:0 9px}
+.tt td.ok::after{content:"✓";position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#3f8f6f;font-size:12px;pointer-events:none}.tt td.ok{animation:ok 1.4s}
+.tt td.er input{background:#c8371e22}
+@keyframes ok{from{background:#3f8f6f40}}
+.tt select.pill{field-sizing:content;appearance:none;-webkit-appearance:none;margin:0 8px;max-width:calc(100% - 16px);border:0;border-radius:20px;padding:3px 22px 3px 10px;font-size:12px;font-weight:600;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 8px) 55%;background-size:4px 4px;background-repeat:no-repeat}
+.tt .stw{display:flex;align-items:center;gap:7px;padding-left:10px}
+.tt .stw select{field-sizing:content;border:0;background:none;font-size:13px;padding:6px 2px;flex:1}
+.tt .ent{display:flex;align-items:center;padding-left:10px}.tt .ent input{font:13px ui-monospace,Menlo,monospace;padding-left:7px}.tt .ent input:focus{padding-left:6px}
+.tt .lvs{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mu);pointer-events:none}
+.kb{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px;font-size:12px;color:var(--mu)}kbd{font:11px ui-monospace,monospace;border:1px solid var(--ln);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--pn)}
+@media (max-width:700px){body.tab main{padding:12px 12px 0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <main>
@@ -84,7 +101,6 @@ table.tt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%
 <a class="btn" href="api/export" download style="display:flex;align-items:center;text-decoration:none;color:inherit">Export</a>
 <label class="btn" style="display:flex;align-items:center">Import<input type="file" id="imp" accept=".xlsx" hidden></label>
 <button class="btn" id="hb">History</button>
-<select class="tsel" id="tr" aria-label="Rail" hidden></select>
 </div>
 <div class="lg" id="lg"></div>
 <div id="map">
@@ -94,7 +110,7 @@ table.tt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%
 <h2>Network</h2><div id="g-network"></div>
 <p class="mu" style="margin:20px 0 10px">Edits are saved in the app and logged in History. Export gives the full schedule as Excel.</p>
 </div>
-<section id="tv"><div class="tw" id="tw"></div><p class="mu" style="margin:8px 0 12px">Changes save when you leave a cell. Enter moves down.</p></section>
+<section id="tv"><div class="fb" id="fb"></div><div class="tw" id="tw"></div><div class="kb"><span><kbd>Enter</kbd> down</span><span><kbd>Tab</kbd> right</span><span><kbd>Esc</kbd> undo cell</span><span>Saves when you leave a cell · logged in History</span></div></section>
 </main>
 <aside id="det" aria-live="polite"></aside>
 <div class="toast" id="toast"></div>
@@ -130,18 +146,38 @@ $("sv").onclick=async()=>{const body={rail:c.rail,term:c.term};for(const k of["n
 else{const x=D.devices.find(v=>v.id==sel.id);d.innerHTML=`<div class="dh"><div><div class="dt">${esc(x.group=="network"?"Network port "+x.label:x.group=="relay"?x.label:"Breaker "+x.label)}</div><div class="mu">${esc(x.row)}${x.poles>1?` · ${x.poles}-pole`:""}</div></div><button class="x" id="cx" aria-label="Close">×</button></div><div class="ed">${liveRow(x.entity)}<div class="f">${fld("f-label","Label",x.label)}${fld("f-rating",x.group=="network"?"Patch / switch":x.group=="relay"?"Board / channels":"Rating",x.rating)}${fld("f-circuit",x.group=="network"?"Goes to":"Circuit / feeds",x.circuit)}${fld("f-note","Note",x.note)}${fld("f-entity","HA entity",x.entity||"","ent")}${fld("f-status","Status",[x.status,STAT],"sel")}</div><div class="row"><button class="btn pri" id="sv">Save</button></div></div>`;
 $("sv").onclick=async()=>{const body={id:x.id};for(const k of["label","rating","circuit","note","entity","status"])body[k]=$("f-"+k).value.trim();try{const r=await api("device",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(x,r.device);toast("Saved "+x.label);draw()}catch(e){toast("Save failed: "+e.message)}}}
 const cx=$("cx");if(cx)cx.onclick=close;const tg=$("tg");if(tg)tg.onclick=async()=>{try{await api("toggle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entity_id:tg.dataset.e})});tg.classList.toggle("o");setTimeout(poll,600)}catch(e){toast("Toggle failed: "+e.message)}}}
-const TC=[["note","Note"],["note2","Note 2"],["en","Function (EN)"],["kind","Kind",KINDS],["status","Status",STAT],["room","Room"],["relay","Relay / ESP"],["entity","HA entity"],["comment","Comment",0,1]];
-let view="m",trail="";
-function railSel(){const o=[["","Сите шини / all rails"],...D.rails.map(r=>[r.id,r.name])];$("tr").innerHTML=o.map(([v,n])=>`<option value="${esc(v)}"${v==trail?" selected":""}>${esc(n)}</option>`).join("")}
-function table(){if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
-const rows=D.cores.filter(c=>(!trail||c.rail==trail)&&hit(c));let pc=null;
-$("tw").innerHTML=rows.length?`<table class="tt"><thead><tr><th class="k">Шина #</th><th>Кабел</th>${TC.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${rows.map((c,i)=>{const nb=pc!==null&&pc!=c.rail+c.cable;pc=c.rail+c.cable;return `<tr class="${nb?"cb":""}" data-r="${esc(c.rail)}" data-t="${c.term}"><td class="k">${esc(c.rail)} · <b>${c.term}</b></td><td class="o" title="${esc(c.origin)}">${esc(c.origin)}</td>${TC.map(([k,,o,w])=>`<td${w?' class="w"':""}>${o?`<select data-f="${k}" data-row="${i}">${o.map(v=>`<option${v==(c[k]||"")?" selected":""}>${esc(v)}</option>`).join("")}</select>`:`<input data-f="${k}" data-row="${i}" value="${esc(c[k])}"${k=="entity"?' list="ents" autocomplete="off"':""}>`}</td>`).join("")}</tr>`}).join("")}</tbody></table>`:'<div style="padding:12px" class="mu">No terminals match.</div>'}
-async function cell(el){const tr=el.closest("tr"),c=D.cores.find(x=>x.rail==tr.dataset.r&&x.term==+tr.dataset.t),k=el.dataset.f,v=el.value.trim();if(!c||String(c[k]??"")==v)return;el.classList.remove("ok","er");
-try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rail:c.rail,term:c.term,[k]:v})});Object.assign(c,r.core);stats();void el.offsetWidth;el.classList.add("ok")}catch(e){el.classList.add("er");toast("Save failed: "+e.message)}}
+const TC=[["kind","Kind","kd"],["note","Note","n"],["note2","Note 2","n2"],["en","Function (EN)","en"],["room","Room","r"],["relay","Relay / ESP","re"],["entity","HA entity","e"],["status","Status","s"],["comment","Comment",""]];
+const STC={known:"var(--ink)",check:"#c8371e",unknown:"light-dark(#d4cec6,#5a544d)",confirmed:"#1f6f8b"};
+const FL={check:["To check",c=>c.status=="check","#c8371e"],unknown:["Unknown",c=>c.status=="unknown","transparent"],noent:["No HA entity",c=>!c.entity,""]};
+let view="m",trail="",tf="";
+const inRail=c=>!trail||c.rail==trail;
+function fbar(){const base=D.cores.filter(c=>inRail(c)&&hit(c)),shown=tf?base.filter(FL[tf][1]):base;
+$("fb").innerHTML=`<div class="tabs" role="tablist">${[["","Сите"],...D.rails.map(r=>[r.id,r.name])].map(([id,n])=>`<button data-rail="${esc(id)}" class="${id==trail?"on":""}" role="tab" aria-selected="${id==trail}">${esc(n)}<i>${D.cores.filter(c=>(!id||c.rail==id)&&hit(c)).length}</i></button>`).join("")}</div>
+${Object.entries(FL).map(([k,[n,f,c]])=>`<button class="chip${tf==k?" on":""}" data-tf="${k}" aria-pressed="${tf==k}">${c?`<i style="background:${c};${c=="transparent"?"border:1px solid var(--mu)":""}"></i>`:""}${n} · ${base.filter(f).length}</button>`).join("")}
+<span class="cnt">${shown.length==D.cores.length?`${shown.length} terminals`:`${shown.length} of ${D.cores.length} terminals`}</span>`}
+const pill=k=>{const[b,f]=KC[k]||KC[""];return `background-color:${b};color:${f}`};
+function liveBits(e){const st=S[e];return `<span class="dot" data-ld style="background:${ls(e)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span>`}
+function table(){fbar();if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
+const rows=D.cores.filter(c=>inRail(c)&&hit(c)&&(!tf||FL[tf][1](c)));let pk=null,h="";const rn=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
+rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="10"><span><b>${esc(c.origin||"—")}</b>${esc(rn(c.rail))}${c.ctype?" · "+esc(c.ctype):""} · терминали ${all[0].term}–${all.at(-1).term}</span></td></tr>`}
+h+=`<tr class="r" data-r="${esc(c.rail)}" data-t="${c.term}"><td class="k">${esc(c.rail)}<b>${c.term}</b></td>${TC.map(([k])=>{const v=c[k]??"",a=`data-f="${k}" data-row="${i}" data-o="${esc(v)}" aria-label="${k} ${esc(c.rail)}${c.term}"`;
+if(k=="kind")return `<td><select class="pill" ${a} style="${pill(v)}">${KINDS.map(o=>`<option value="${esc(o)}"${o==v?" selected":""}>${o||"—"}</option>`).join("")}</select></td>`;
+if(k=="status")return `<td><div class="stw"><span class="dot" style="background:${STC[v]||STC.unknown}"></span><select ${a}>${STAT.map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select></div></td>`;
+if(k=="entity")return `<td data-e="${esc(v)}"><div class="ent">${liveBits(v)}<input ${a} value="${esc(v)}" placeholder="+ link entity" list="ents" autocomplete="off" spellcheck="false"></div><span class="lvs">${esc(v?S[v]??"":"")}</span></td>`;
+return `<td><input ${a} value="${esc(v)}" placeholder="—" title="${esc(v)}"></td>`}).join("")}</tr>`});
+$("tw").innerHTML=rows.length?`<table class="tt"><colgroup><col class="k">${TC.map(c=>`<col${c[2]?` class="${c[2]}"`:""}>`).join("")}</colgroup><thead><tr><th class="k">#</th>${TC.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${h}</tbody></table>`:'<div style="padding:12px" class="mu">No terminals match.</div>'}
+function liveTable(){document.querySelectorAll(".tt td[data-e]").forEach(td=>{const e=td.dataset.e;td.querySelector("[data-ld]").outerHTML=liveBits(e);td.querySelector(".lvs").textContent=e?S[e]??"":""})}
+async function cell(el){const tr=el.closest("tr"),td=el.closest("td"),c=D.cores.find(x=>x.rail==tr.dataset.r&&x.term==+tr.dataset.t),k=el.dataset.f,v=el.value.trim();
+if(k=="kind")el.style.cssText=pill(v);if(k=="status")el.previousElementSibling.style.background=STC[v]||STC.unknown;
+if(!c||String(c[k]??"")==v)return;td.classList.remove("ok","er");
+try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rail:c.rail,term:c.term,[k]:v})});Object.assign(c,r.core);el.dataset.o=v;el.title=v;
+if(k=="entity"){td.dataset.e=v;liveTable()}stats();fbar();void td.offsetWidth;td.classList.add("ok")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
 $("tw").addEventListener("change",e=>{if(e.target.dataset.f)cell(e.target)});
-$("tw").addEventListener("keydown",e=>{const el=e.target;if(e.key!="Enter"||el.tagName!="INPUT")return;e.preventDefault();const n=$("tw").querySelector(`[data-f="${el.dataset.f}"][data-row="${+el.dataset.row+(e.shiftKey?-1:1)}"]`);if(n){n.focus();n.select?.()}else el.blur()});
-$("tr").onchange=e=>{trail=e.target.value;table()};
-function setView(v){view=v;document.body.classList.toggle("tab",v=="t");$("tr").hidden=v!="t";document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle("on",x.dataset.v==v));if(v=="t"){railSel();table()}else draw()}
+$("tw").addEventListener("keydown",e=>{const el=e.target;if(!el.dataset.f)return;
+if(e.key=="Escape"){el.value=el.dataset.o;if(el.dataset.f=="kind")el.style.cssText=pill(el.value);el.blur();return}
+if(e.key!="Enter"||el.tagName!="INPUT")return;e.preventDefault();const n=$("tw").querySelector(`[data-f="${el.dataset.f}"][data-row="${+el.dataset.row+(e.shiftKey?-1:1)}"]`);if(n){n.focus();n.select?.()}else el.blur()});
+$("fb").addEventListener("click",e=>{const r=e.target.closest("[data-rail]");if(r){trail=r.dataset.rail;table();return}const f=e.target.closest("[data-tf]");if(f){tf=tf==f.dataset.tf?"":f.dataset.tf;table()}});
+function setView(v){view=v;document.body.classList.toggle("tab",v=="t");document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle("on",x.dataset.v==v));if(v=="t")table();else draw()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 function close(){sel=null;draw()}
 function paint(){rails();devices()}
@@ -150,8 +186,8 @@ document.addEventListener("click",e=>{const t=e.target.closest(".tm,.cr");if(t){
 document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x==b));legend();paint();if(sel&&sel.k!="h")det()});
 $("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();if(view=="t"){table();return}paint();if(!sel)det()});
 $("hb").onclick=()=>{if(view=="t")setView("m");sel={k:"h"};paint();det()};
-$("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await api("import",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f});toast(`Imported ${r.cores} cores`);D=await api("data");sel=null;draw();if(view=="t"){railSel();table()}}catch(er){toast("Import failed: "+er.message)}e.target.value=""};
-async function poll(){if(document.hidden)return;try{const r=await api("states");live=r.live;const ch=JSON.stringify(r.states)!==JSON.stringify(S);S=r.states;$("lv").textContent=live?`live · ${D.cores.filter(c=>ls(c.entity)=="on").length} on`:"offline";if(ch&&view=="m"){paint();if(sel&&sel.k!="h"&&!document.activeElement.closest?.(".ed"))det()}}catch{$("lv").textContent="offline"}}
+$("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await api("import",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f});toast(`Imported ${r.cores} cores`);D=await api("data");sel=null;draw();if(view=="t")table()}catch(er){toast("Import failed: "+er.message)}e.target.value=""};
+async function poll(){if(document.hidden)return;try{const r=await api("states");live=r.live;const ch=JSON.stringify(r.states)!==JSON.stringify(S);S=r.states;$("lv").textContent=live?`live · ${D.cores.filter(c=>ls(c.entity)=="on").length} on`:"offline";if(ch&&view=="t")liveTable();if(ch&&view=="m"){paint();if(sel&&sel.k!="h"&&!document.activeElement.closest?.(".ed"))det()}}catch{$("lv").textContent="offline"}}
 async function ents(){try{const l=await api("entities");$("ents").innerHTML=l.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}catch{}}
 (async()=>{try{D=await api("data")}catch(e){$("det").textContent="Could not load data: "+e.message;return}legend();draw();await poll();ents();setInterval(poll,3000)})();
 }

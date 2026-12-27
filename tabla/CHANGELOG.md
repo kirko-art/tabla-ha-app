@@ -1,3 +1,6 @@
+## 0.1.4
+- Табела redesigned: full width, rail tabs, quick filters (to check, unknown, no HA entity), cable header rows, coloured Kind and Status, live entity state, Esc to undo a cell.
+
 ## 0.1.3
 - New Табела view: edit all terminals in a table, filter by rail or search, changes save per cell.
 
