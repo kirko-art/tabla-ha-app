@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Табла — row popup mockup</title>
+<style>
+:root{color-scheme:light;--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--pn);border-bottom:1px solid var(--ln2);flex-wrap:wrap}
+h1{font-size:20px;margin:0}.st{display:flex;gap:14px;font-size:12px;color:var(--mu)}.st b{font-size:16px;color:var(--ink);margin-right:3px}.st .c b{color:var(--ac)}
+.seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}.seg button{border:0;background:none;padding:0 12px;height:34px;font:inherit}.seg .on{background:var(--ink);color:#fff}
+.q{flex:1 1 240px;height:34px;border:1px solid var(--ln2);border-radius:6px;padding:0 10px;font:inherit}
+.btn{height:34px;padding:0 12px;border:1px solid var(--ln2);border-radius:6px;background:var(--pn);font:inherit}
+.fb{display:flex;gap:8px;align-items:center;padding:10px 20px;flex-wrap:wrap}
+.tabs{display:flex;overflow-x:auto;max-width:100%;white-space:nowrap;gap:2px;background:#d9d4cc;padding:2px;border-radius:7px}.tabs button{border:0;background:none;padding:5px 12px;border-radius:5px;font:inherit;color:var(--mu)}.tabs .on{background:var(--pn);color:var(--ink);box-shadow:0 1px 2px #0002}.tabs i{font-style:normal;font-size:11px;margin-left:5px;opacity:.7}
+.chip{border:1px solid var(--ln2);background:var(--pn);border-radius:20px;padding:4px 11px;font:inherit;font-size:13px}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.sp{flex:1}.cnt{font-size:12px;color:var(--mu)}
+.wrap{margin:0 20px 20px;background:var(--pn);border:1px solid var(--ln2);border-radius:8px;overflow:auto;max-height:calc(100vh - 128px)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;table-layout:fixed}
+col.k{width:74px}col.kd{width:130px}col.n{width:15%}col.n2{width:10%}col.en{width:13%}col.r{width:10%}col.dv{width:13%}col.re{width:6%}col.e{width:17%}col.s{width:118px}col.cm{width:auto}
+th{position:sticky;top:0;z-index:3;background:var(--hi);text-align:left;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--mu);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ln2)}
+td{border-bottom:1px solid var(--ln);padding:0;height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.k{position:sticky;left:0;background:inherit;padding:0 10px;font-variant-numeric:tabular-nums;color:var(--mu);border-right:1px solid var(--ln)}td.k b{color:var(--ink);font-size:15px;margin-left:2px}
+th.k{left:0;z-index:4}
+tr.r{background:var(--pn)}tr.r:hover{background:#faf8f5}tr.r.sel{box-shadow:inset 3px 0 var(--ac);background:#fbf3f1}
+.ce{display:block;padding:0 10px;line-height:36px;height:36px;border:1px solid transparent;overflow:hidden;text-overflow:ellipsis}
+tr.r:hover .ce{border-color:transparent}.ce:hover{border-color:var(--ln2)!important;border-radius:4px;cursor:text}
+.ce.f{background:#fff;border:2px solid var(--ac);border-radius:4px;line-height:32px}
+.ce.ok{background:#e6f2ec}.ce.ok::after{content:" ✓";color:#3f8f6f;font-size:12px}
+.mu{color:#b3ada5}
+.pill{display:inline-flex;align-items:center;gap:6px;margin:0 8px;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+.pill::after{content:"▾";font-size:9px;opacity:.6}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.stx{display:inline-flex;align-items:center;gap:6px;padding:0 10px;font-size:13px}.stx::after{content:"▾";font-size:9px;opacity:.5;margin-left:2px}
+.ent{display:flex;align-items:center;gap:7px;padding:0 10px}.ent code{font:12.5px ui-monospace,Menlo,monospace}.ent .lv{font-size:11px;color:var(--mu);margin-left:auto}
+tr.g td{background:#f0ece6;height:30px;padding:0 10px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--ln2);border-top:1px solid var(--ln2)}
+tr.g b{color:var(--ink);font-size:13px;margin-right:8px}tr.g .gk{position:sticky;left:0;background:#f0ece6}
+.ft{display:flex;gap:16px;padding:0 20px 14px;font-size:12px;color:var(--mu)}kbd{font:11px ui-monospace,monospace;border:1px solid var(--ln2);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--pn)}
+.note{position:fixed;right:20px;bottom:16px;background:#141210;color:#fff;padding:8px 12px;border-radius:6px;font-size:13px}
+@media (max-width:700px){.top,.fb{padding-left:12px;padding-right:12px}.wrap{margin:0 12px 12px}.q{order:9;flex-basis:100%}}
+.ha{display:inline-flex;align-items:center;gap:6px;padding:0 10px;line-height:36px}.ha svg{flex:none}.ha.no{color:#b3ada5}
+.warn{color:#c8371e;font-size:11px;margin-left:4px}
+.dd{position:absolute;z-index:9;background:#fff;border:1px solid #cfc9c1;border-radius:8px;box-shadow:0 8px 24px #0002;width:330px;font-size:13px;padding:4px}
+.dd .h{font-size:11px;color:#6b655e;text-transform:uppercase;letter-spacing:.03em;padding:6px 8px 4px}
+.dd div.o{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:5px}.dd div.o.a{background:#f4f1ec}.dd code{font:12px ui-monospace,monospace}.dd small{color:#6b655e}
+.dd .sep{border-top:1px solid #e2ddd6;margin:4px 0}
+.auto{font-size:10px;color:#3f8f6f;border:1px solid #3f8f6f66;border-radius:3px;padding:0 3px;margin-left:4px;line-height:14px}
+</style><style>
+.ov{position:fixed;inset:0;background:#1412108c;display:flex;align-items:center;justify-content:center;z-index:20}
+.md{background:#fff;border-radius:12px;width:min(980px,96vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0005;font-size:14px}
+.mh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #e2ddd6;position:sticky;top:0;background:#fff}
+.mh .t{font-size:20px;font-weight:700}.mh .s{color:#6b655e;font-size:13px}.mh .sp{flex:1}
+.nb{width:36px;height:36px;border:1px solid #cfc9c1;border-radius:8px;background:#fff;font-size:18px}
+.mb{display:grid;grid-template-columns:1.1fr 1fr;gap:0}
+.col{padding:16px 18px}.col+.col{border-left:1px solid #e2ddd6;background:#faf8f5}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#6b655e;font-weight:600;margin:14px 0 6px}.lab:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips b{font-weight:600;font-size:13px;padding:6px 12px;border-radius:20px;border:2px solid transparent;opacity:.45}.chips b.on{opacity:1;border-color:#141210}
+.st b{background:#fff;border:1px solid #cfc9c1;opacity:1;font-weight:500;display:inline-flex;align-items:center;gap:6px}.st b.on{background:#141210;color:#fff;border-color:#141210}.st i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.in{width:100%;height:40px;border:1px solid #cfc9c1;border-radius:8px;padding:0 12px;font:inherit;font-size:15px;background:#fff}
+.in.f{border:2px solid #c8371e}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:6px}
+textarea.in{height:64px;padding:8px 12px;resize:vertical}
+.pk{display:flex;align-items:center;gap:8px;height:42px;border:1px solid #cfc9c1;border-radius:8px;padding:0 12px;background:#fff}.pk .v{flex:1}.pk small{color:#6b655e}.pk .x{color:#6b655e}
+.pk.open{border:2px solid #c8371e;border-radius:8px 8px 0 0}
+.ls{border:2px solid #c8371e;border-top:0;border-radius:0 0 8px 8px;background:#fff;max-height:170px;overflow:auto}
+.ls input{width:100%;border:0;border-bottom:1px solid #e2ddd6;height:36px;padding:0 12px;font:inherit}
+.ls div{display:flex;justify-content:space-between;padding:7px 12px;font-size:13px}.ls div.a{background:#f4f1ec}.ls small{color:#6b655e}
+.ls .h{font-size:11px;color:#6b655e;text-transform:uppercase;padding:6px 12px 2px}
+.live{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:8px;background:#fff;border:1px solid #e2ddd6}
+.sw{margin-left:auto;width:44px;height:24px;border-radius:12px;background:#EF9F27;position:relative}.sw::after{content:"";position:absolute;top:2px;left:22px;width:20px;height:20px;border-radius:50%;background:#fff}
+.cab{display:flex;gap:4px;margin-top:4px}.cab span{flex:1;text-align:center;padding:6px 0;border-radius:6px;font-size:12px;font-weight:600;border:2px solid transparent}.cab span.on{border-color:#c8371e}
+.mf{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid #e2ddd6;position:sticky;bottom:0;background:#fff}
+.mf .sp{flex:1}.mf .h{font-size:12px;color:#6b655e}
+.b{white-space:nowrap;height:40px;padding:0 16px;border-radius:8px;border:1px solid #cfc9c1;background:#fff;font:inherit}.b.p{background:#141210;color:#fff;border-color:#141210}
+@media (max-width:700px){.mf .h{display:none}.ov{align-items:stretch}.md{width:100vw;max-height:none;border-radius:0}.mb{grid-template-columns:1fr}.col+.col{border-left:0;border-top:1px solid #e2ddd6}.g2{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><h1>Табла</h1><div class="st"><span><b>64</b>known</span><span class="c"><b>21</b>to check</span><span><b>11</b>unknown</span></div>
+<div class="seg"><button>Мапа</button><button class="on">Табела</button></div>
+<input class="q" placeholder="Пребарај: кујна, тераса, light.…"><button class="btn">Export</button><button class="btn">Import</button><button class="btn">History</button></div>
+<div class="fb"><div class="tabs"><button class="on">Сите<i>96</i></button><button>Горен ред горе<i>24</i></button><button>Долен ред горе<i>24</i></button><button>Горен ред доле<i>24</i></button><button>Долен ред доле<i>24</i></button></div>
+<button class="chip"><span class="d" style="background:#c8371e"></span>To check · 21</button><button class="chip"><span class="d" style="background:#fff;border:1px solid #999"></span>Unknown · 11</button><button class="chip">No HA entity · 40</button>
+<span class="sp"></span><span class="cnt">96 terminals</span></div>
+<div class="wrap"><table><colgroup><col class="k"><col class="kd"><col class="n"><col class="n2"><col class="en"><col class="r"><col class="dv"><col class="re"><col class="e"><col class="s"><col class="cm"></colgroup>
+<thead><tr><th class="k">#</th><th>Kind</th><th>Note</th><th>Note 2</th><th>Function (EN)</th><th>Room · HA area</th><th>Device · HA</th><th>Ch.</th><th>HA entity</th><th>Status</th><th>Comment</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="ft"><span><kbd>Enter</kbd> down</span><span><kbd>Tab</kbd> right</span><span><kbd>Esc</kbd> undo cell</span><span>Pick an entity → Room and Device fill in from Home Assistant</span><span>Pick a device → entities list shows only that device</span></div>
+<script>
+const K={"Light":["#f2c14e","#141210"],"Switch input":["#7b6fd6","#fff"],"Common":["#4a4540","#fff"],"Power":["#e07a4f","#141210"],"Earth":["#3f8f6f","#fff"],"Spare":["#e7e2da","#6b655e"],"":["#f1eee9","#9a938a"]};
+const S={known:["#141210","known"],check:["#c8371e","check"],unknown:["#d4cec6","unknown"]};
+const link='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1f6f8b" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+const cab=[["A · Кабел 01","кујна","NYM 5×1.5",[
+["Light","светло таван","","Kitchen ceiling",["Кујна",1],["ESP1 Кујна",1],"K3","light.kujna_tavan","on","check","",1],
+["Switch input","прекинувач","кај врата","Switch at door",["Кујна",1],["ESP1 Кујна",1],"IN2","","","check","",0],
+["Common","N","","Neutral",["кујна",0],["",0],"","","","known",""],
+["Earth","PE","","",["кујна",0],["",0],"","","","known",""]]],
+["A · Кабел 02","тераса","NYM 3×1.5",[
+["Light","надворешно","лево","Terrace light L",["Тераса",1],["ESP2 Тераса",1],"K1","light.terasa_levo","off","check","",1],
+["Common","N","","",["тераса",0],["",0],"","","","known",""],
+["Power","штекер","","",["Гаража",1],["Shelly Гаража",1],"","switch.garaza","on","check","",1]]]];
+let h="",t=0;for(const[c,room,typ,rows]of cab){h+=`<tr class="g"><td colspan="11"><span class="gk"><b>${c}</b>${room} · ${typ}</span></td></tr>`;
+for(const r of rows){t++;const[kd,n,n2,en,[rm,rl],[dv,dl],ch,e,lv,st,cm,au]=r;const kc=K[kd]||K[""];
+const cell=(v,cls="")=>`<td><span class="ce ${cls}">${v||'<span class="mu">—</span>'}</span></td>`;
+const ha=(v,l,ph,id)=>`<td ${id?`id="${id}"`:""}>${v?`<span class="ha">${l?link:'<span title="not linked to an HA area" style="color:#d08a1e;font-size:12px">●</span>'}${v}${au&&l?'<span class="auto">auto</span>':""}</span>`:`<span class="ha no">${ph}</span>`}</td>`;
+h+=`<tr class="r${t==2?" sel":""}"><td class="k">A<b>${t}</b></td><td><span class="pill" style="background:${kc[0]};color:${kc[1]}">${kd||"—"}</span></td>${cell(n)}${cell(n2)}${cell(en)}${ha(rm,rl,"+ area")}${ha(dv,dl,"+ device")}${cell(ch)}<td ${t==2?'id="ec"':""}>${e?`<span class="ent"><span class="dot" style="background:${lv=="on"?"#EF9F27":"#bbb"}"></span><code>${e}</code><span class="lv">${lv}</span></span>`:t==2?'<span class="ce f">light.kujna_</span>':'<span class="ce"><span class="mu">+ link entity</span></span>'}</td><td><span class="stx"><span class="dot" style="background:${S[st][0]}"></span>${S[st][1]}</span></td>${cell(cm)}</tr>`}}
+document.getElementById("tb").innerHTML=h;
+</script><div class="ov"><div class="md" role="dialog" aria-label="Edit terminal A2">
+<div class="mh"><button class="nb">‹</button><div><div class="t">A2 · прекинувач</div><div class="s">Горен ред горе · Кабел 01 кујна · NYM 5×1.5 · жила 2</div></div><button class="nb">›</button><span class="sp"></span><button class="nb">×</button></div>
+<div class="mb"><div class="col">
+<div class="lab">Kind</div><div class="chips"><b style="background:#f2c14e">Light</b><b class="on" style="background:#7b6fd6;color:#fff">Switch input</b><b style="background:#4a4540;color:#fff">Common</b><b style="background:#e07a4f">Power</b><b style="background:#3f8f6f;color:#fff">Earth</b><b style="background:#e7e2da">Spare</b><b style="background:#5b9bd5">Other</b></div>
+<div class="lab">Status</div><div class="chips st"><b><i style="background:#141210"></i>known</b><b class="on"><i style="background:#c8371e"></i>check</b><b><i style="background:#d4cec6"></i>unknown</b><b><i style="background:#1f6f8b"></i>confirmed</b></div>
+<div class="g2"><div><div class="lab">Note</div><input class="in" value="прекинувач"></div><div><div class="lab">Note 2</div><input class="in f" value="кај врата"></div></div>
+<div class="g2"><div><div class="lab">Function (EN)</div><input class="in" value="Switch at door"></div><div><div class="lab">Ch.</div><input class="in" value="IN2"></div></div>
+<div class="lab">Comment</div><textarea class="in">провери со мултиметар</textarea>
+</div><div class="col">
+<div class="lab">Home Assistant · Area</div><div class="pk">🔗<span class="v">Kitchen</span><span class="x">▾</span></div>
+<div class="lab">Device</div><div class="pk">🔗<span class="v">ESP1 Кујна</span><small>Kitchen</small><span class="x">▾</span></div>
+<div class="lab">Entity</div><div class="pk open"><span class="v" style="color:#9a938a">Choose entity…</span><span class="x">▴</span></div>
+<div class="ls"><input placeholder="Search…" value=""><div class="h">ESP1 Кујна</div><div class="a"><code>binary_sensor.kujna_in2</code><small>Input 2</small></div><div><code>light.kujna_sank</code><small>Шанк</small></div><div><code>light.kujna_led</code><small>LED лента</small></div><div class="h">Other in Kitchen</div><div><code>light.kujna_tavan</code><small>already on A1</small></div></div>
+<div class="lab">Same cable · Кабел 01</div><div class="cab"><span style="background:#f2c14e">1</span><span class="on" style="background:#7b6fd6;color:#fff">2</span><span style="background:#4a4540;color:#fff">3</span><span style="background:#3f8f6f;color:#fff">4</span></div>
+</div></div>
+<div class="mf"><span class="h">Esc close · ‹ › previous / next terminal</span><span class="sp"></span><button class="b">Cancel</button><button class="b">Save &amp; next ›</button><button class="b p">Save</button></div>
+</div></div></body></html>
