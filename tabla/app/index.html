@@ -2,7 +2,8 @@
 <html lang="mk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Табла</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pn:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#ece8e2);--mu:light-dark(#6b655e,#a39c93);--ln:light-dark(#cfc9c1,#3a3530);--ac:#c8371e;--kn:light-dark(#141210,#ece8e2);--kt:light-dark(#fff,#141210);--un:light-dark(#fff,#2a2622);--hi:light-dark(#f4f1ec,#2b2723)}
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#121110);--pn:light-dark(#fff,#1f1d1a);--ink:light-dark(#141210,#f5f1ea);--mu:light-dark(#6b655e,#c2bab0);--ln:light-dark(#cfc9c1,#4a443d);--ac:#c8371e;--kn:light-dark(#141210,#ece8e2);--kt:light-dark(#fff,#141210);--un:light-dark(#fff,#3a3530);--hi:light-dark(#f4f1ec,#2e2a26)}
+@media (prefers-color-scheme:dark){.tt input::placeholder{color:color-mix(in srgb,var(--mu) 80%,transparent)!important}.chs button{opacity:.6!important}.chs button.on,.chs.st button{opacity:1!important}.tt thead th{color:var(--ink)!important;opacity:.85}.tabs i{opacity:.9!important}.tt tr.g td{background:#2a2622!important}.tt tr.g .gh span,.tt tr.g{color:var(--mu)}.in,.tt td input,.tt td select{color:var(--ink)}.lab{color:var(--mu)!important}.md{border:1px solid var(--ln)}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 main{max-width:1240px;margin:0 auto;padding:16px 16px 0}
@@ -242,7 +243,7 @@ try{const r=await saveCable(g.dataset.rail,g.dataset.cab,{[k]:v});el.dataset.o=v
 const DEV_F=["label","poles","rating","circuit","note","device","entity","status"];
 const DC={breaker:{one:"breaker",row:"Row",cols:[["poles","Poles","pl"],["rating","Rating","rt"],["circuit","Circuit / feeds","cc"],["note","Note",""],["entity","HA entity","e"],["status","Status","s"]]},
 relay:{one:"relay",row:"Group",cols:[["rating","Board / channels","rt"],["circuit","Feeds","cc"],["note","Note",""],["device","HA device","dv"],["entity","HA entity","e"],["status","Status","s"]]},
-network:{one:"port",row:"Ports",cols:[["rating","Patch / switch","rt"],["circuit","Goes to","cc"],["note","Note",""],["device","HA device","dv"],["entity","HA entity","e"],["status","Status","s"]]}};
+network:{one:"port",row:"Panel",cols:[["rating","Patch / switch","rt"],["circuit","Goes to","cc"],["note","Note",""],["device","HA device","dv"],["entity","HA entity","e"],["status","Status","s"]]}};
 let DROWS=[];
 const devById=id=>D.devices.find(x=>x.id==id);
 const dhit=x=>!q||[x.label,x.row,x.rating,x.circuit,x.note,x.device,x.entity].join(" ").toLowerCase().includes(q);
@@ -273,7 +274,7 @@ for(const f of auto){const y=tr.querySelector(`[data-df="${f}"]`);y.value=x[f];y
 if(k=="entity"){td.dataset.e=v;liveTable()}dfbar();void td.offsetWidth;td.classList.add("ok")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
 async function rowRename(el){const to=el.value.trim();if(!to){el.value=el.dataset.o;return}if(to==el.dataset.o)return;
 try{const r=await api("row_rename",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group:sec,row:el.dataset.o,to})});D.devices=r.devices;toast("Renamed to "+to);table()}catch(e){el.value=el.dataset.o;toast("Rename failed: "+e.message)}}
-async function devClick(e){const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),x=tr&&devById(tr.dataset.id);
+async function devClick(e){const b=e.target.closest("button");if(!b){const tr=e.target.closest("tr.r");if(tr&&!e.target.closest("input,select"))openDevPop(devById(tr.dataset.id));return}const tr=b.closest("tr"),x=tr&&devById(tr.dataset.id);
 if(b.dataset.pole&&x){const n=+b.dataset.pole;if(+x.poles==n)return;try{await devPost(x.id,{poles:String(n)});b.parentElement.querySelectorAll("button").forEach(y=>{y.classList.toggle("on",y==b);y.setAttribute("aria-pressed",y==b)});const td=b.closest("td");td.classList.remove("ok");void td.offsetWidth;td.classList.add("ok")}catch(er){toast("Save failed: "+er.message)}return}
 if(b.hasAttribute("data-open")&&x)return openDevPop(x);
 if(b.hasAttribute("data-del")&&x){if(!confirm(`Remove ${DC[sec].one} ${x.label||x.id}${x.circuit?" ("+x.circuit+")":""}?`))return;try{const r=await api("device_remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id})});D.devices=r.devices;toast("Removed "+(x.label||x.id));table()}catch(er){toast("Remove failed: "+er.message)}return}
@@ -376,7 +377,7 @@ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset
 function close(){sel=null;draw()}
 function paint(){rails();devices()}
 function draw(){stats();paint();det()}
-document.addEventListener("click",e=>{const t=e.target.closest(".tm,.cr");if(t){sel={k:"t",rail:t.dataset.r,term:+t.dataset.t};draw();return}const b=e.target.closest("[data-d]");if(b){sel={k:"d",id:b.dataset.d};draw()}});
+document.addEventListener("click",e=>{if(e.target.closest("#pop"))return;const t=e.target.closest(".tm,.cr");if(t){const c=D.cores.find(x=>x.rail==t.dataset.r&&x.term==+t.dataset.t);ROWS=D.cores.filter(x=>x.rail==c.rail);openPop(c);return}const b=e.target.closest("[data-d]");if(b){const x=devById(b.dataset.d);if(!x)return;DROWS=D.devices.filter(y=>y.group==x.group);openDevPop(x)}});
 document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x==b));legend();paint();if(sel&&sel.k!="h")det()});
 $("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();if(view=="t"){table();return}paint();if(!sel)det()});
 $("hb").onclick=()=>{if(view=="t")setView("m");sel={k:"h"};paint();det()};
