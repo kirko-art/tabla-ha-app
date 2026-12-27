@@ -13,7 +13,22 @@ APP = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("TABLA_DATA", "/data")
 DB = os.path.join(DATA_DIR, "tabla.json")
 HIST = os.path.join(DATA_DIR, "history.jsonl")
-TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
+def _token():
+    """SUPERVISOR_TOKEN from the environment, or from s6-overlay's saved container environment."""
+    for k in ("SUPERVISOR_TOKEN", "HASSIO_TOKEN"):
+        if os.environ.get(k):
+            return os.environ[k]
+        try:
+            with open("/run/s6/container_environment/" + k, encoding="utf-8") as f:
+                v = f.read().strip()
+            if v:
+                return v
+        except OSError:
+            pass
+    return ""
+
+
+TOKEN = _token()
 HA = "http://supervisor/core/api"
 PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
