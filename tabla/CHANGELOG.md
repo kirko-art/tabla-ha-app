@@ -1,3 +1,6 @@
+## 0.1.7
+- Click a row number in Табела to open an edit window: big Kind and Status buttons, searchable Area / Device / Entity pickers (filtered by each other), live state with toggle, same-cable tiles, Save & next.
+
 ## 0.1.6
 - Fix: the app now receives the Home Assistant token, so live states, areas, devices and entities load.
 

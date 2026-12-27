@@ -92,6 +92,36 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1320px;t
 .tt td.au::before{content:"auto";position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:10px;color:#3f8f6f;border:1px solid #3f8f6f66;border-radius:3px;padding:0 3px;line-height:14px;pointer-events:none}
 .kb{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px;font-size:12px;color:var(--mu)}kbd{font:11px ui-monospace,monospace;border:1px solid var(--ln);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--pn)}
 @media (max-width:700px){body.tab main{padding:12px 12px 0}}
+.tt td.k{cursor:pointer}.tt td.k::after{content:"⤢";margin-left:6px;font-size:11px;color:var(--mu);opacity:0}.tt tr.r:hover td.k::after{opacity:1}
+.ov{position:fixed;inset:0;background:#1412108c;display:flex;align-items:center;justify-content:center;z-index:20}.ov[hidden]{display:none}
+.md{background:var(--pn);border-radius:12px;width:min(980px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #0005;font-size:14px}
+.mh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ln)}
+.mh .t{font-size:20px;font-weight:700;line-height:1.2}.mh .s{color:var(--mu);font-size:13px}.mh .sp{flex:1}
+.nb{width:38px;height:38px;flex:none;border:1px solid var(--ln);border-radius:8px;background:var(--pn);font-size:18px}.nb:disabled{opacity:.3}
+.mb{display:grid;grid-template-columns:1.1fr 1fr;overflow:auto;flex:1}
+.mc{padding:16px 18px}.mc+.mc{border-left:1px solid var(--ln);background:var(--hi)}
+.lab{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:14px 0 6px}.mc>.lab:first-child{margin-top:0}
+.chs{display:flex;flex-wrap:wrap;gap:6px}.chs button{font-weight:600;font-size:13px;padding:6px 12px;border-radius:20px;border:2px solid transparent;opacity:.4}.chs button.on{opacity:1;border-color:var(--ink)}
+.chs.st button{background:var(--pn);border:1px solid var(--ln);opacity:1;font-weight:500;display:inline-flex;align-items:center;gap:6px}.chs.st button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.in{width:100%;min-height:40px;border:1px solid var(--ln);border-radius:8px;padding:0 12px;font-size:15px;background:var(--pn)}
+textarea.in{min-height:64px;padding:8px 12px;resize:vertical}.in:focus{outline:none;border:2px solid var(--ac);padding:0 11px}textarea.in:focus{padding:7px 11px}
+.pk{position:relative}
+.pb{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;border:1px solid var(--ln);border-radius:8px;padding:0 12px;background:var(--pn);text-align:left}
+.pb .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pb .ph{color:var(--mu)}.pb small{color:var(--mu)}.pb code{font:13px ui-monospace,Menlo,monospace}
+.pb .m{width:12px;display:flex;justify-content:center}.pb .m i{width:7px;height:7px;border-radius:50%;background:#d08a1e}
+.pk.open .pb{border:2px solid var(--ac);border-radius:8px 8px 0 0;padding:0 11px}
+.pl{position:absolute;left:0;right:0;top:100%;z-index:5;border:2px solid var(--ac);border-top:0;border-radius:0 0 8px 8px;background:var(--pn);box-shadow:0 10px 24px #0003}
+.pl input{width:100%;border:0;border-bottom:1px solid var(--ln);min-height:38px;padding:0 12px;background:none;font-size:15px}.pl input:focus{outline:none}
+.pl .ls{max-height:240px;overflow:auto}
+.pl .o{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:7px 12px;font-size:13px;text-align:left}.pl .o:hover,.pl .o.a{background:var(--hi)}
+.pl .o small{color:var(--mu);white-space:nowrap}.pl .o code{font:12.5px ui-monospace,Menlo,monospace;overflow:hidden;text-overflow:ellipsis}
+.pl .h{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.03em;padding:8px 12px 2px}.pl .e{padding:10px 12px;color:var(--mu);font-size:13px}
+.plive{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--pn);border:1px solid var(--ln)}
+.cabt{display:flex;gap:4px;flex-wrap:wrap}.cabt button{flex:1 0 40px;padding:7px 0;border-radius:6px;font-size:12px;font-weight:600;border:2px solid transparent}.cabt button.on{border-color:var(--ac)}
+.mf{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--ln)}.mf .sp{flex:1}.mf .h{font-size:12px;color:var(--mu)}
+.mf .btn{white-space:nowrap}
+@media (max-width:700px){.ov{align-items:stretch}.md{width:100vw;max-height:none;border-radius:0}.mb{grid-template-columns:1fr}.mc+.mc{border-left:0;border-top:1px solid var(--ln)}.g2{grid-template-columns:1fr}.mf .h{display:none}.mh{padding:10px 12px}.mh .t{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <main>
@@ -116,6 +146,7 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1320px;t
 <section id="tv"><div class="fb" id="fb"></div><div class="tw" id="tw"></div><div class="kb"><span><kbd>Enter</kbd> down</span><span><kbd>Tab</kbd> right</span><span><kbd>Esc</kbd> undo cell</span><span>Saves when you leave a cell · logged in History</span></div></section>
 </main>
 <aside id="det" aria-live="polite"></aside>
+<div class="ov" id="pop" hidden></div>
 <div class="toast" id="toast"></div>
 <datalist id="ents"></datalist><datalist id="areas"></datalist><datalist id="devs"></datalist>
 <script>
@@ -171,7 +202,7 @@ ${Object.entries(FL).map(([k,[n,f,c]])=>`<button class="chip${tf==k?" on":""}" d
 const pill=k=>{const[b,f]=KC[k]||KC[""];return `background-color:${b};color:${f}`};
 function liveBits(e){const st=S[e];return `<span class="dot" data-ld style="background:${ls(e)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span>`}
 function table(){fbar();if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
-const rows=D.cores.filter(c=>inRail(c)&&hit(c)&&(!tf||FL[tf][1](c)));let pk=null,h="";const rn=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
+const rows=D.cores.filter(c=>inRail(c)&&hit(c)&&(!tf||FL[tf][1](c)));ROWS=rows;let pk=null,h="";const rn=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
 rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="${TC.length+1}"><span><b>${esc(c.origin||"—")}</b>${esc(rn(c.rail))}${c.ctype?" · "+esc(c.ctype):""} · терминали ${all[0].term}–${all.at(-1).term}</span></td></tr>`}
 h+=`<tr class="r" data-r="${esc(c.rail)}" data-t="${c.term}"><td class="k">${esc(c.rail)}<b>${c.term}</b></td>${TC.map(([k])=>{const v=c[k]??"",a=`data-f="${k}" data-row="${i}" data-o="${esc(v)}" aria-label="${k} ${esc(c.rail)}${c.term}"`;
 if(k=="kind")return `<td><select class="pill" ${a} style="${pill(v)}">${KINDS.map(o=>`<option value="${esc(o)}"${o==v?" selected":""}>${o||"—"}</option>`).join("")}</select></td>`;
@@ -192,6 +223,70 @@ for(const f of auto){const x=tr.querySelector(`[data-f="${f}"]`);x.value=c[f];x.
 if(k=="entity"){td.dataset.e=val;liveTable()}stats();fbar();void td.offsetWidth;td.classList.add("ok");if(auto.length)toast("Room / device filled in from Home Assistant")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
 $("tw").addEventListener("focusin",e=>{const el=e.target;if(el.dataset.f=="entity")entList(el.closest("tr").querySelector('[data-f="device"]').value.trim())});
 $("tw").addEventListener("change",e=>{if(e.target.dataset.f)cell(e.target)});
+// ---- row popup ----
+let ROWS=[],P=null;
+const coreOf=(r,t)=>D.cores.find(x=>x.rail==r&&x.term==+t);
+const rnm=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
+$("tw").addEventListener("click",e=>{if(e.target.closest("input,select,button"))return;const tr=e.target.closest("tr.r");if(tr)openPop(coreOf(tr.dataset.r,tr.dataset.t))});
+function openPop(c){if(!c)return;P={c,d:{...c},open:"",q:""};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop();if(matchMedia("(min-width:701px)").matches)setTimeout(()=>$("pop").querySelector("#p-note")?.focus(),0)}
+function dirty(){return P&&CORE_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""))}
+const CORE_F=["note","note2","en","kind","status","room","device","relay","entity","comment"];
+async function savePop(){if(!dirty())return true;const body={rail:P.c.rail,term:P.c.term};for(const k of CORE_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=String(P.d[k]??"").trim();
+try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(P.c,r.core);toast(`Saved ${P.c.rail}${P.c.term}`);stats();return true}catch(e){toast("Save failed: "+e.message);return false}}
+function closePop(){$("pop").hidden=true;$("pop").innerHTML="";document.body.style.overflow="";P=null;if(view=="t")table();else draw()}
+async function goPop(c){if(!c||!(await savePop()))return;P={c,d:{...c},open:"",q:""};drawPop()}
+function navPop(step){const i=ROWS.indexOf(P.c);const list=i<0?D.cores:ROWS,j=(i<0?D.cores.indexOf(P.c):i)+step;return list[j]}
+function pickItems(f){const d=P.d,q=P.q.toLowerCase(),m=x=>!q||x.toLowerCase().includes(q),G=[];
+if(f=="room"){G.push(["Home Assistant areas",R.areas.filter(m).map(a=>({v:a,l:a,s:R.devices.filter(x=>x.area==a).length+" devices"}))])}
+if(f=="device"){const ar=areaOf(d.room),ok=x=>m(x.name+" "+x.area);if(ar)G.push(["In "+ar,R.devices.filter(x=>x.area==ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))]);G.push([ar?"Other devices":"Devices",R.devices.filter(x=>x.area!=ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))])}
+if(f=="entity"){const dv=devOf(d.device),ar=areaOf(d.room),used={};for(const c of D.cores)if(c.entity&&c!=P.c)(used[c.entity]??=[]).push(c.rail+c.term);
+const it=e=>({v:e.id,l:e.id,code:1,s:[e.name,used[e.id]?"already on "+used[e.id].join(", "):""].filter(Boolean).join(" · ")}),ok=e=>m(e.id+" "+e.name+" "+e.device);
+const a=dv?R.entities.filter(e=>e.device==dv&&ok(e)):[],b=ar?R.entities.filter(e=>e.area==ar&&e.device!=dv&&ok(e)):[],rest=q?R.entities.filter(e=>!a.includes(e)&&!b.includes(e)&&ok(e)):[];
+if(dv)G.push([dv,a.map(it)]);if(ar)G.push(["Other in "+ar,b.map(it)]);if(q)G.push(["All",rest.slice(0,150).map(it)]);if(!dv&&!ar&&!q)G.push(["Type to search all "+R.entities.length+" entities",[]])}
+return G.filter(g=>g[1].length||g[0].startsWith("Type"))}
+function pickVal(f,v){const d=P.d;d[f]=v;
+if(f=="entity"&&v){const e=entOf(v);if(e){if(e.device&&!devOf(d.device))d.device=e.device;if(e.area&&!areaOf(d.room))d.room=e.area}}
+if(f=="device"&&v){const x=R.devices.find(x=>x.name==v);if(x?.area&&!areaOf(d.room))d.room=x.area}
+P.open="";P.q="";drawPop()}
+function pickHTML(f,label){const v=P.d[f]||"",isO=P.open==f;const linked=f=="room"?areaOf(v):f=="device"?devOf(v):entOf(v);
+const sub=f=="device"&&linked?(R.devices.find(x=>x.name==linked)||{}).area:f=="entity"&&linked?linked.name:"";
+const btn=`<button class="pb" data-pk="${f}" aria-expanded="${isO}"><span class="m">${!v?"":linked?LINK:'<i title="Not linked to Home Assistant"></i>'}</span><span class="v">${v?(f=="entity"?`<code>${esc(v)}</code>`:esc(v)):`<span class="ph">Choose ${label.toLowerCase()}…</span>`}</span>${sub?`<small>${esc(sub)}</small>`:""}<span aria-hidden="true">${isO?"▴":"▾"}</span></button>`;
+let list="";if(isO){const G=pickItems(f);list=`<div class="pl"><input id="pq" placeholder="Search…" value="${esc(P.q)}" autocomplete="off" spellcheck="false"><div class="ls">${v?`<button class="o" data-pv=""><span>× Clear</span></button>`:""}${G.map(([h,it])=>`<div class="h">${esc(h)}</div>${it.map(o=>`<button class="o${o.v==v?" a":""}" data-pv="${esc(o.v)}">${o.code?`<code>${esc(o.l)}</code>`:`<span>${esc(o.l)}</span>`}<small>${esc(o.s||"")}</small></button>`).join("")}`).join("")||'<div class="e">No matches</div>'}</div></div>`}
+return `<label class="lab">${label}</label><div class="pk${isO?" open":""}">${btn}${list}</div>`}
+function drawPop(){const {c,d}=P,cab=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable),prev=navPop(-1),next=navPop(1);
+const inp=(k,l)=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k])}"></div>`;
+const st=d.entity?S[d.entity]:undefined,dom=(d.entity||"").split(".")[0];
+$("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${esc(c.rail)}${c.term}">
+<div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous terminal">‹</button><div><div class="t">${esc(c.rail)}${c.term}${d.note?" · "+esc(d.note):""}</div><div class="s">${esc(rnm(c.rail))} · ${esc(c.origin||"")}${c.ctype?" · "+esc(c.ctype):""}${c.core?" · жила "+esc(c.core):""}</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next terminal">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
+<div class="mb"><div class="mc">
+<span class="lab">Kind</span><div class="chs">${KINDS.filter(Boolean).map(k=>`<button data-kind="${esc(k)}" class="${d.kind==k?"on":""}" style="${pill(k)}" aria-pressed="${d.kind==k}">${esc(k)}</button>`).join("")}</div>
+<span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
+<div class="g2">${inp("note","Note")}${inp("note2","Note 2")}</div><div class="g2">${inp("en","Function (EN)")}${inp("relay","Ch.")}</div>
+<label class="lab" for="p-comment">Comment</label><textarea class="in" id="p-comment" data-pf="comment">${esc(d.comment)}</textarea>
+</div><div class="mc">
+${pickHTML("room","Home Assistant · Area")}${pickHTML("device","Device")}${pickHTML("entity","Entity")}
+${d.entity?`<div class="plive"><span class="dot" style="background:${ls(d.entity)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span><span>${esc(st??"not found")}</span>${TOG.includes(dom)&&st!==undefined?`<button class="sw${st=="on"?" o":""}" id="ptg" aria-label="Toggle"><i></i></button>`:""}</div>`:""}
+<span class="lab">Same cable · ${esc(c.origin||"")}</span><div class="cabt">${cab.map(x=>{const[b,f]=KC[x.kind]||KC[""];return `<button data-go="${x.term}" class="${x==c?"on":""}" style="background:${b};color:${f}" title="${esc(x.note||"")}">${x.term}</button>`}).join("")}</div>
+</div></div>
+<div class="mf"><span class="h">Esc close · ‹ › previous / next · Ctrl+Enter save</span><span class="sp"></span><button class="btn" data-x>Cancel</button><button class="btn" data-sn ${next?"":"disabled"}>Save &amp; next ›</button><button class="btn pri" data-sv>Save</button></div></div>`;
+if(P.open)setTimeout(()=>{const q=$("pq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
+$("pop").addEventListener("input",e=>{const k=e.target.dataset.pf;if(k){P.d[k]=e.target.value;return}if(e.target.id=="pq"){P.q=e.target.value;const pos=e.target.selectionStart;drawPop();const q=$("pq");if(q){q.focus();q.setSelectionRange(pos,pos)}}});
+$("pop").addEventListener("click",async e=>{const t=e.target;if(t==$("pop")){if(!dirty()||confirm("Discard changes?"))closePop();return}
+const b=t.closest("button");if(!b){if(P.open&&!t.closest(".pk")){P.open="";drawPop()}return}
+if(b.dataset.pk!==undefined){P.open=P.open==b.dataset.pk?"":b.dataset.pk;P.q="";drawPop();return}
+if(b.dataset.pv!==undefined){pickVal(b.closest(".pk").querySelector("[data-pk]").dataset.pk,b.dataset.pv);return}
+if(b.dataset.kind!==undefined){P.d.kind=P.d.kind==b.dataset.kind?"":b.dataset.kind;drawPop();return}
+if(b.dataset.st){P.d.status=b.dataset.st;drawPop();return}
+if(b.dataset.nav)return goPop(navPop(+b.dataset.nav));
+if(b.dataset.go)return goPop(coreOf(P.c.rail,b.dataset.go));
+if(b.hasAttribute("data-x")){if(!dirty()||confirm("Discard changes?"))closePop();return}
+if(b.hasAttribute("data-sv")){if(await savePop())closePop();return}
+if(b.hasAttribute("data-sn"))return goPop(navPop(1));
+if(b.id=="ptg"){try{await api("toggle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entity_id:P.d.entity})});setTimeout(async()=>{await poll();if(P)drawPop()},700)}catch(er){toast("Toggle failed: "+er.message)}}});
+document.addEventListener("keydown",async e=>{if(!P)return;
+if(e.key=="Escape"){e.preventDefault();if(P.open){P.open="";drawPop();return}if(!dirty()||confirm("Discard changes?"))closePop();return}
+if(e.key=="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(await savePop())closePop();return}
+if(e.key=="Enter"&&e.target.id=="pq"){e.preventDefault();const o=$("pop").querySelector(".pl .o[data-pv]:not([data-pv=''])");if(o)pickVal(P.open,o.dataset.pv)}});
 $("tw").addEventListener("keydown",e=>{const el=e.target;if(!el.dataset.f)return;
 if(e.key=="Escape"){el.value=el.dataset.o;if(el.dataset.f=="kind")el.style.cssText=pill(el.value);el.blur();return}
 if(e.key!="Enter"||el.tagName!="INPUT")return;e.preventDefault();const n=$("tw").querySelector(`[data-f="${el.dataset.f}"][data-row="${+el.dataset.row+(e.shiftKey?-1:1)}"]`);if(n){n.focus();n.select?.()}else el.blur()});
