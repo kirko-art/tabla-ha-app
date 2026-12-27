@@ -1,3 +1,8 @@
+## 0.1.5
+- Link to Home Assistant: Room picks from HA areas, new Device column picks HA devices, picking an entity fills in room and device.
+- Entity list shows the chosen device first and warns when an entity is already used on another terminal.
+- Excel export/import has a new "HA device" column.
+
 ## 0.1.4
 - Табела redesigned: full width, rail tabs, quick filters (to check, unknown, no HA entity), cable header rows, coloured Kind and Status, live entity state, Esc to undo a cell.
 

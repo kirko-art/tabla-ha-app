@@ -66,8 +66,8 @@ body.tab main{max-width:none;padding:12px 20px 0}body.tab h1{font-size:22px}body
 .chip i,.dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}.chip i{margin-right:6px}
 .fb .cnt{margin-left:auto;font-size:12px;color:var(--mu)}
 .tw{overflow:auto;max-height:calc(100vh - 190px);background:var(--pn);border:1px solid var(--ln);border-radius:8px}
-table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;table-layout:fixed;font-size:14px}
-.tt col.k{width:76px}.tt col.kd{width:140px}.tt col.n{width:14%}.tt col.n2{width:10%}.tt col.en{width:12%}.tt col.r{width:9%}.tt col.re{width:9%}.tt col.e{width:16%}.tt col.s{width:124px}
+table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1320px;table-layout:fixed;font-size:14px}
+.tt col.k{width:76px}.tt col.kd{width:140px}.tt col.n{width:12%}.tt col.n2{width:8%}.tt col.en{width:11%}.tt col.r{width:10%}.tt col.dv{width:12%}.tt col.re{width:8%}.tt col.e{width:16%}.tt col.s{width:124px}
 .tt th{position:sticky;top:0;z-index:3;background:var(--hi);text-align:left;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--mu);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--ln)}
 .tt td{border-bottom:1px solid color-mix(in srgb,var(--ln) 60%,transparent);padding:0;height:38px;position:relative}
 .tt td.k,.tt th.k{position:sticky;left:0;padding:0 10px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mu);border-right:1px solid var(--ln)}
@@ -80,13 +80,16 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;t
 .tt input:hover{border-color:var(--ln)}.tt input::placeholder{color:color-mix(in srgb,var(--mu) 55%,transparent)}
 .tt input:focus{outline:none;border:2px solid var(--ac);background:var(--pn);padding:0 9px}
 .tt td.ok::after{content:"✓";position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#3f8f6f;font-size:12px;pointer-events:none}.tt td.ok{animation:ok 1.4s}
-.tt td.er input{background:#c8371e22}
+.tt td[data-e].ok .lvs{right:26px}.tt td.er input{background:#c8371e22}
 @keyframes ok{from{background:#3f8f6f40}}
 .tt select.pill{field-sizing:content;appearance:none;-webkit-appearance:none;margin:0 8px;max-width:calc(100% - 16px);border:0;border-radius:20px;padding:3px 22px 3px 10px;font-size:12px;font-weight:600;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 8px) 55%;background-size:4px 4px;background-repeat:no-repeat}
 .tt .stw{display:flex;align-items:center;gap:7px;padding-left:10px}
 .tt .stw select{field-sizing:content;border:0;background:none;font-size:13px;padding:6px 2px;flex:1}
 .tt .ent{display:flex;align-items:center;padding-left:10px}.tt .ent input{font:13px ui-monospace,Menlo,monospace;padding-left:7px}.tt .ent input:focus{padding-left:6px}
 .tt .lvs{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mu);pointer-events:none}
+.tt .lk{display:flex;align-items:center;padding-left:10px}.tt .lk input{padding-left:7px}.tt .lk input:focus{padding-left:6px}
+.tt .lk .m{flex:none;width:12px;display:flex;justify-content:center}.tt .lk .m i{width:7px;height:7px;border-radius:50%;background:#d08a1e}
+.tt td.au::before{content:"auto";position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:10px;color:#3f8f6f;border:1px solid #3f8f6f66;border-radius:3px;padding:0 3px;line-height:14px;pointer-events:none}
 .kb{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px;font-size:12px;color:var(--mu)}kbd{font:11px ui-monospace,monospace;border:1px solid var(--ln);border-bottom-width:2px;border-radius:3px;padding:0 4px;background:var(--pn)}
 @media (max-width:700px){body.tab main{padding:12px 12px 0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -114,7 +117,7 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:1180px;t
 </main>
 <aside id="det" aria-live="polite"></aside>
 <div class="toast" id="toast"></div>
-<datalist id="ents"></datalist>
+<datalist id="ents"></datalist><datalist id="areas"></datalist><datalist id="devs"></datalist>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -129,24 +132,34 @@ const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clear
 const api=async(p,o)=>{const r=await fetch("api/"+p,o);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j};
 const ls=e=>{const v=S[e];return !e?"na":v==="on"?"on":(v===undefined||v==="unavailable"||v==="unknown")?"na":"off"};
 function col(c){if(mode=="k")return KC[c.kind]||KC[""];if(mode=="l")return LC[ls(c.entity)];return SC[c.status]||SC.unknown}
-const hit=c=>!q||[c.origin,c.note,c.note2,c.en,c.room,c.entity,c.relay,c.comment,c.file].join(" ").toLowerCase().includes(q);
+const hit=c=>!q||[c.origin,c.note,c.note2,c.en,c.room,c.device,c.entity,c.relay,c.comment,c.file].join(" ").toLowerCase().includes(q);
 function legend(){const m=mode=="s"?Object.values(SC):mode=="l"?Object.values(LC):Object.entries(KC).map(([k,v])=>[v[0],v[1],k||"Unknown"]);$("lg").innerHTML=m.map(v=>`<span><i style="background:${v[0]}"></i>${esc(v[2])}</span>`).join("")}
 function stats(){const c=D.cores;$("sK").textContent=c.filter(x=>x.status=="known"||x.status=="confirmed").length;$("sC").textContent=c.filter(x=>x.status=="check").length;$("sU").textContent=c.filter(x=>x.status=="unknown").length}
 function cables(rail){const out=[];for(const c of D.cores.filter(x=>x.rail==rail)){let g=out.at(-1);if(!g||g.id!=c.cable){g={id:c.cable,origin:c.origin,ctype:c.ctype,t:[]};out.push(g)}g.t.push(c)}return out}
 function rails(){if(!D.cores.length){$("rails").innerHTML=`<div class="rail"><b>No schedule loaded yet.</b><div class="mu">Press Import and choose your Tabla Excel file (sheet Cores, optional sheet Devices).</div></div>`;return}$("rails").innerHTML=D.rails.map(r=>{const cs=cables(r.id);const last=cs.at(-1)?.t.at(-1)?.term||0;return `<div class="rail"><div class="rh"><span>${esc(r.name)}</span><span class="mu">1–${last}</span></div><div class="cabs">${cs.map(g=>{const on=sel&&sel.k=="t"&&sel.rail==r.id&&g.t.some(c=>c.term==sel.term);return `<div class="cab${on?" on":""}" title="${esc(g.origin)}">${g.t.map(c=>{const[b,f]=col(c);const glow=mode!="l"&&ls(c.entity)=="on";return `<button class="tm${on&&sel.term==c.term?" sel":""}${hit(c)?"":" dim"}${glow?" glow":""}" style="background:${b};color:${f};border-color:${b.includes("--un")?"var(--ln)":"transparent"}" data-r="${esc(r.id)}" data-t="${c.term}" aria-label="${esc(r.name)} ${c.term}">${c.term}</button>`}).join("")}</div>`}).join("")}</div></div>`}).join("")}
 function devices(){for(const g of["breaker","relay","network"]){const ds=D.devices.filter(d=>d.group==g);const rows=[...new Set(ds.map(d=>d.row))];$("g-"+g).innerHTML=rows.map(rw=>`<div class="brow"><div class="bl">${esc(rw)} · ${ds.filter(d=>d.row==rw).length}</div>${ds.filter(d=>d.row==rw).map(d=>{const[b,f]=mode=="l"?LC[ls(d.entity)]:(SC[d.status]||SC.unknown);return `<button class="br${sel&&sel.k=="d"&&sel.id==d.id?" sel":""}${(!q||[d.label,d.note,d.circuit,d.rating,d.entity].join(" ").toLowerCase().includes(q))?"":" dim"}" style="background:${b};color:${f};min-width:${30*(+d.poles||1)+4}px" data-d="${esc(d.id)}"><span>${esc(d.label)}</span><i></i></button>`}).join("")}</div>`).join("")}}
-function fld(id,label,val,type){if(type=="sel")return `<label for="${id}">${label}</label><select id="${id}">${val[1].map(o=>`<option${o==val[0]?" selected":""}>${esc(o)}</option>`).join("")}</select>`;return `<label for="${id}">${label}</label><input id="${id}" value="${esc(val)}"${type=="ent"?' list="ents" autocomplete="off"':""}>`}
+function fld(id,label,val,type){if(type=="sel")return `<label for="${id}">${label}</label><select id="${id}">${val[1].map(o=>`<option${o==val[0]?" selected":""}>${esc(o)}</option>`).join("")}</select>`;return `<label for="${id}">${label}</label><input id="${id}" value="${esc(val)}"${type=="ent"?' list="ents" autocomplete="off"':type=="area"?' list="areas" autocomplete="off"':type=="dev"?' list="devs" autocomplete="off"':""}>`}
 function liveRow(e){if(!e)return "";const dom=e.split(".")[0],st=S[e];return `<div class="lv"><span>${esc(e)}</span><span class="mu">${esc(st??"not found")}</span>${TOG.includes(dom)&&st!==undefined?`<button class="sw${st=="on"?" o":""}" id="tg" data-e="${esc(e)}" aria-label="Toggle"><i></i></button>`:""}</div>`}
 function det(){const d=$("det");if(!sel){d.innerHTML=`<div class="mu">Tap a terminal, breaker, relay or port to see and edit it.${q?` Search “${esc(q)}”: ${D.cores.filter(hit).length} terminals match.`:""}</div>`;return}
 if(sel.k=="h"){api("history").then(h=>{d.innerHTML=`<div class="dh"><div class="dt">History</div><button class="x" id="cx" aria-label="Close">×</button></div><div class="hist">${h.length?h.map(e=>`<div><b>${esc(e.what)}</b> · ${esc(e.user)} · <span class="mu">${esc(e.t.replace("T"," "))}</span>${e.changes?Object.entries(e.changes).map(([k,v])=>`<br><span class="mu">${esc(k)}:</span> ${esc(v[0]||"—")} → ${esc(v[1]||"—")}`).join(""):e.detail?`<br>${esc(e.detail)}`:""}</div>`).join(""):'<div class="mu">No changes yet</div>'}</div>`;$("cx").onclick=close})}
 else if(sel.k=="t"){const c=D.cores.find(x=>x.rail==sel.rail&&x.term==sel.term);const g=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);const rn=D.rails.find(r=>r.id==c.rail).name;
 d.innerHTML=`<div class="dh"><div><div class="dt">${esc(c.origin)}</div><div class="mu">${esc(rn)} · terminals ${g[0].term}–${g.at(-1).term} · ${esc(c.ctype)}</div></div><button class="x" id="cx" aria-label="Close">×</button></div>
-${g.map(x=>`<div class="cr${x.term==c.term?" on":""}" data-r="${esc(x.rail)}" data-t="${x.term}"><b>${x.term}</b><span class="d" style="background:${col(x)[0]}"></span><span>${x.note?esc(x.note):'<span class="mu">—</span>'}${x.note2?` · ${esc(x.note2)}`:""}${x.en?`<small>${esc(x.en)}</small>`:""}${x.entity?`<small>HA: ${esc(x.entity)}${S[x.entity]?" · "+esc(S[x.entity]):""}</small>`:""}${x.comment?`<em>${esc(x.comment)}</em>`:""}</span></div>${x.term==c.term?`<div class="ed">${liveRow(c.entity)}<div class="f">${fld("f-note","Note",c.note)}${fld("f-note2","Note 2",c.note2)}${fld("f-en","Function (EN)",c.en)}${fld("f-kind","Kind",[c.kind,KINDS],"sel")}${fld("f-status","Status",[c.status,STAT],"sel")}${fld("f-room","Room",c.room)}${fld("f-relay","Relay / ESP",c.relay)}${fld("f-entity","HA entity",c.entity,"ent")}${fld("f-comment","Comment",c.comment)}</div>${c.file?`<div class="mu" style="margin-top:6px">Tabla_wires_1: ${esc(c.file)}</div>`:""}<div class="row"><button class="btn pri" id="sv">Save</button><span class="mu">${esc(rn)} · ${c.term}</span></div></div>`:""}`).join("")}`;
-$("sv").onclick=async()=>{const body={rail:c.rail,term:c.term};for(const k of["note","note2","en","kind","status","room","relay","entity","comment"])body[k]=$("f-"+k).value.trim();try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(c,r.core);toast(r.changed.length?`Saved ${c.rail}${c.term}`:"No changes");draw()}catch(e){toast("Save failed: "+e.message)}}}
+${g.map(x=>`<div class="cr${x.term==c.term?" on":""}" data-r="${esc(x.rail)}" data-t="${x.term}"><b>${x.term}</b><span class="d" style="background:${col(x)[0]}"></span><span>${x.note?esc(x.note):'<span class="mu">—</span>'}${x.note2?` · ${esc(x.note2)}`:""}${x.en?`<small>${esc(x.en)}</small>`:""}${x.entity?`<small>HA: ${esc(x.entity)}${S[x.entity]?" · "+esc(S[x.entity]):""}</small>`:""}${x.comment?`<em>${esc(x.comment)}</em>`:""}</span></div>${x.term==c.term?`<div class="ed">${liveRow(c.entity)}<div class="f">${fld("f-note","Note",c.note)}${fld("f-note2","Note 2",c.note2)}${fld("f-en","Function (EN)",c.en)}${fld("f-kind","Kind",[c.kind,KINDS],"sel")}${fld("f-status","Status",[c.status,STAT],"sel")}${fld("f-room","Room",c.room,"area")}${fld("f-device","HA device",c.device,"dev")}${fld("f-relay","Relay / ESP",c.relay)}${fld("f-entity","HA entity",c.entity,"ent")}${fld("f-comment","Comment",c.comment)}</div>${c.file?`<div class="mu" style="margin-top:6px">Tabla_wires_1: ${esc(c.file)}</div>`:""}<div class="row"><button class="btn pri" id="sv">Save</button><span class="mu">${esc(rn)} · ${c.term}</span></div></div>`:""}`).join("")}`;
+$("sv").onclick=async()=>{const body={rail:c.rail,term:c.term};for(const k of["note","note2","en","kind","status","room","device","relay","entity","comment"])body[k]=$("f-"+k).value.trim();try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(c,r.core);toast(r.changed.length?`Saved ${c.rail}${c.term}`:"No changes");draw()}catch(e){toast("Save failed: "+e.message)}}}
 else{const x=D.devices.find(v=>v.id==sel.id);d.innerHTML=`<div class="dh"><div><div class="dt">${esc(x.group=="network"?"Network port "+x.label:x.group=="relay"?x.label:"Breaker "+x.label)}</div><div class="mu">${esc(x.row)}${x.poles>1?` · ${x.poles}-pole`:""}</div></div><button class="x" id="cx" aria-label="Close">×</button></div><div class="ed">${liveRow(x.entity)}<div class="f">${fld("f-label","Label",x.label)}${fld("f-rating",x.group=="network"?"Patch / switch":x.group=="relay"?"Board / channels":"Rating",x.rating)}${fld("f-circuit",x.group=="network"?"Goes to":"Circuit / feeds",x.circuit)}${fld("f-note","Note",x.note)}${fld("f-entity","HA entity",x.entity||"","ent")}${fld("f-status","Status",[x.status,STAT],"sel")}</div><div class="row"><button class="btn pri" id="sv">Save</button></div></div>`;
 $("sv").onclick=async()=>{const body={id:x.id};for(const k of["label","rating","circuit","note","entity","status"])body[k]=$("f-"+k).value.trim();try{const r=await api("device",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(x,r.device);toast("Saved "+x.label);draw()}catch(e){toast("Save failed: "+e.message)}}}
 const cx=$("cx");if(cx)cx.onclick=close;const tg=$("tg");if(tg)tg.onclick=async()=>{try{await api("toggle",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({entity_id:tg.dataset.e})});tg.classList.toggle("o");setTimeout(poll,600)}catch(e){toast("Toggle failed: "+e.message)}}}
-const TC=[["kind","Kind","kd"],["note","Note","n"],["note2","Note 2","n2"],["en","Function (EN)","en"],["room","Room","r"],["relay","Relay / ESP","re"],["entity","HA entity","e"],["status","Status","s"],["comment","Comment",""]];
+let R={areas:[],devices:[],entities:[]};
+const LINK='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1f6f8b" stroke-width="2.5" aria-label="linked to Home Assistant"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+const ci=(l,v)=>l.find(x=>x.toLowerCase()==String(v||"").trim().toLowerCase());
+const areaOf=v=>ci(R.areas,v),devOf=v=>ci(R.devices.map(d=>d.name),v),entOf=v=>R.entities.find(e=>e.id==v);
+const mark=(k,v)=>!v?"":(k=="room"?areaOf(v):devOf(v))?LINK:'<i title="Not linked to Home Assistant"></i>';
+function fillLists(){$("areas").innerHTML=R.areas.map(a=>`<option value="${esc(a)}">`).join("");$("devs").innerHTML=R.devices.map(d=>`<option value="${esc(d.name)}">${esc(d.area)}</option>`).join("");entList("")}
+function entList(dev){const used={};for(const c of D?.cores||[])if(c.entity)(used[c.entity]??=[]).push(c.rail+c.term);
+const all=R.entities.length?R.entities:[],mine=dev?all.filter(e=>e.device==dev):[],rest=all.filter(e=>!mine.includes(e));
+$("ents").innerHTML=[...mine,...rest].map(e=>`<option value="${esc(e.id)}">${esc([e.name,e.device&&e.device!=dev?e.device:"",used[e.id]?"already on "+used[e.id].join(", "):""].filter(Boolean).join(" · "))}</option>`).join("")}
+async function loadHA(){try{const n=await api("ha");if(JSON.stringify(n)==JSON.stringify(R))return;R=n;fillLists();if(view=="t"&&!$("tw").contains(document.activeElement))table()}catch{}}
+const TC=[["kind","Kind","kd"],["note","Note","n"],["note2","Note 2","n2"],["en","Function (EN)","en"],["room","Room · HA area","r"],["device","Device · HA","dv"],["relay","Ch.","re"],["entity","HA entity","e"],["status","Status","s"],["comment","Comment",""]];
 const STC={known:"var(--ink)",check:"#c8371e",unknown:"light-dark(#d4cec6,#5a544d)",confirmed:"#1f6f8b"};
 const FL={check:["To check",c=>c.status=="check","#c8371e"],unknown:["Unknown",c=>c.status=="unknown","transparent"],noent:["No HA entity",c=>!c.entity,""]};
 let view="m",trail="",tf="";
@@ -159,19 +172,25 @@ const pill=k=>{const[b,f]=KC[k]||KC[""];return `background-color:${b};color:${f}
 function liveBits(e){const st=S[e];return `<span class="dot" data-ld style="background:${ls(e)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span>`}
 function table(){fbar();if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
 const rows=D.cores.filter(c=>inRail(c)&&hit(c)&&(!tf||FL[tf][1](c)));let pk=null,h="";const rn=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
-rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="10"><span><b>${esc(c.origin||"—")}</b>${esc(rn(c.rail))}${c.ctype?" · "+esc(c.ctype):""} · терминали ${all[0].term}–${all.at(-1).term}</span></td></tr>`}
+rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="${TC.length+1}"><span><b>${esc(c.origin||"—")}</b>${esc(rn(c.rail))}${c.ctype?" · "+esc(c.ctype):""} · терминали ${all[0].term}–${all.at(-1).term}</span></td></tr>`}
 h+=`<tr class="r" data-r="${esc(c.rail)}" data-t="${c.term}"><td class="k">${esc(c.rail)}<b>${c.term}</b></td>${TC.map(([k])=>{const v=c[k]??"",a=`data-f="${k}" data-row="${i}" data-o="${esc(v)}" aria-label="${k} ${esc(c.rail)}${c.term}"`;
 if(k=="kind")return `<td><select class="pill" ${a} style="${pill(v)}">${KINDS.map(o=>`<option value="${esc(o)}"${o==v?" selected":""}>${o||"—"}</option>`).join("")}</select></td>`;
 if(k=="status")return `<td><div class="stw"><span class="dot" style="background:${STC[v]||STC.unknown}"></span><select ${a}>${STAT.map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select></div></td>`;
 if(k=="entity")return `<td data-e="${esc(v)}"><div class="ent">${liveBits(v)}<input ${a} value="${esc(v)}" placeholder="+ link entity" list="ents" autocomplete="off" spellcheck="false"></div><span class="lvs">${esc(v?S[v]??"":"")}</span></td>`;
+if(k=="room"||k=="device")return `<td><div class="lk"><span class="m">${mark(k,v)}</span><input ${a} value="${esc(v)}" placeholder="${k=="room"?"+ area":"+ device"}" list="${k=="room"?"areas":"devs"}" autocomplete="off" title="${esc(v)}"></div></td>`;
 return `<td><input ${a} value="${esc(v)}" placeholder="—" title="${esc(v)}"></td>`}).join("")}</tr>`});
 $("tw").innerHTML=rows.length?`<table class="tt"><colgroup><col class="k">${TC.map(c=>`<col${c[2]?` class="${c[2]}"`:""}>`).join("")}</colgroup><thead><tr><th class="k">#</th>${TC.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${h}</tbody></table>`:'<div style="padding:12px" class="mu">No terminals match.</div>'}
 function liveTable(){document.querySelectorAll(".tt td[data-e]").forEach(td=>{const e=td.dataset.e;td.querySelector("[data-ld]").outerHTML=liveBits(e);td.querySelector(".lvs").textContent=e?S[e]??"":""})}
 async function cell(el){const tr=el.closest("tr"),td=el.closest("td"),c=D.cores.find(x=>x.rail==tr.dataset.r&&x.term==+tr.dataset.t),k=el.dataset.f,v=el.value.trim();
 if(k=="kind")el.style.cssText=pill(v);if(k=="status")el.previousElementSibling.style.background=STC[v]||STC.unknown;
-if(!c||String(c[k]??"")==v)return;td.classList.remove("ok","er");
-try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({rail:c.rail,term:c.term,[k]:v})});Object.assign(c,r.core);el.dataset.o=v;el.title=v;
-if(k=="entity"){td.dataset.e=v;liveTable()}stats();fbar();void td.offsetWidth;td.classList.add("ok")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
+let val=v;if(k=="room")val=areaOf(v)||v;if(k=="device")val=devOf(v)||v;if(val!=v)el.value=val;
+if(!c||String(c[k]??"")==val)return;td.classList.remove("ok","er");const body={rail:c.rail,term:c.term,[k]:val},auto=[];
+const en=k=="entity"&&entOf(val);if(en){if(en.area&&!areaOf(c.room)){body.room=en.area;auto.push("room")}if(en.device&&!devOf(c.device)){body.device=en.device;auto.push("device")}}
+try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(c,r.core);el.dataset.o=val;el.title=val;
+const m=el.closest(".lk")?.querySelector(".m");if(m)m.innerHTML=mark(k,val);
+for(const f of auto){const x=tr.querySelector(`[data-f="${f}"]`);x.value=c[f];x.dataset.o=c[f];x.title=c[f];x.closest(".lk").querySelector(".m").innerHTML=mark(f,c[f]);const xt=x.closest("td");xt.classList.remove("ok");void xt.offsetWidth;xt.classList.add("ok","au")}
+if(k=="entity"){td.dataset.e=val;liveTable()}stats();fbar();void td.offsetWidth;td.classList.add("ok");if(auto.length)toast("Room / device filled in from Home Assistant")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
+$("tw").addEventListener("focusin",e=>{const el=e.target;if(el.dataset.f=="entity")entList(el.closest("tr").querySelector('[data-f="device"]').value.trim())});
 $("tw").addEventListener("change",e=>{if(e.target.dataset.f)cell(e.target)});
 $("tw").addEventListener("keydown",e=>{const el=e.target;if(!el.dataset.f)return;
 if(e.key=="Escape"){el.value=el.dataset.o;if(el.dataset.f=="kind")el.style.cssText=pill(el.value);el.blur();return}
@@ -188,8 +207,8 @@ $("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();if(vie
 $("hb").onclick=()=>{if(view=="t")setView("m");sel={k:"h"};paint();det()};
 $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await api("import",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:f});toast(`Imported ${r.cores} cores`);D=await api("data");sel=null;draw();if(view=="t")table()}catch(er){toast("Import failed: "+er.message)}e.target.value=""};
 async function poll(){if(document.hidden)return;try{const r=await api("states");live=r.live;const ch=JSON.stringify(r.states)!==JSON.stringify(S);S=r.states;$("lv").textContent=live?`live · ${D.cores.filter(c=>ls(c.entity)=="on").length} on`:"offline";if(ch&&view=="t")liveTable();if(ch&&view=="m"){paint();if(sel&&sel.k!="h"&&!document.activeElement.closest?.(".ed"))det()}}catch{$("lv").textContent="offline"}}
-async function ents(){try{const l=await api("entities");$("ents").innerHTML=l.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}catch{}}
-(async()=>{try{D=await api("data")}catch(e){$("det").textContent="Could not load data: "+e.message;return}legend();draw();await poll();ents();setInterval(poll,3000)})();
+async function ents(){if(R.entities.length)return;try{const l=await api("entities");if(R.entities.length)return;$("ents").innerHTML=l.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}catch{}}
+(async()=>{try{D=await api("data")}catch(e){$("det").textContent="Could not load data: "+e.message;return}legend();draw();await poll();ents();loadHA();setInterval(poll,3000);setInterval(loadHA,60000)})();
 }
 </script>
 </body></html>

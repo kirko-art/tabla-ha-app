@@ -17,11 +17,11 @@ TOKEN = os.environ.get("SUPERVISOR_TOKEN", "")
 HA = "http://supervisor/core/api"
 PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
-CORE_FIELDS = ("note", "note2", "en", "kind", "room", "relay", "entity", "status", "comment")
+CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment")
 DEV_FIELDS = ("label", "rating", "circuit", "note", "entity", "status")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
-        ("Tabla_wires_1", "file"), ("Room", "room"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
+        ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
         ("Status", "status"), ("Comment", "comment")]
 
 lock = threading.Lock()
@@ -88,6 +88,36 @@ def states():
             print("states error:", e)
         _cache["t"] = time.time()
     return _cache["states"]
+
+
+REG_TPL = """{%- set ns = namespace(e=[]) -%}
+{%- for s in states if s.domain in DOMS -%}
+{%- set did = device_id(s.entity_id) -%}
+{%- set ns.e = ns.e + [{'id': s.entity_id, 'name': s.name,
+  'device': ((device_attr(did, 'name_by_user') or device_attr(did, 'name')) if did else '') or '',
+  'darea': (area_name(did) if did else '') or '', 'area': area_name(s.entity_id) or ''}] -%}
+{%- endfor -%}
+{{ {'areas': areas() | map('area_name') | list, 'entities': ns.e} | tojson }}"""
+_reg = {"t": 0, "v": None}
+
+
+def registry():
+    """Areas, devices and entities from HA (read-only, via the template API), cached 60 s."""
+    if TOKEN and time.time() - _reg["t"] > 60:
+        try:
+            tpl = REG_TPL.replace("DOMS", json.dumps(list(DOMAINS)))
+            v = ha("POST", "/template", {"template": tpl})
+            devs = {}
+            for e in v["entities"]:
+                if e["device"]:
+                    devs.setdefault(e["device"], e["darea"])
+            v["devices"] = [{"name": n, "area": a} for n, a in sorted(devs.items())]
+            v["areas"] = sorted(a for a in v["areas"] if a)
+            _reg["v"] = v
+        except Exception as e:
+            print("registry error:", e)
+        _reg["t"] = time.time()
+    return _reg["v"] or {"areas": [], "devices": [], "entities": []}
 
 
 def export_xlsx(data):
@@ -188,6 +218,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"live": bool(TOKEN), "states": {s["entity_id"]: s["state"] for s in states()}})
         if p == "entities":
             return self.send(200, [{"id": s["entity_id"], "name": s["attributes"].get("friendly_name", "")} for s in states()])
+        if p == "ha":
+            return self.send(200, registry())
         if p == "history":
             return self.send(200, history())
         if p == "export":
