@@ -4,6 +4,7 @@
 - Edit window per box with an optional list of what each клема joins.
 - "Cables from panel" fills in from cables whose "Cable from…" names the box; "Cable from…" now suggests your boxes.
 - Export/Import include a Boxes sheet.
+- Phone: section and rail tabs no longer overlap; they wrap onto a second line.
 
 ## 0.1.10
 - Tapping a network port, breaker, relay or terminal on the map opens the edit window.
