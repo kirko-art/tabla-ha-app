@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — fed from on a terminal, mockup</title>
+<style>
+:root{--bg:#e7e4df;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 20px}.card{background:#fff;border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:12px 0 6px}.lab:first-child{margin-top:0}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tok{display:inline-flex;gap:6px;align-items:center;border-radius:16px;padding:5px 11px;font-size:13px;background:#e8f0f8;border:1px solid #c5d6e8}.tok i{font-style:normal;color:var(--mu)}
+.p{border:1px solid #8d867e;border-radius:10px;font-size:12px;padding:1px 8px;color:var(--mu)}.p.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.in{flex:1;min-width:210px;border:1px solid var(--ln2);border-radius:6px;padding:8px 10px;color:#8d867e}.in.f{border:2px solid var(--ac);color:var(--ink)}
+.dd{border:1px solid var(--ln2);border-radius:6px;margin-top:4px;box-shadow:0 4px 14px rgba(0,0,0,.12)}.dd div{padding:6px 10px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between}.dd div:last-child{border:0}.dd span{color:var(--mu);font-size:12px}.dd .h{background:var(--hi)}
+.fed{padding:7px 10px;border:1px solid #e0c766;background:#fffbea;border-radius:6px;margin-top:8px;font-size:13px}.fed u{font-weight:600}.note{font-size:12px;color:var(--mu);margin:8px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:6px 7px;background:var(--hi)}td{border-bottom:1px solid var(--ln);padding:6px 7px}
+</style></head><body><div class="grid">
+<div class="card"><div class="lab">Window — клема 1-12 (sample data)</div>
+<div class="lab">Влез · fed from</div><div class="row"><span class="tok">RCD 4-1 <span class="p">L1</span><span class="p on">L2</span><span class="p">L3</span> <i>×</i></span><span class="in">+ осигурувач / RCD / релеј / разделник / text…</span></div>
+<div class="fed">⚡ Fed by <u>RCD 4-1 · L2</u></div>
+<p class="note">Tap L1 / L2 / L3 to change the pole, × to remove.</p>
+<div class="lab" style="margin-top:22px">Choosing one</div><div class="row"><span class="in f">4-</span></div>
+<div class="dd"><div class="h">Осигурувач 4-3 <span>Кујна</span></div><div>Осигурувач 4-7 <span>Бојлер</span></div><div>RCD 4-1 · L2 <span>pole L2</span></div><div>Релеј 4 · K2 <span>релеј · шина 3</span></div><div>Разделник 5-19 · N2/5 <span>free screw</span></div></div></div>
+<div><div class="card"><div class="lab">Same link, seen from RCD 4-1</div>
+<div class="lab">Оди кон · per pole</div><div class="row" style="margin-bottom:6px"><b>L1</b><span class="in">+ add…</span></div><div class="row" style="margin-bottom:6px"><b>L2</b><span class="tok" style="background:#efe9e1;border-color:#d9d0c4">1-12 <i>клема ×</i></span><span class="in">+ add…</span></div><div class="row"><b>L3</b><span class="in">+ add…</span></div>
+<p class="note">One link, two places to edit it. Add or remove it on either side and the other side follows.</p></div>
+<div class="card" style="margin-top:16px"><div class="lab">Табела › Клеми — new column</div><table><tr><th>#</th><th>Kind</th><th>Note</th><th>Влез · fed from</th></tr><tr><td>1-<b>12</b></td><td>Light</td><td>светло таван</td><td>RCD 4-1 · L2</td></tr><tr><td>1-<b>13</b></td><td>Neutral N</td><td>N</td><td>Разделник 5-19 · N2/5</td></tr><tr><td>1-<b>14</b></td><td>Light</td><td>тераса</td><td style="color:#b3ada5">+ осигурувач, релеј…</td></tr></table></div></div>
+</div></body></html>
