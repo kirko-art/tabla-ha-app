@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — box cables mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;padding:16px 20px}
+.card{background:var(--pn);border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:12px 0 6px}
+.md{border:1px solid var(--ln2);border-radius:10px;overflow:hidden}.mh{padding:10px 14px;border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:10px}.mh b{font-size:17px}.mh div div{font-size:12px;color:var(--mu)}
+.mb{display:grid;grid-template-columns:1fr 1.5fr}.mc{padding:4px 14px 14px}.mc+.mc{background:var(--hi);border-left:1px solid var(--ln)}
+.in{min-height:32px;border:1px solid var(--ln2);border-radius:5px;padding:6px 8px;font-size:13px;background:#fff}
+.tok{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;margin-right:3px;background:#efe9e1}.tq{background:#fff3c4;border:1px solid #e0c766}.tx{background:none;border:1px dashed var(--ln2)}
+.fed{padding:7px 10px;border:1px solid #e0c766;background:#fffbea;border-radius:6px;font-size:13px;margin-top:10px}.fed b{text-decoration:underline}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff;border:1px solid var(--ln2);border-radius:6px}th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:6px 7px;border-bottom:1px solid var(--ln)}td{border-bottom:1px solid var(--ln);padding:0 7px;height:34px;white-space:nowrap}
+.k{font-weight:700}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.add{color:var(--mu);border:1px dashed var(--ln2);border-radius:5px;padding:5px 9px;font-size:13px;display:inline-block;margin-top:6px;background:#fff}
+.new{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
+.kind{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;background:#e8f0f8}.kind.o{background:#eef6ee}.kind.b{background:#f3e8f6}
+.note{font-size:12px;color:var(--mu);margin:6px 0 0}
+.path{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fffbea;border:1px solid #e0c766;border-radius:6px;padding:8px 10px;font-size:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+</style></head><body><div class="grid">
+<div class="card"><div class="lab" style="margin-top:0">Кутии › edit window — Кутија Кујна 1 (sample data)</div>
+<div class="md"><div class="mh"><div><b>Кутија Кујна 1</b><div>Кујна · над врата, 2.1 m · B-2 · 8 клеми</div></div></div>
+<div class="mb"><div class="mc">
+<div class="lab">Name</div><div class="in">Кутија Кујна 1</div>
+<div class="lab">Room · HA area</div><div class="in">Кујна</div>
+<div class="lab">Location</div><div class="in">над врата, 2.1 m</div>
+<div class="fed">⚡ Fed by <b>Осигурувач 4-7</b> → <b>Релеј 2 · K2</b> → 1-12 → this box</div>
+<div class="lab">Клеми · clemas</div><div class="in" style="width:110px">− 8 +</div>
+<div class="lab">Status</div><div><span class="tok">known</span><span class="tok">check</span></div>
+</div><div class="mc">
+<div class="new"><div class="lab">Влезни кабли · input cables</div>
+<table><tr><th>Cable</th><th>From</th><th>Lands on клеми</th><th></th></tr>
+<tr><td class="k">Кабел 01</td><td><span class="kind">панел</span> 1-12 – 1-15 · NYM 5×2.5</td><td><span class="tok">1 L</span><span class="tok">2 N</span><span class="tok">3 PE</span></td><td>×</td></tr>
+<tr><td class="k">Кабел 07</td><td><span class="kind b">кутија</span> Кутија Ходник</td><td><span class="tok">4 L2</span></td><td>×</td></tr></table>
+<span class="add">+ Add cable from panel or another box…</span>
+<p class="note">Panel cables can still be linked from Табела › Клеми (Cable from…); both sides stay in sync.</p></div>
+<div class="new" style="margin-top:14px"><div class="lab">Излезни кабли · output cables</div>
+<table><tr><th>Cable</th><th>Goes to</th><th>Room · location</th><th>From клеми</th><th>HA entity</th><th>Status</th><th></th></tr>
+<tr><td class="k">К1</td><td><span class="kind o">светилка</span> Таван кујна</td><td>Кујна · центар</td><td><span class="tok">1</span><span class="tok">2</span><span class="tok">3</span></td><td class="mono"><span class="dot" style="background:#f2c14e"></span>light.kujna_tavan</td><td>known</td><td>⤢ ×</td></tr>
+<tr><td class="k">К2</td><td><span class="kind o">приклучница</span> Шпорет</td><td>Кујна · ѕид лево</td><td><span class="tok">1</span><span class="tok">2</span><span class="tok">3</span></td><td class="mono" style="color:#b3ada5">+ entity</td><td>check</td><td>⤢ ×</td></tr>
+<tr><td class="k">К3</td><td><span class="kind o">прекинувач</span> Влез кујна</td><td>Кујна · до врата</td><td><span class="tok">4</span></td><td class="mono" style="color:#b3ada5">—</td><td>unknown</td><td>⤢ ×</td></tr>
+<tr><td class="k">К4</td><td><span class="kind b">кутија</span> Кутија Трпезарија</td><td>Трпезарија</td><td><span class="tok">1</span><span class="tok">2</span></td><td></td><td>unknown</td><td>⤢ ×</td></tr></table>
+<span class="add">+ Add output cable</span>
+<p class="note">Goes to: приклучница · светилка · прекинувач · кутија · уред (бојлер, клима…) · other. Room picks from HA areas.</p></div>
+</div></div></div></div>
+<div class="row">
+<div class="card"><div class="lab" style="margin-top:0">Табела › Кутии — two new columns</div>
+<table><tr><th>Name</th><th>Room</th><th>Влез</th><th>Излез</th><th>Status</th></tr>
+<tr><td class="k">Кутија Кујна 1</td><td>Кујна</td><td>Кабел 01, Кутија Ходник</td><td>4 → светилка, приклучница, прекинувач, кутија</td><td>known</td></tr>
+<tr><td class="k">Кутија Ходник</td><td>Ходник</td><td>Кабел 03</td><td>2 → кутија, светилка</td><td>check</td></tr></table>
+<p class="note">Filter chips add "No output" next to "No cable from panel".</p></div>
+<div class="card"><div class="lab" style="margin-top:0">Full path — on an output (lamp, outlet)</div>
+<div class="path">⚡ <b>Осигурувач 4-7</b> → <b>Релеј 2 · K2</b> → 1-12 → <b>Кутија Кујна 1</b> → 💡 Таван кујна</div>
+<p class="note">Shown in the output cable's window. A breaker's window gets the reverse: "Feeds → 1-12 → Кутија Кујна 1 → Таван кујна, Шпорет".</p></div>
+</div></div></body></html>
