@@ -32,10 +32,43 @@ TOKEN = _token()
 HA = "http://supervisor/core/api"
 PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
-CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge")
+CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge", "volt", "in", "goes")
 BOX_FIELDS = ("type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status")
 BOX_KEYS = ["id", "type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "clema list", "lands", "switches"]
 OUT_KEYS = ("id", "name", "kind", "to", "target", "room", "location", "from", "entity", "status", "note")
+
+
+def term_text(n):
+    """Low-voltage terminals are stored as negative numbers: -3 is V3."""
+    return f"V{-n}" if isinstance(n, int) and n < 0 else n
+
+
+def term_parse(v):
+    t = str(v).strip()
+    return -int(t[1:]) if t[:1] in "VvВв" else int(v)
+
+
+def lv_group(data, c):
+    """Low-voltage terminals bridged with c (same rail and bridge tag), c included."""
+    if c["term"] > 0:
+        return [c]
+    return [x for x in data["cores"] if x is c or (c.get("bridge") and x["term"] < 0 and x["rail"] == c["rail"] and x.get("bridge") == c["bridge"])]
+
+
+def lv_block(data, rail, groups):
+    """Low-voltage terminals V1..Vn in front of a rail, one bridge tag per group."""
+    used = {str(c.get("bridge", "")).upper() for c in data["cores"]}
+    tags = [t for t in "ABCDEFGHIJKLMOQRSTUVWXYZ" if t not in used]
+    out, n = [], 0
+    for size, tag in zip(groups, tags):
+        for _ in range(size):
+            n += 1
+            c = {k: "" for _, k in COLS}
+            c.update({"rail": rail, "term": -n, "core": 0, "status": "unknown", "bridge": tag})
+            out.append(c)
+    at = next((i for i, c in enumerate(data["cores"]) if c["rail"] == rail), len(data["cores"]))
+    data["cores"][at:at] = out
+    return out
 
 
 def norm_outs(outs, data):
@@ -63,7 +96,8 @@ DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goe
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
-        ("Status", "status"), ("Comment", "comment"), ("Bridge", "bridge"), ("Point", "point")]
+        ("Status", "status"), ("Comment", "comment"), ("Bridge", "bridge"), ("Point", "point"),
+        ("Voltage", "volt"), ("Fed by", "in"), ("Goes to", "goes")]
 
 lock = threading.Lock()
 
@@ -291,7 +325,7 @@ def export_xlsx(data):
         c.font = Font(bold=True, color="FFFFFF")
         c.fill = PatternFill("solid", start_color="1F3A5F")
     for r in data["cores"]:
-        ws.append([pos.get(r.get("rail"), "")] + [r.get(k, "") for _, k in COLS])
+        ws.append([pos.get(r.get("rail"), "")] + [term_text(r.get(k, "")) if k == "term" else r.get(k, "") for _, k in COLS])
     ws.freeze_panes = "F2"
     ws.auto_filter.ref = ws.dimensions
     d = wb.create_sheet("Devices")
@@ -332,7 +366,7 @@ def import_xlsx(raw, data):
         if r[idx["rail"]] in (None, "") or r[idx["term"]] in (None, ""):
             continue
         c = {k: ("" if r[i] is None else r[i]) for k, i in idx.items()}
-        c["term"] = int(c["term"])
+        c["term"] = term_parse(c["term"])
         c["core"] = int(c.get("core") or 0)
         c["status"] = status_map.get(c.get("status", ""), c.get("status") or "unknown")
         for _, k in COLS:
@@ -443,10 +477,38 @@ class H(BaseHTTPRequestHandler):
                     changes = {k: [c.get(k, ""), str(req[k])] for k in CORE_FIELDS if k in req and str(req[k]) != str(c.get(k, ""))}
                     for k, (_, v) in changes.items():
                         c[k] = v
+                    grp = lv_group(data, c)
+                    if c["term"] < 0:  # voltage and supply belong to the whole bridged group
+                        mate = next((x for x in grp if x is not c), None)
+                        for k in ("volt", "in"):
+                            if "bridge" in changes and k not in changes and mate and mate.get(k, "") != c.get(k, ""):
+                                changes[k] = [c.get(k, ""), mate.get(k, "")]
+                                c[k] = mate.get(k, "")
+                            if k in changes:
+                                for x in grp:
+                                    x[k] = c[k]
                     save(data)
                 if changes:
-                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{req['rail']}{req['term']}", "changes": changes})
-                return self.send(200, {"ok": True, "core": c, "changed": list(changes)})
+                    what = f"{req['rail']}{c['term']}" if c["term"] > 0 else f"{req['rail']}-{term_text(c['term'])}"
+                    if len(grp) > 1 and {"volt", "in"} & set(changes):
+                        what += f" (group {c['bridge']}, {len(grp)} terminals)"
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": what, "changes": changes})
+                return self.send(200, {"ok": True, "core": c, "cores": grp, "changed": list(changes)})
+            if p == "lv":
+                rail, groups = str(req.get("rail", "")), [int(x) for x in req.get("groups") or []]
+                with lock:
+                    data = load()
+                    old = [c for c in data["cores"] if c["rail"] == rail and c["term"] < 0]
+                    if rail not in {r["id"] for r in data["rails"]} or sum(groups) > 60 or any(g < 1 for g in groups):
+                        return self.send(400, {"error": "need a terminal rail and group sizes"})
+                    if old and (groups or any(c.get(k) for c in old for k in CORE_FIELDS if k not in ("status", "bridge"))):
+                        return self.send(409, {"error": "this rail already has a low-voltage block"})
+                    data["cores"] = [c for c in data["cores"] if c not in old]
+                    new = lv_block(data, rail, groups)
+                    save(data)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"rail {rail}",
+                     "detail": f"low-voltage block: {len(new)} terminals" if new else "low-voltage block removed"})
+                return self.send(200, {"ok": True, "cores": new})
             if p == "cable":
                 with lock:
                     data = load()

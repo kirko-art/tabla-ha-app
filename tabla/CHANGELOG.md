@@ -1,3 +1,9 @@
+## 0.1.22
+- Low-voltage клеми: a terminal rail can have its own block V1…Vn in front of клема 1, in bridged groups. Existing numbers and links do not change.
+- Voltage (5 V, 12 V, GND, unknown) and Влез · fed by are shared by the whole bridged group; Оди кон is set per клема.
+- Warning when a low-voltage клема is linked to the 230 V side.
+- Excel export and import include the new клеми, Voltage, Fed by and Goes to.
+
 ## 0.1.21
 - Влез · fed by can name the RCD pole: tap L1 / L2 / L3 on the RCD chip, or pick "RCD 4-1 · L2" from the list. Fed by on the breaker and on its клеми shows the pole.
 
