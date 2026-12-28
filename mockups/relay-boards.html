@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Табла — single relay boards mockup</title>
+<style>
+:root{--bg:#e7e4df;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{padding:16px 20px;display:grid;gap:16px}.card{background:#fff;border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:12px 0 6px}.lab:first-child{margin-top:0}
+.rail{display:flex;gap:10px;flex-wrap:wrap}.st{background:var(--hi);border-radius:6px;padding:4px;width:104px}.st b{display:block;text-align:center;font-size:12px;margin-bottom:3px}
+.bd{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--ln2);border-radius:4px;height:32px;padding:0 9px;margin-top:3px;font-weight:600}.bd small{font-weight:400;color:var(--mu);font-size:11px}.dot{width:10px;height:10px;border-radius:50%;background:#a9a39b}.on .dot{background:#ef9f27}.sel{outline:2px solid var(--ac)}
+.two{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.in{border:1px solid var(--ln2);border-radius:6px;padding:7px 9px;background:#fff}.ph{color:#8d867e}
+.pin{display:grid;grid-template-columns:58px 158px 1fr;gap:8px;align-items:center;margin-top:6px}.pin b{font-size:13px}.seg{display:inline-flex;justify-self:start;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;font-size:12px}.seg span{padding:5px 11px;color:var(--mu)}.seg .o{background:var(--ink);color:#fff}
+.t{display:inline-block;border-radius:12px;padding:2px 9px;font-size:13px;background:#e8f0f8;margin-right:5px}.t.k{background:#efe9e1}.fix{font-size:12px;color:var(--mu)}
+.fed{padding:7px 10px;border:1px solid #e0c766;background:#fffbea;border-radius:6px;margin-top:10px;font-size:13px}.note{font-size:12px;color:var(--mu);margin:8px 0 0}
+.stk{display:inline-block;border:1px solid var(--ink);border-radius:3px;padding:1px 7px;font-weight:700;font-size:15px;background:#fff}
+h3{margin:0;font-size:17px;display:flex;gap:10px;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:6px 7px;background:var(--hi)}td{border-bottom:1px solid var(--ln);padding:6px 7px}td i{font-style:normal;color:var(--mu)}
+</style></head><body><div class="w">
+<div class="card"><div class="lab">Мапа — Шина 3 (sample data)</div><div class="rail" id="r"></div><p class="note">Each position is a stack of 3 separate boards, in the order they sit in the panel. The dot is the live state of that board. Шина 6 looks the same for Relay 7–10; the 8-ch board keeps K1–K8.</p></div>
+<div class="two"><div class="card"><h3>Relay 3 · Top <span class="stk">3T</span></h3>
+<div class="lab">Board</div><div class="g3"><div><div class="fix">ESP node</div><div class="in">esp-sample-3t</div></div><div><div class="fix">IP</div><div class="in">192.0.2.31</div></div><div><div class="fix">HA entity (picked by you)</div><div class="in">switch.sample_3t ▾</div></div></div>
+<div class="lab">Contacts — each one fed by or goes to</div>
+<div class="pin"><b>COM</b><span class="seg"><span class="o">Fed by</span><span>Goes to</span></span><div class="in"><span class="t">Осигурувач 4-3</span><span class="ph">+ add…</span></div></div>
+<div class="pin"><b>NO</b><span class="seg"><span>Fed by</span><span class="o">Goes to</span></span><div class="in"><span class="t k">1-12</span><span class="ph">+ add…</span></div></div>
+<div class="pin"><b>NC</b><span class="seg"><span>Fed by</span><span class="o">Goes to</span></span><div class="in"><span class="ph">+ осигурувач / клема / relay / разделник / text…</span></div></div>
+<div class="lab">Supply and input — a клема</div>
+<div class="pin"><b>PWR+</b><span class="fix">supply +</span><div class="in"><span class="t k">2-V1 · 5 V</span></div></div>
+<div class="pin"><b>PWR−</b><span class="fix">supply −</span><div class="in"><span class="t k">2-V6 · GND</span></div></div>
+<div class="pin"><b>IN</b><span class="fix">switch / button</span><div class="in"><span class="t k">1-13</span></div></div>
+<div class="fed">⚡ Осигурувач 4-3 → <b>COM</b> · 3T · <b>NO</b> → 1-12</div></div>
+<div><div class="card"><div class="lab">Other way round — Relay 3 · Middle <span class="stk">3M</span></div>
+<div class="pin" style="grid-template-columns:42px 140px 1fr"><b>COM</b><span class="seg"><span>Fed by</span><span class="o">Goes to</span></span><div class="in"><span class="t k">1-20</span></div></div>
+<div class="pin" style="grid-template-columns:42px 140px 1fr"><b>NO</b><span class="seg"><span class="o">Fed by</span><span>Goes to</span></span><div class="in"><span class="t">Осигурувач 4-7</span></div></div>
+<div class="pin" style="grid-template-columns:42px 140px 1fr"><b>NC</b><span class="seg"><span class="o">Fed by</span><span>Goes to</span></span><div class="in"><span class="t">3B · NO</span></div></div>
+<p class="note">Any contact can be the input or the output. A link to another board names its contact.</p></div>
+<div class="card" style="margin-top:16px"><div class="lab">On клема 1-12</div><div class="fed" style="margin-top:0">⚡ Fed by Осигурувач 4-3 → <u>Relay 3 · Top · NO</u></div><p class="note">Same link on both sides, as with the fuses. Choosing it on the клема fills the board too.</p></div>
+<div class="card" style="margin-top:16px"><div class="lab">Stickers</div><span class="stk">3T</span> <span class="stk">3M</span> <span class="stk">3B</span><p class="note">Search finds a board by sticker, name, ESP node or IP.</p></div></div></div>
+<div class="card"><div class="lab">Табела › Релеи</div><table><tr><th>Label</th><th>Board</th><th>ESP node</th><th>IP</th><th>COM</th><th>NO</th><th>NC</th><th>PWR+ / PWR−</th><th>IN</th><th>HA entity</th></tr>
+<tr><td><b>3T</b></td><td>Relay 3 · Top</td><td>esp-sample-3t</td><td>192.0.2.31</td><td><i>←</i> Осигурувач 4-3</td><td><i>→</i> 1-12</td><td><i>—</i></td><td>2-V1 / 2-V6</td><td>1-13</td><td>switch.sample_3t</td></tr>
+<tr><td><b>3M</b></td><td>Relay 3 · Middle</td><td>esp-sample-3m</td><td>192.0.2.32</td><td><i>→</i> 1-20</td><td><i>←</i> Осигурувач 4-7</td><td><i>←</i> 3B · NO</td><td>2-V1 / 2-V6</td><td><i>—</i></td><td>switch.sample_3m</td></tr>
+<tr><td><b>3B</b></td><td>Relay 3 · Bottom</td><td><i>+ node</i></td><td><i>+ IP</i></td><td><i>—</i></td><td><i>→</i> 3M · NC</td><td><i>—</i></td><td><i>—</i></td><td><i>—</i></td><td><i>+ link entity</i></td></tr></table><p class="note">← fed by · → goes to</p></div>
+</div><script>
+const on=["1T","3T","5B"];document.getElementById("r").innerHTML=[1,2,3,4,5,6].map(n=>`<div class="st"><b>Relay ${n}</b>${[["T","Top"],["M","Middle"],["B","Bottom"]].map(([k,l])=>`<div class="bd${on.includes(n+k)?" on":""}${n+k=="3T"?" sel":""}">${n+k}<small>${l}</small><span class="dot"></span></div>`).join("")}</div>`).join("");
+</script></body></html>
