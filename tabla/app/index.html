@@ -456,8 +456,8 @@ return `<span class="lab">Излезни кабли · output cables</span>${o.l
 <td><select data-oi="${i}" data-ok="status">${STAT.map(k=>`<option${(x.status||"unknown")==k?" selected":""}>${k}</option>`).join("")}</select></td>
 <td class="nw"><button class="nb sm" data-oopen="${i}" title="Open">⤢</button><button class="nb sm" data-odel="${i}" aria-label="Remove">×</button></td></tr>`).join("")}</tbody></table></div>`:""}
 <button class="add2" data-oadd>+ Add output cable</button>`}
-function fillCabl(){const el=$("cabl");if(!el)return;const seen=new Map();for(const c of D.cores){const k=c.rail+"|"+c.cable;if(c.cable&&!seen.has(k))seen.set(k,{rail:c.rail,cable:c.cable,t:[],o:c.origin})}for(const c of D.cores){const g=seen.get(c.rail+"|"+c.cable);if(g)g.t.push(c.term)}
-el.innerHTML=[...[...seen.values()].map(g=>`<option value="${esc(g.cable)} · ${range(g)}">${esc(g.o?"now from "+g.o:"панел")}</option>`),...(D.boxes||[]).filter(b=>b.name&&b.id!=P?.c?.id).map(b=>`<option value="📦 ${esc(b.name)}">кутија · ${esc(b.room)}</option>`)].join("")}
+function fillCabl(){const el=$("cabl");if(!el)return;const seen=new Map();for(const c of D.cores){const k=c.rail+"|"+c.cable;if(c.cable&&!seen.has(k))seen.set(k,{rail:c.rail,cable:c.cable,ctype:c.ctype,t:[],o:c.origin})}for(const c of D.cores){const g=seen.get(c.rail+"|"+c.cable);if(g)g.t.push(c.term)}
+el.innerHTML=[...[...seen.values()].sort((a,b)=>railPos(a.rail)-railPos(b.rail)||a.t[0]-b.t[0]).map(g=>`<option value="${esc(g.cable)} · Шина ${railPos(g.rail)} · ${range(g)}${g.ctype?" · "+esc(g.ctype):""}">${esc(g.o?"now from "+g.o:"not linked yet")}</option>`),...(D.boxes||[]).filter(b=>b.name&&b.id!=P?.c?.id).map(b=>`<option value="📦 ${esc(b.name)}">кутија · ${esc(b.room)}</option>`)].join("")}
 // ---- output cable window ----
 function openOutPop(box,i){const o=box.outs[i];P={kind:"o",box,c:o,d:{...o},open:"",q:""};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop()}
 async function saveOutPop(){const b=P.box,outs=(b.outs||[]).map(x=>x.id==P.c.id?{...x,...Object.fromEntries(OUT_F.map(k=>[k,String(P.d[k]??"").trim()]))}:x);try{await boxPost(b.id,{outs});P.c=b.outs.find(x=>x.id==P.c.id)||P.c;toast("Saved "+(P.d.name||P.c.id));return true}catch(e){toast("Save failed: "+e.message);return false}}
@@ -554,7 +554,7 @@ $("pop").addEventListener("change",e=>{if(e.target.dataset.gf)gAdd(e.target);con
 if(e.target.tagName=="SELECT"&&e.target.dataset.pf){P.d[e.target.dataset.pf]=e.target.value;drawPop();return}if(e.target.id=="p-inadd")inAdd(e.target)});
 async function inAdd(el){const v=el.value.trim();el.value="";if(!v||!P.d.name)return;const b=P.c;
 if(v.startsWith("📦")){const src=(D.boxes||[]).find(x=>x.name==v.slice(2).trim());if(!src)return toast("No box named "+v.slice(2));const n=(src.outs||[]).length+1;try{await boxPost(src.id,{outs:[...(src.outs||[]),{name:"К"+n,kind:"кутија",target:b.id,room:b.room,status:"unknown"}]});toast("Linked from "+src.name);drawPop()}catch(er){toast("Link failed: "+er.message)}return}
-const cb=v.split(" · ")[0],c=D.cores.find(x=>x.cable==cb&&v.includes(railPos(x.rail)+"-"));if(!c)return toast("No panel cable “"+v+"”");
+const cb=v.split(" · ")[0],sh=(v.match(/Шина (\d+)/)||[])[1],c=D.cores.find(x=>x.cable==cb&&(sh?String(railPos(x.rail))==sh:v.includes(railPos(x.rail)+"-")));if(!c)return toast("No panel cable “"+v+"”");
 const was=c.origin;if(was&&low(was)!=low(P.d.name)&&!confirm(`${cb} is now from “${was}”. Change it to ${P.d.name}?`))return;
 try{await saveCable(c.rail,c.cable,{origin:P.d.name});D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable).forEach(x=>x.origin=P.d.name);toast(cb+" → "+P.d.name);drawPop();setTimeout(()=>$("p-inadd")?.focus(),0)}catch(er){toast("Link failed: "+er.message)}}
 function gAdd(el){const v=el.value.trim(),f=el.dataset.gf;el.value="";if(!v)return;const add=gToks(gParse(v));P.d[f]=[...new Set([...gToks(P.d[f]),...add])].join("|");drawPop();setTimeout(()=>$("p-g"+f)?.focus(),0)}

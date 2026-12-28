@@ -1,3 +1,6 @@
+## 0.1.16
+- Junction box cable picker shows each panel cable with its шина, клеми range and cable type (e.g. "Кабел 01 · Шина 1 · 1-12 – 1-15 · NYM 5×2.5"), sorted by rack position, plus which box it is already linked to.
+
 ## 0.1.15
 - Junction boxes: Влезни кабли (input cables) from the panel or another box, with the клеми each lands on; add with "+ Add cable from panel or another box".
 - Излезни кабли (output cables) per box: kind (светилка, приклучница, прекинувач, кутија, уред, other), name, room, location, клеми, HA entity, status. Each opens in its own window.
