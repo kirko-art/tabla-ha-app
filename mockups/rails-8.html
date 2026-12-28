@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — 8 шини mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;padding:16px 20px}
+.card{background:var(--pn);border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:0 0 8px}
+.sh{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;border:1px solid var(--ln2);border-radius:7px;padding:7px 10px;margin-bottom:6px;background:#fff}
+.sh .n{font-weight:800;font-size:15px}.sh .n small{display:block;font-weight:500;font-size:11px;color:var(--mu)}
+.row{display:flex;gap:2px;flex-wrap:wrap}
+.t{width:22px;height:28px;border-radius:3px;font-size:10px;display:flex;align-items:center;justify-content:center;background:#141210;color:#fff}.t.c{background:#c8371e}.t.u{background:#fff;color:var(--mu);border:1px solid var(--ln2)}
+.q{min-width:30px;height:40px;border:1px solid var(--ln2);border-radius:4px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3px}.q i{width:10px;height:11px;background:#999;border-radius:2px}.q.on{outline:2px solid var(--ac)}
+.r{min-width:52px;height:40px;border:1px solid var(--ln2);border-radius:4px;font-size:11px;display:flex;align-items:center;justify-content:center;background:#f7f4ef}
+.new{outline:2px solid var(--ac);outline-offset:2px}
+.tag{display:inline-block;font-size:11px;background:#fff3c4;border:1px solid #e0c766;border-radius:4px;padding:0 5px;margin-left:6px;font-weight:600;color:#7a5d00}
+.md{border:1px solid var(--ln2);border-radius:10px;overflow:hidden}.mh{padding:10px 14px;border-bottom:1px solid var(--ln)}.mh b{font-size:17px}.mh div{font-size:12px;color:var(--mu)}
+.mb{padding:10px 14px}.fl{font-size:11px;text-transform:uppercase;color:var(--mu);font-weight:600;margin:8px 0 5px}
+.in{height:34px;border:1px solid var(--ln2);border-radius:6px;padding:0 10px;display:flex;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln2);border-radius:16px;padding:3px 6px 3px 10px;font-size:13px;margin:0 4px 5px 0;background:#fff}.chip span{color:var(--mu);font-size:11px}.chip.add{border-style:dashed;color:var(--mu);padding-right:10px}
+.k1{background:#efe9e1}.k2{background:#e8f0f8}.k3{background:#eef6ee}
+.note{font-size:12px;color:var(--mu);margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--ln);padding:5px 6px;text-align:left}th{font-size:11px;color:var(--mu);text-transform:uppercase;background:var(--hi)}
+.words td:first-child{color:var(--mu);text-decoration:line-through}.words td:nth-child(2){font-weight:700}
+</style></head><body><div class="grid">
+<div class="card"><div class="lab">Мапа — 8 шини, top to bottom, as in the panel</div>
+<div class="sh"><div class="n">Шина 1<small>Клеми · 85</small></div><div class="row" id="s1"></div></div>
+<div class="sh"><div class="n">Шина 2<small>Клеми · 35</small></div><div class="row" id="s2"></div></div>
+<div class="sh new"><div class="n">Шина 3<small>Релеи · горна плоча</small></div><div class="row"><div class="r">Релеј 1</div><div class="r">Релеј 2</div><div class="r">Релеј 3</div><div class="r">Релеј 4</div><div class="r">Релеј 5</div><div class="r">Релеј 6</div></div></div>
+<div class="sh"><div class="n">Шина 4<small>Осигурувачи · 20</small></div><div class="row" id="s4"></div></div>
+<div class="sh"><div class="n">Шина 5<small>Осигурувачи · 19</small></div><div class="row" id="s5"></div></div>
+<div class="sh"><div class="n">Шина 6<small>Релеи · долна плоча</small></div><div class="row"><div class="r">Релеј 7</div><div class="r">Релеј 8</div><div class="r">Релеј 9</div><div class="r">Релеј 10</div><div class="r">Релеј 11</div><div class="r">Релеј 12</div><div class="r">Релеј 13</div><div class="r">Релеј 14</div></div></div>
+<div class="sh"><div class="n">Шина 7<small>Клеми · 52</small></div><div class="row" id="s7"></div></div>
+<div class="sh"><div class="n">Шина 8<small>Клеми · 71</small></div><div class="row" id="s8"></div></div>
+<p class="note">Мрежа (24 ports) stays a separate block below — not on a DIN rail. Rail names can still be edited (e.g. "Шина 1 · Кујна/дневна").</p></div>
+<div style="display:grid;gap:16px;align-content:start">
+<div class="card"><div class="lab">Breaker edit window — new "Оди кон · goes to"</div>
+<div class="md"><div class="mh"><b>Осигурувач Q4.5 · Шпорет</b><div>Шина 4 · C20 · 3-pole</div></div><div class="mb">
+<div class="fl">Оди кон · goes to (one or more)</div>
+<span class="chip k1">1-12 <span>клема · Шпорет L1</span> ×</span><span class="chip k1">1-13 <span>клема · L2</span> ×</span><span class="chip k2">Релеј 4 <span>шина 3</span> ×</span><span class="chip k3">Кутија шпорет <span>кутија · кујна</span> ×</span><span class="chip add">+ add клема / релеј / кутија / text…</span>
+<div class="fl">or type</div><div class="in">1-12, 1-13, Релеј 4, Кутија шпорет</div>
+<p class="note">Ranges work: <b>1-12..1-14</b>. Unknown text is kept as a free "point" (e.g. "бојлер директно").</p></div></div></div>
+<div class="card"><div class="lab">Other side — клема 1-12 edit window</div>
+<div class="in" style="background:#f7f4ef;border-color:#e0c766">⚡ Fed by <b style="margin:0 6px">Q4.5</b> · Шпорет · C20</div>
+<p class="note">Also on relays and junction boxes. A filter chip "No breaker" lists клеми not fed by any breaker yet.</p></div>
+<div class="card"><div class="lab">Words — corrected</div>
+<table class="words"><tr><th>Now</th><th>New</th><th>Why</th></tr>
+<tr><td>Стеги · terminals</td><td>Клеми · terminals</td><td>стега = clamp; терминални блокови = (редни) клеми</td></tr>
+<tr><td>Горен ред горе …</td><td>Шина 1 … 8</td><td>DIN шина, numbered by position</td></tr>
+<tr><td>A12</td><td>1-12</td><td>шина-клема</td></tr>
+<tr><td>терминали 1–4</td><td>клеми 1–4</td><td>same word everywhere</td></tr>
+<tr><td>Upper / Lower group</td><td>Горна / Долна плоча</td><td>relay board (плоча)</td></tr></table></div>
+</div></div>
+<script>
+const f=(id,n,lab)=>document.getElementById(id).innerHTML=Array.from({length:n},(_,i)=>lab?`<div class="q${id=="s4"&&i==4?" on":""}">${i+1}<i></i></div>`:`<div class="t ${i%5==1?"c":i%7==3?"u":""}">${i+1}</div>`).join("");
+f("s1",30);f("s2",30);f("s7",30);f("s8",30);f("s4",20,1);f("s5",19,1);
+</script></body></html>
