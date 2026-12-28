@@ -1,3 +1,8 @@
+## 0.1.27
+- Relay boards have two Home Assistant entities: the output (relay, COM / NO / NC) and the input (button, 5V / IN / GND), each with its live state.
+- Pick the device, the output or the input and the other two fill in from the same device, with node and IP. When a device has more than one possible output, you choose it.
+- Табела › Релеи: separate columns for HA output and HA input. Boards already linked get their input filled in.
+
 ## 0.1.26
 - Relay boards: the input has its three screws, 5V, IN and GND, separate from the supply PWR+ / PWR−. The name printed on the board stands next to each pin.
 - ESP node and IP come from Home Assistant when a board is linked to an ESPHome entity or device, and follow it when they change. They sit on the right side, under Device and Entity; tap the IP to open the board's own page. Boards that are not in Home Assistant can still be typed.

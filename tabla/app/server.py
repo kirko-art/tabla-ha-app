@@ -354,7 +354,7 @@ def norm_outs(outs, data):
 def outs_text(outs):
     return "; ".join(f"{o['name'] or o['id']} → {o['kind']} {o['to']}".strip() for o in outs or [])
 DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status",
-              "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw", "v5", "gx")
+              "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw", "v5", "gx", "entin")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
@@ -636,13 +636,19 @@ def esp_nodes(esp, trackers):
 
 
 def sync_esp(boards, reg):
-    """Boards linked to an ESPHome device take its node name and IP. Returns True if anything changed."""
+    """Boards linked to an ESPHome device take its node name and IP. A linked board that never had an input entity
+    gets the device's only binary_sensor. Returns True if anything changed."""
     if not reg or not reg.get("esp"):
         return False
     ents, changed = {e["id"]: e["device"] for e in reg["entities"]}, False
     for b in boards:
         if is_board(b):
-            e = reg["esp"].get(ents.get(b.get("entity")) or b.get("device")) or {}
+            dev = ents.get(b.get("entity")) or b.get("device")
+            e = reg["esp"].get(dev) or {}
+            if e and "entin" not in b:
+                ins = [i for i, d in ents.items() if d == dev and i.startswith("binary_sensor.")]
+                if len(ins) == 1:
+                    b["entin"], changed = ins[0], True
             for k in ("node", "ip"):
                 if e.get(k) and b.get(k) != e[k]:
                     b[k], changed = e[k], True
@@ -686,7 +692,7 @@ def export_xlsx(data):
     ws.auto_filter.ref = ws.dimensions
     d = wb.create_sheet("Devices")
     keys = ["id", "group", "row", "mod", "label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status",
-            "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw", "v5", "gx"]
+            "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw", "v5", "gx", "entin"]
     d.append(keys)
     for r in data["devices"]:
         d.append([r.get(k, "") for k in keys])
@@ -1037,6 +1043,8 @@ class H(BaseHTTPRequestHandler):
                     for k, (_, v) in changes.items():
                         d[k] = int(v) if k == "poles" and v.isdigit() else v
                     ldevs, lcores = relink(data, old, d)
+                    if "entity" in req or "device" in req:
+                        d.setdefault("entin", "")
                     sync_esp([d], _reg["v"])
                     save(data)
                 if changes:
