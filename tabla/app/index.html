@@ -122,6 +122,13 @@ input.nr{width:min(460px,100%);border-style:dashed;font:inherit;font-size:13px;b
 .tt input.goi{font-size:13px}
 .mdl{border:1px solid var(--ln2);border-radius:5px;padding:3px;background:var(--hi);display:inline-flex;flex-direction:column;gap:2px;vertical-align:top}.mdl .mn{font-size:11px;font-weight:700;text-align:center;color:var(--ink)}.mch{display:flex;gap:2px}.mdl .br{margin:0}
 tr.gm td{background:none;border-top:1px solid var(--ln2);font-size:13px}tr.gm span{color:var(--mu);margin-left:6px}
+.bxt{border-collapse:collapse;width:100%;font-size:13px;background:var(--pn);border:1px solid var(--ln);margin-bottom:6px}.bxt th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:5px 6px;border-bottom:1px solid var(--ln);white-space:nowrap}.bxt td{border-bottom:1px solid var(--ln);padding:3px 5px;vertical-align:middle}
+.bxt input,.bxt select{font:inherit;font-size:13px;border:1px solid transparent;background:none;color:var(--ink);padding:3px 4px;border-radius:4px;width:100%;min-width:0}.bxt input:hover,.bxt input:focus,.bxt select:hover{border-color:var(--ln2)}.bxt td small{display:block;font-size:11px;padding-left:4px}
+.mfw{grid-column:1/-1;border-top:1px solid var(--ln)}.bxw{overflow-x:auto}.bxw .bxt{min-width:760px}.otg{display:flex;gap:2px}.otg select{width:auto;min-width:140px}.bxt select[data-ok="status"]{min-width:110px}.nb.sm{width:24px;height:24px;font-size:13px}.nw{white-space:nowrap}
+.kind{display:inline-block;font-size:11px;border-radius:4px;padding:1px 6px;background:light-dark(#e8f0f8,#1e2a36)}.kind.b{background:light-dark(#f3e8f6,#2e2236)}
+.lnk{border:0;background:none;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0}
+.add2{border:1px dashed var(--ln2);background:var(--pn);color:var(--mu);border-radius:5px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.fed.dn{border-color:var(--ln2);background:var(--hi)}td.outs{font-size:13px}
 .ov{position:fixed;inset:0;background:#1412108c;display:flex;align-items:center;justify-content:center;z-index:20}.ov[hidden]{display:none}
 .md{background:var(--pn);border-radius:12px;width:min(980px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #0005;font-size:14px}
 .mh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ln)}
@@ -175,7 +182,7 @@ textarea.in{min-height:64px;padding:8px 12px;resize:vertical}.in:focus{outline:n
 <aside id="det" aria-live="polite"></aside>
 <div class="ov" id="pop" hidden></div>
 <div class="toast" id="toast"></div>
-<datalist id="ents"></datalist><datalist id="areas"></datalist><datalist id="devs"></datalist><datalist id="boxl"></datalist><datalist id="brl"></datalist><datalist id="gol"></datalist>
+<datalist id="ents"></datalist><datalist id="areas"></datalist><datalist id="devs"></datalist><datalist id="boxl"></datalist><datalist id="brl"></datalist><datalist id="gol"></datalist><datalist id="cabl"></datalist>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -364,7 +371,7 @@ ${g=="breaker"?`<div class="g2">${inp("rating",lab.rating)}<div></div></div>`:""
 <span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
 ${c.mod?"":inp("circuit",lab.circuit||"Feeds")}
 ${g=="relay"?chipsHTML("in","Влез · input (fed by)","+ осигурувач / прекинувач / text… (Enter)")+fedHTML("d:"+c.id,P.d):""}
-${g!="network"?chipsHTML("goes",g=="relay"?"Излез · output (goes to)":"Оди кон · goes to","+ add клема / релеј / кутија / text… (Enter)")+`<div class="mu" style="font-size:12px;margin-top:4px">Type 1-12, 1-12..1-14, Релеј 4 K2 (or Релеј 4 for all channels), Осигурувач 4-7 (шина-број) or a box name; several with commas.</div>`:""}
+${g=="breaker"?downHTML(P.d):""}${g!="network"?chipsHTML("goes",g=="relay"?"Излез · output (goes to)":"Оди кон · goes to","+ add клема / релеј / кутија / text… (Enter)")+`<div class="mu" style="font-size:12px;margin-top:4px">Type 1-12, 1-12..1-14, Релеј 4 K2 (or Релеј 4 for all channels), Осигурувач 4-7 (шина-број) or a box name; several with commas.</div>`:""}
 ${inp("note","Note")}
 </div><div class="mc">
 ${g!="breaker"?pickHTML("device","Home Assistant · Device"):""}${pickHTML("entity",g=="breaker"?"Home Assistant · Entity":"Entity")}
@@ -375,12 +382,27 @@ ${d.entity?`<div class="plive"><span class="dot" style="background:${ls(d.entity
 if(P.open)setTimeout(()=>{const q=$("pq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
 // ---- junction boxes ----
 const BOX_F=["name","room","location","clemas","note","status"];
-const BFL={check:["To check",b=>b.status=="check","#c8371e"],unknown:["Unknown",b=>b.status=="unknown","transparent"],nocab:["No cable from panel",b=>!boxCables(b).length,""]};
+const BFL={check:["To check",b=>b.status=="check","#c8371e"],unknown:["Unknown",b=>b.status=="unknown","transparent"],nocab:["No input",b=>!boxCables(b).length&&!boxIn(b).length,""],noout:["No output",b=>!(b.outs||[]).length,""]};
 let BROWS=[];
 const boxById=id=>(D.boxes||[]).find(x=>x.id==id);
 const clFix=b=>{const n=+b.clemas||0,cl=(b.cl||[]).slice(0,n);while(cl.length<n)cl.push({what:"",joins:""});return cl};
 const low=v=>String(v||"").trim().toLowerCase();
 function boxCables(b){if(!b.name)return[];const m=new Map();for(const c of D.cores)if(low(c.origin)==low(b.name)){const k=c.rail+"|"+c.cable;if(!m.has(k))m.set(k,{rail:c.rail,cable:c.cable,ctype:c.ctype,t:[]});m.get(k).t.push(c.term)}return[...m.values()]}
+const KOUT=[["светилка","💡"],["приклучница","🔌"],["прекинувач","🎚"],["кутија","📦"],["уред","⚙"],["other","•"]],OUT_F=["name","kind","to","target","room","location","from","entity","status","note"];
+const kIcon=k=>(KOUT.find(x=>x[0]==k)||["","•"])[1];
+const outTo=o=>o.kind=="кутија"?(boxById(o.target)?.name||o.to||"кутија"):(o.to||o.name||o.kind||"");
+const boxIn=b=>(D.boxes||[]).flatMap(s=>s.id==b.id?[]:(s.outs||[]).filter(o=>o.kind=="кутија"&&o.target==b.id).map(o=>({s,o})));
+const range=g=>`${railPos(g.rail)}-${g.t[0]}${g.t.length>1?" – "+railPos(g.rail)+"-"+g.t.at(-1):""}`;
+const srcChain=x=>{const u=x.group=="relay"?upOf(x):[];return (u.length?u.join(" + ")+" → ":"")+devBtn(x)};
+const joinSrc=a=>a.length>1?a.map(x=>x.includes("→")?"("+x+")":x).join(" · "):a.join("");
+function upBox(b,seen=new Set()){if(seen.has(b.id))return[];seen.add(b.id);const p=fedBy("b:"+b.id).map(srcChain);
+for(const g of boxCables(b)){const f=new Set();g.t.forEach(t=>fedBy(`t:${g.rail}:${t}`).forEach(x=>f.add(x)));p.push((f.size?joinSrc([...f].map(srcChain))+" → ":"")+`<button data-ocab="${esc(g.rail+"|"+g.cable)}">${range(g)}</button>`)}
+for(const {s:src} of boxIn(b)){const u=upBox(src,seen);p.push((u.length?u.join(" · ")+" → ":"")+`<button data-obox="${esc(src.id)}">${esc(src.name||src.id)}</button>`)}return p}
+function boxFedHTML(b){const p=upBox(b);return p.length?`<div class="fed">⚡ Fed by ${p.join(" · ")} → this box</div>`:`<div class="fed none">⚡ Nothing feeds this box yet — link a panel cable under Влезни кабли, or set it in a breaker's “Оди кон”.</div>`}
+function boxesFrom(tok,seen=new Set()){if(seen.has(tok))return[];seen.add(tok);const k=tok[0],v=tok.slice(2);let bs=[];
+if(k=="t"){const [r,n]=v.split(":");bs=(D.boxes||[]).filter(b=>boxCables(b).some(g=>g.rail==r&&g.t.includes(+n)))}else if(k=="b"){const b=boxById(v);bs=b?[b]:[]}else if(k=="d"){const d=devById(v);if(d)bs=gToks(d.goes).flatMap(t=>boxesFrom(t,seen))}
+for(const b of [...bs])for(const o of b.outs||[])if(o.kind=="кутија"&&o.target)bs.push(...boxesFrom("b:"+o.target,seen));return [...new Set(bs)]}
+function downHTML(x){const bs=[...new Set(gToks(x.goes).flatMap(t=>boxesFrom(t)))];return bs.length?`<div class="fed dn">↓ Feeds ${bs.map(b=>`<button data-obox="${esc(b.id)}">${esc(b.name||b.id)}</button> → ${(b.outs||[]).filter(o=>o.kind!="кутија").map(o=>kIcon(o.kind)+" "+esc(outTo(o))).join(", ")||'<span class="mu">no outputs yet</span>'}`).join(" · ")}</div>`:""}
 const cabTag=(g,long)=>`<button class="cabg" data-ocab="${esc(g.rail+"|"+g.cable)}" title="Open ${esc(g.cable)}">${esc(g.cable||g.rail)}${g.ctype?" · "+esc(g.ctype):""}${long?` · клеми ${railPos(g.rail)}-${g.t[0]}–${railPos(g.rail)}-${g.t.at(-1)}`:""}</button>`;
 const bhit=b=>!q||[b.name,b.room,b.location,b.note,...(b.cl||[]).flatMap(x=>[x.what,x.joins])].join(" ").toLowerCase().includes(q);
 function fillBoxes(){$("boxl").innerHTML=(D.boxes||[]).filter(b=>b.name).map(b=>`<option value="${esc(b.name)}">${esc(b.room)}</option>`).join("")}
@@ -390,17 +412,18 @@ $("fb").innerHTML=secTabs()+Object.entries(BFL).map(([k,[n,f,c]])=>`<button clas
 function btable(){bfbar();fillBoxes();const all=D.boxes||[],f=tf&&BFL[tf]?BFL[tf][1]:()=>true;BROWS=all.filter(b=>bhit(b)&&f(b));
 const rooms=[...new Set(all.map(b=>b.room))];let h="",i=0;
 for(const rm of rooms){const inR=all.filter(b=>b.room==rm),vis=BROWS.filter(b=>b.room==rm);if(!vis.length&&(q||tf))continue;const ar=areaOf(rm);
-h+=`<tr class="g"><td colspan="7"><span class="gh"><b>${esc(rm||"No room")}</b>${ar?`<span class="hal">${LINK} HA area ${esc(ar)}</span>`:rm?'<span class="hal nl">not an HA area</span>':""}<span>${inR.length} box${inR.length==1?"":"es"} · ${inR.reduce((a,b)=>a+(+b.clemas||0),0)} clemas</span></span></td></tr>`;
+h+=`<tr class="g"><td colspan="8"><span class="gh"><b>${esc(rm||"No room")}</b>${ar?`<span class="hal">${LINK} HA area ${esc(ar)}</span>`:rm?'<span class="hal nl">not an HA area</span>':""}<span>${inR.length} box${inR.length==1?"":"es"} · ${inR.reduce((a,b)=>a+(+b.clemas||0),0)} clemas</span></span></td></tr>`;
 for(const b of vis){const r=i++,a=k=>`data-bf="${k}" data-row="${r}" data-o="${esc(b[k]??"")}" aria-label="${k} ${esc(b.name||b.id)}"`,cabs=boxCables(b);
 h+=`<tr class="r" data-id="${esc(b.id)}"><td class="k dk"><input class="lbi" ${a("name")} value="${esc(b.name)}" placeholder="+ name" title="${esc(b.name)}"></td>
 <td><input ${a("location")} value="${esc(b.location)}" placeholder="—" title="${esc(b.location)}"></td>
 <td><span class="numb"><button data-bstep="-1" aria-label="Fewer clemas">−</button><input ${a("clemas")} value="${+b.clemas||0}" inputmode="numeric"><button data-bstep="1" aria-label="More clemas">+</button></span></td>
-<td class="cabs">${cabs.length?cabs.map(g=>cabTag(g)).join(""):'<span class="mu">— not linked</span>'}</td>
+<td class="cabs">${cabs.length||boxIn(b).length?cabs.map(g=>cabTag(g)).join("")+boxIn(b).map(({s})=>`<button class="cabg" data-bopen="${esc(s.id)}">📦 ${esc(s.name||s.id)}</button>`).join(""):'<span class="mu">— not linked</span>'}</td>
+<td class="outs" title="${esc((b.outs||[]).map(o=>(o.name?o.name+": ":"")+o.kind+" "+outTo(o)).join("\n"))}">${(b.outs||[]).length?`<b>${b.outs.length}</b> → ${esc([...new Set(b.outs.map(o=>o.kind||"other"))].join(", "))}`:'<span class="mu">—</span>'}</td>
 <td><input ${a("note")} value="${esc(b.note)}" placeholder="—" title="${esc(b.note)}"></td>
 <td><div class="stw"><span class="dot" style="background:${STC[b.status]||STC.unknown}"></span><select ${a("status")}>${STAT.map(o=>`<option${o==b.status?" selected":""}>${o}</option>`).join("")}</select></div></td>
 <td class="act"><button data-open title="Open edit window" aria-label="Open ${esc(b.name||b.id)}">⤢</button><button data-del title="Remove" aria-label="Remove ${esc(b.name||b.id)}">×</button></td></tr>`}
-if(!q&&!tf)h+=`<tr class="add"><td colspan="7"><button data-badd="${esc(rm)}">+ Add box in ${esc(rm||"No room")}</button></td></tr>`}
-$("tw").innerHTML=(h?`<table class="tt dvt"><colgroup><col style="width:240px"><col style="width:22%"><col style="width:130px"><col style="width:22%"><col><col style="width:130px"><col style="width:76px"></colgroup><thead><tr><th class="k">Name</th><th>Location</th><th>Клеми</th><th>Cables from panel</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table>`:`<div style="padding:12px" class="mu">${all.length?"Nothing matches.":"No junction boxes yet. Add the first one by room below."}</div>`)+
+if(!q&&!tf)h+=`<tr class="add"><td colspan="8"><button data-badd="${esc(rm)}">+ Add box in ${esc(rm||"No room")}</button></td></tr>`}
+$("tw").innerHTML=(h?`<table class="tt dvt"><colgroup><col style="width:220px"><col style="width:16%"><col style="width:130px"><col style="width:20%"><col style="width:18%"><col><col style="width:130px"><col style="width:76px"></colgroup><thead><tr><th class="k">Name</th><th>Location</th><th>Клеми</th><th>Влез · in</th><th>Излез · out</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody>${h}</tbody></table>`:`<div style="padding:12px" class="mu">${all.length?"Nothing matches.":"No junction boxes yet. Add the first one by room below."}</div>`)+
 (!q&&!tf?`<div style="padding:8px 10px"><input class="newrow nr" data-newroom list="areas" placeholder="+ Add box in another room… (type or pick HA area)" aria-label="Add box in another room"></div>`:"")}
 async function boxPost(id,body){const r=await api("box",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,...body})});Object.assign(boxById(id),r.box);return r.box}
 async function boxCell(el){const tr=el.closest("tr"),td=el.closest("td"),b=boxById(tr.dataset.id),k=el.dataset.bf;let v=el.value.trim();
@@ -409,33 +432,70 @@ if(!b||String(b[k]??"")==v)return;td.classList.remove("ok","er");
 try{await boxPost(b.id,{[k]:k=="clemas"?+v:v});el.dataset.o=v;el.title=v;if(k=="name"||k=="clemas"){table();return}bfbar();void td.offsetWidth;td.classList.add("ok")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
 async function boxAdd(room){try{const r=await api("box_add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({room:areaOf(room)||room})});D.boxes=r.boxes;tf="";table();
 const ni=$("tw").querySelector(`tr[data-id="${CSS.escape(r.box.id)}"] [data-bf="name"]`);if(ni){ni.focus();ni.scrollIntoView({block:"center"})}toast("Added box in "+(r.box.room||"No room"))}catch(e){toast("Add failed: "+e.message)}}
-async function boxClick(e){const b=e.target.closest("button");const tr=e.target.closest("tr.r"),x=tr&&boxById(tr.dataset.id);
+async function boxClick(e){const b=e.target.closest("button");if(b&&b.dataset.bopen){const x=boxById(b.dataset.bopen);if(x)openBoxPop(x);return}const tr=e.target.closest("tr.r"),x=tr&&boxById(tr.dataset.id);
 if(!b){if(x&&!e.target.closest("input,select"))openBoxPop(x);return}
 if(b.dataset.ocab){const [r,cb]=b.dataset.ocab.split("|");const c=D.cores.find(y=>y.rail==r&&y.cable==cb);if(c){ROWS=D.cores.filter(y=>y.rail==r);openPop(c)}return}
 if(b.dataset.bstep&&x){const n=Math.max(0,(+x.clemas||0)+ +b.dataset.bstep);try{await boxPost(x.id,{clemas:n});table()}catch(er){toast("Save failed: "+er.message)}return}
 if(b.hasAttribute("data-open")&&x)return openBoxPop(x);
 if(b.hasAttribute("data-del")&&x){if(!confirm(`Remove junction box ${x.name||x.id}${x.room?" in "+x.room:""}?`))return;try{const r=await api("box_remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id})});D.boxes=r.boxes;toast("Removed "+(x.name||x.id));table()}catch(er){toast("Remove failed: "+er.message)}return}
 if(b.dataset.badd!==undefined)return boxAdd(b.dataset.badd)}
-function openBoxPop(x){if(!BROWS.includes(x))BROWS=D.boxes||[];P={c:x,d:{...x,cl:(x.cl||[]).map(y=>({...y}))},open:"",q:"",kind:"b"};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop();if(matchMedia("(min-width:701px)").matches)setTimeout(()=>$("p-name")?.focus(),0)}
-async function saveBoxPop(){const body={cl:clFix(P.d)};for(const k of BOX_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=k=="clemas"?+P.d[k]||0:String(P.d[k]??"").trim();
+function openBoxPop(x){if(!BROWS.includes(x))BROWS=D.boxes||[];P={c:x,d:{...x,cl:(x.cl||[]).map(y=>({...y})),outs:(x.outs||[]).map(y=>({...y})),lands:{...(x.lands||{})}},open:"",q:"",kind:"b"};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop();if(matchMedia("(min-width:701px)").matches)setTimeout(()=>$("p-name")?.focus(),0)}
+async function saveBoxPop(){const body={cl:clFix(P.d),outs:P.d.outs,lands:P.d.lands};for(const k of BOX_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=k=="clemas"?+P.d[k]||0:String(P.d[k]??"").trim();
 try{await boxPost(P.c.id,body);toast("Saved "+(P.c.name||P.c.id));return true}catch(e){toast("Save failed: "+e.message);return false}}
-function drawBoxPop(){const {c,d}=P,prev=navPop(-1),next=navPop(1),cl=clFix(d),cabs=boxCables(d),sib=(D.boxes||[]).filter(x=>x.room==c.room);
+function clHint(v){const cl=clFix(P.d);return String(v||"").split(/[,\s]+/).filter(Boolean).map(n=>cl[+n-1]?.what?n+" "+cl[+n-1].what:n).join(" · ")}
+function boxInsHTML(b,cabs){const rows=[...cabs.map(g=>({k:"p:"+g.rail+"|"+g.cable,n:`<button class="cabg" data-ocab="${esc(g.rail+"|"+g.cable)}">${esc(g.cable||g.rail)}</button>`,f:`<span class="kind">панел</span> ${range(g)}${g.ctype?" · "+esc(g.ctype):""}`,x:`data-inx="p|${esc(g.rail+"|"+g.cable)}"`})),
+...boxIn(b).map(({s,o})=>({k:"o:"+o.id,n:`<b>${esc(o.name||o.id)}</b>`,f:`<span class="kind b">кутија</span> <button class="lnk" data-obox="${esc(s.id)}">${esc(s.name||s.id)}</button>`,x:`data-inx="o|${esc(s.id)}|${esc(o.id)}"`}))];
+return `<span class="lab">Влезни кабли · input cables</span>${rows.length?`<table class="bxt"><thead><tr><th>Cable</th><th>From</th><th>Lands on клеми</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.n}</td><td>${r.f}</td><td><input data-land="${esc(r.k)}" value="${esc(P.d.lands?.[r.k]||"")}" placeholder="1, 2, 3" title="${esc(clHint(P.d.lands?.[r.k]))}"><small class="mu">${esc(clHint(P.d.lands?.[r.k]))}</small></td><td><button class="nb sm" ${r.x} aria-label="Unlink">×</button></td></tr>`).join("")}</tbody></table>`:""}
+<input class="in gadd" id="p-inadd" list="cabl" autocomplete="off" placeholder="+ Add cable from panel or another box… (Enter)" aria-label="Add input cable"${P.d.name?"":" disabled title=\"Name the box first\""}>`}
+function boxOutsHTML(){const o=P.d.outs||[],bx=(D.boxes||[]).filter(x=>x.id!=P.c.id);
+return `<span class="lab">Излезни кабли · output cables</span>${o.length?`<div class="bxw"><table class="bxt"><thead><tr><th>Cable</th><th>Goes to</th><th>Room · location</th><th>From клеми</th><th>HA entity</th><th>Status</th><th></th></tr></thead><tbody>${o.map((x,i)=>`<tr><td><input data-oi="${i}" data-ok="name" value="${esc(x.name)}" placeholder="К${i+1}" style="width:54px"></td>
+<td><div class="otg"><select data-oi="${i}" data-ok="kind" aria-label="Kind">${KOUT.map(([k,ic])=>`<option value="${k}"${x.kind==k?" selected":""}>${ic} ${k}</option>`).join("")}</select>${x.kind=="кутија"?`<select data-oi="${i}" data-ok="target" aria-label="Box"><option value="">— box —</option>${bx.map(b=>`<option value="${esc(b.id)}"${x.target==b.id?" selected":""}>${esc(b.name||b.id)}</option>`).join("")}</select>`:`<input data-oi="${i}" data-ok="to" value="${esc(x.to)}" placeholder="Таван, Шпорет…">`}</div></td>
+<td><input data-oi="${i}" data-ok="room" value="${esc(x.room)}" list="areas" placeholder="room"><input data-oi="${i}" data-ok="location" value="${esc(x.location)}" placeholder="location"></td>
+<td><input data-oi="${i}" data-ok="from" value="${esc(x.from)}" placeholder="1, 2, 3" style="width:70px" title="${esc(clHint(x.from))}"></td>
+<td><input data-oi="${i}" data-ok="entity" value="${esc(x.entity)}" list="ents" placeholder="+ entity" class="mono"></td>
+<td><select data-oi="${i}" data-ok="status">${STAT.map(k=>`<option${(x.status||"unknown")==k?" selected":""}>${k}</option>`).join("")}</select></td>
+<td class="nw"><button class="nb sm" data-oopen="${i}" title="Open">⤢</button><button class="nb sm" data-odel="${i}" aria-label="Remove">×</button></td></tr>`).join("")}</tbody></table></div>`:""}
+<button class="add2" data-oadd>+ Add output cable</button>`}
+function fillCabl(){const el=$("cabl");if(!el)return;const seen=new Map();for(const c of D.cores){const k=c.rail+"|"+c.cable;if(c.cable&&!seen.has(k))seen.set(k,{rail:c.rail,cable:c.cable,t:[],o:c.origin})}for(const c of D.cores){const g=seen.get(c.rail+"|"+c.cable);if(g)g.t.push(c.term)}
+el.innerHTML=[...[...seen.values()].map(g=>`<option value="${esc(g.cable)} · ${range(g)}">${esc(g.o?"now from "+g.o:"панел")}</option>`),...(D.boxes||[]).filter(b=>b.name&&b.id!=P?.c?.id).map(b=>`<option value="📦 ${esc(b.name)}">кутија · ${esc(b.room)}</option>`)].join("")}
+// ---- output cable window ----
+function openOutPop(box,i){const o=box.outs[i];P={kind:"o",box,c:o,d:{...o},open:"",q:""};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop()}
+async function saveOutPop(){const b=P.box,outs=(b.outs||[]).map(x=>x.id==P.c.id?{...x,...Object.fromEntries(OUT_F.map(k=>[k,String(P.d[k]??"").trim()]))}:x);try{await boxPost(b.id,{outs});P.c=b.outs.find(x=>x.id==P.c.id)||P.c;toast("Saved "+(P.d.name||P.c.id));return true}catch(e){toast("Save failed: "+e.message);return false}}
+function drawOutPop(){const {box:b,c,d}=P,os=b.outs||[],i=os.indexOf(c),bx=(D.boxes||[]).filter(x=>x.id!=b.id),up=upBox(b);
+const inp=(k,l,ph="",x="")=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k]??"")}" placeholder="${ph}" ${x}></div>`;
+$("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Output cable ${esc(d.name||c.id)}">
+<div class="mh"><button class="nb" data-nav="-1" ${os[i-1]?"":"disabled"} aria-label="Previous">‹</button><div><div class="t">${kIcon(d.kind)} ${esc(d.name||c.id)}${outTo(d)?" · "+esc(outTo(d)):""}</div><div class="s">Излезен кабел · <button class="lnk" data-obox="${esc(b.id)}">${esc(b.name||b.id)}</button> · ${esc(b.room||"")}</div></div><button class="nb" data-nav="1" ${os[i+1]?"":"disabled"} aria-label="Next">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
+<div class="mb"><div class="mc">
+<div class="fed">⚡ ${up.length?up.join(" · ")+" → ":""}<button data-obox="${esc(b.id)}">${esc(b.name||b.id)}</button> → ${kIcon(d.kind)} ${esc(outTo(d)||"…")}</div>
+<div class="g2">${inp("name","Cable","К1")}<div><label class="lab" for="p-kind">Goes to · kind</label><select class="in" id="p-kind" data-pf="kind">${KOUT.map(([k,ic])=>`<option value="${k}"${d.kind==k?" selected":""}>${ic} ${k}</option>`).join("")}</select></div></div>
+${d.kind=="кутија"?`<label class="lab" for="p-target">Box</label><select class="in" id="p-target" data-pf="target"><option value="">— box —</option>${bx.map(x=>`<option value="${esc(x.id)}"${d.target==x.id?" selected":""}>${esc(x.name||x.id)} · ${esc(x.room)}</option>`).join("")}</select>`:inp("to","Name","Таван кујна, Шпорет…")}
+<div class="g2">${inp("room","Room","Кујна",'list="areas"')}${inp("location","Location","центар, ѕид лево…")}</div>
+${inp("from","From клеми in the box","1, 2, 3")}<div class="mu" style="font-size:12px">${esc(clHint(d.from)||"")}</div>
+<span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${(d.status||"unknown")==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
+${inp("note","Note")}
+</div><div class="mc">
+${inp("entity","Home Assistant · Entity","light.…",'list="ents" spellcheck="false"')}
+${d.entity?`<div class="plive"><span class="dot" style="background:${ls(d.entity)=="on"?"#EF9F27":S[d.entity]===undefined?"transparent":"#aaa"}"></span><span>${esc(S[d.entity]??"not found")}</span></div>`:""}
+<span class="lab">Same box · ${esc(b.name||b.id)}</span><div class="cabt">${os.map((x,j)=>`<button data-ogo="${j}" class="${x==c?"on":""}" style="background:var(--pn);width:auto;padding:0 10px">${kIcon(x.kind)} ${esc(x.name||x.id)}</button>`).join("")}</div>
+</div></div>
+<div class="mf"><span class="h">Esc close · ‹ › previous / next · Ctrl+Enter save</span><span class="sp"></span><button class="btn" data-obox="${esc(b.id)}">‹ Box</button><button class="btn" data-x>Cancel</button><button class="btn pri" data-sv>Save</button></div></div>`}
+function drawBoxPop(){fillCabl();const {c,d}=P,prev=navPop(-1),next=navPop(1),cl=clFix(d),cabs=boxCables(d),sib=(D.boxes||[]).filter(x=>x.room==c.room);
 const inp=(k,l,ph="")=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k]??"")}" placeholder="${ph}"></div>`;
 $("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit junction box ${esc(c.name||c.id)}">
 <div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous box">‹</button><div><div class="t">${esc(d.name||"New junction box")}</div><div class="s">${esc(d.room||"No room")} · ${esc(c.id)} · ${+d.clemas||0} clemas</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next box">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
 <div class="mb"><div class="mc">
 ${inp("name","Name","Разводна кутија …")}
 ${pickHTML("room","Room · HA area")}
-${inp("location","Location","над врата, 2.1 m")}${fedHTML("b:"+c.id)}
+${inp("location","Location","над врата, 2.1 m")}${boxFedHTML(c)}
 <span class="lab">Клеми · clemas</span><div class="stp"><button data-step="-1" aria-label="Fewer clemas">−</button><b>${+d.clemas||0}</b><button data-step="1" aria-label="More clemas">+</button></div>
 <span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
 ${inp("note","Note")}
 </div><div class="mc">
 <span class="lab">Clemas · what each one joins (optional)</span>
 ${cl.length?`<div class="clt">${cl.map((x,i)=>`<div class="clr"><b>${i+1}</b><input data-ci="${i}" data-ck="what" value="${esc(x.what)}" placeholder="L / N / PE …" aria-label="Clema ${i+1} what"><input data-ci="${i}" data-ck="joins" value="${esc(x.joins)}" placeholder="from → to" aria-label="Clema ${i+1} joins"></div>`).join("")}</div>`:'<div class="mu" style="font-size:13px">Set the number of clemas with + to list them.</div>'}
-<span class="lab">Cables from panel</span><div class="cabs">${cabs.length?cabs.map(g=>cabTag(g,1)).join(""):`<span class="mu" style="font-size:13px">${d.name?"No panel cable has “Cable from…” = this name yet.":"Give the box a name, then pick it as “Cable from…” on a cable."}</span>`}</div>
+${boxInsHTML(c,cabs)}
 ${sib.length>1?`<span class="lab">Same room · ${esc(c.room||"No room")}</span><div class="cabt">${sib.map(x=>`<button data-bgo="${esc(x.id)}" class="${x==c?"on":""}" style="background:var(--pn);width:auto;padding:0 10px" title="${esc(x.location||"")}">${esc(x.name||x.id)}</button>`).join("")}</div>`:""}
-</div></div>
+</div><div class="mc mfw">${boxOutsHTML()}</div></div>
 <div class="mf"><span class="h">Esc close · ‹ › previous / next box · Ctrl+Enter save</span><span class="sp"></span><button class="btn" data-x>Cancel</button><button class="btn" data-sn ${next?"":"disabled"}>Save &amp; next ›</button><button class="btn pri" data-sv>Save</button></div></div>`;
 if(P.open)setTimeout(()=>{const q=$("pq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
 // ---- row popup ----
@@ -444,15 +504,15 @@ const coreOf=(r,t)=>D.cores.find(x=>x.rail==r&&x.term==+t);
 const rnm=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
 $("tw").addEventListener("click",e=>{if(sec=="box")return boxClick(e);if(sec!="t")return devClick(e);if(e.target.closest("input,select,button"))return;const tr=e.target.closest("tr.r");if(tr)openPop(coreOf(tr.dataset.r,tr.dataset.t))});
 function openPop(c){if(!c)return;P={c,d:{...c},open:"",q:"",kind:"t"};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop();if(matchMedia("(min-width:701px)").matches)setTimeout(()=>$("pop").querySelector("#p-note")?.focus(),0)}
-const CAB_F=["origin","ctype"];function dirty(){if(P&&P.kind=="b")return BOX_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""))||JSON.stringify(clFix(P.d))!==JSON.stringify(clFix(P.c));return P&&(P.kind=="d"?DEV_F:[...CORE_F,...CAB_F]).some(k=>String(P.d[k]??"")!==String(P.c[k]??""))}
+const CAB_F=["origin","ctype"];function dirty(){if(P&&P.kind=="o")return OUT_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""));if(P&&P.kind=="b")return BOX_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""))||JSON.stringify(clFix(P.d))!==JSON.stringify(clFix(P.c))||JSON.stringify(P.d.outs||[])!==JSON.stringify(P.c.outs||[])||JSON.stringify(P.d.lands||{})!==JSON.stringify(P.c.lands||{});return P&&(P.kind=="d"?DEV_F:[...CORE_F,...CAB_F]).some(k=>String(P.d[k]??"")!==String(P.c[k]??""))}
 const CORE_F=["bridge","note","note2","en","kind","status","room","device","relay","entity","comment"];
-async function savePop(){if(!dirty())return true;if(P.kind=="d")return saveDevPop();if(P.kind=="b")return saveBoxPop();const cb={};for(const k of CAB_F)if(String(P.d[k]??"")!==String(P.c[k]??""))cb[k]=String(P.d[k]??"");
+async function savePop(){if(!dirty())return true;if(P.kind=="o")return saveOutPop();if(P.kind=="d")return saveDevPop();if(P.kind=="b")return saveBoxPop();const cb={};for(const k of CAB_F)if(String(P.d[k]??"")!==String(P.c[k]??""))cb[k]=String(P.d[k]??"");
 if(Object.keys(cb).length){try{await saveCable(P.c.rail,P.c.cable,cb)}catch(e){toast("Save failed: "+e.message);return false}}
 if(!CORE_F.some(k=>String(P.d[k]??"")!==String(P.c[k]??""))){toast("Cable updated");return true}const body={rail:P.c.rail,term:P.c.term};for(const k of CORE_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=String(P.d[k]??"").trim();
 try{const r=await api("core",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});Object.assign(P.c,r.core);toast(`Saved ${P.c.rail}${P.c.term}`);stats();return true}catch(e){toast("Save failed: "+e.message);return false}}
 function closePop(){$("pop").hidden=true;$("pop").innerHTML="";document.body.style.overflow="";P=null;if(view=="t")table();else draw()}
-async function goPop(c){if(!c||!(await savePop()))return;P={c,d:{...c,cl:(c.cl||[]).map(x=>({...x}))},open:"",q:"",kind:P.kind};drawPop()}
-function navPop(step){if(P.kind=="b")return BROWS[BROWS.indexOf(P.c)+step];if(P.kind=="d")return DROWS[DROWS.indexOf(P.c)+step];const i=ROWS.indexOf(P.c);const list=i<0?D.cores:ROWS,j=(i<0?D.cores.indexOf(P.c):i)+step;return list[j]}
+async function goPop(c){if(!c)return;if(P.kind=="o"){const box=P.box,i=(box.outs||[]).indexOf(c);if(!(await savePop()))return;return openOutPop(box,i)}if(!(await savePop()))return;P={c,d:{...c,cl:(c.cl||[]).map(x=>({...x})),outs:(c.outs||[]).map(x=>({...x})),lands:{...(c.lands||{})}},open:"",q:"",kind:P.kind};drawPop()}
+function navPop(step){if(P.kind=="o"){const os=P.box.outs||[];return os[os.indexOf(P.c)+step]}if(P.kind=="b")return BROWS[BROWS.indexOf(P.c)+step];if(P.kind=="d")return DROWS[DROWS.indexOf(P.c)+step];const i=ROWS.indexOf(P.c);const list=i<0?D.cores:ROWS,j=(i<0?D.cores.indexOf(P.c):i)+step;return list[j]}
 function pickItems(f){const d=P.d,q=P.q.toLowerCase(),m=x=>!q||x.toLowerCase().includes(q),G=[];
 if(f=="room"){G.push(["Home Assistant areas",R.areas.filter(m).map(a=>({v:a,l:a,s:R.devices.filter(x=>x.area==a).length+" devices"}))])}
 if(f=="device"){const ar=areaOf(d.room),ok=x=>m(x.name+" "+x.area);if(ar)G.push(["In "+ar,R.devices.filter(x=>x.area==ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))]);G.push([ar?"Other devices":"Devices",R.devices.filter(x=>x.area!=ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))])}
@@ -470,7 +530,7 @@ const sub=f=="device"&&linked?(R.devices.find(x=>x.name==linked)||{}).area:f=="e
 const btn=`<button class="pb" data-pk="${f}" aria-expanded="${isO}"><span class="m">${!v?"":linked?LINK:'<i title="Not linked to Home Assistant"></i>'}</span><span class="v">${v?(f=="entity"?`<code>${esc(v)}</code>`:esc(v)):`<span class="ph">Choose ${label.toLowerCase()}…</span>`}</span>${sub?`<small>${esc(sub)}</small>`:""}<span aria-hidden="true">${isO?"▴":"▾"}</span></button>`;
 let list="";if(isO){const G=pickItems(f);list=`<div class="pl"><input id="pq" placeholder="Search…" value="${esc(P.q)}" autocomplete="off" spellcheck="false"><div class="ls">${v?`<button class="o" data-pv=""><span>× Clear</span></button>`:""}${G.map(([h,it])=>`<div class="h">${esc(h)}</div>${it.map(o=>`<button class="o${o.v==v?" a":""}" data-pv="${esc(o.v)}">${o.code?`<code>${esc(o.l)}</code>`:`<span>${esc(o.l)}</span>`}<small>${esc(o.s||"")}</small></button>`).join("")}`).join("")||'<div class="e">No matches</div>'}</div></div>`}
 return `<label class="lab">${label}</label><div class="pk${isO?" open":""}">${btn}${list}</div>`}
-function drawPop(){if(P.kind=="b")return drawBoxPop();if(P.kind=="d")return drawDevPop();const {c,d}=P,cab=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable),prev=navPop(-1),next=navPop(1);
+function drawPop(){if(P.kind=="o")return drawOutPop();if(P.kind=="b")return drawBoxPop();if(P.kind=="d")return drawDevPop();const {c,d}=P,cab=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable),prev=navPop(-1),next=navPop(1);
 const inp=(k,l)=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k])}"></div>`;
 const st=d.entity?S[d.entity]:undefined,dom=(d.entity||"").split(".")[0];
 $("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${TL(c)}">
@@ -489,10 +549,16 @@ ${d.entity?`<div class="plive"><span class="dot" style="background:${ls(d.entity
 </div></div>
 <div class="mf"><span class="h">Esc close · ‹ › previous / next · Ctrl+Enter save</span><span class="sp"></span><button class="btn" data-x>Cancel</button><button class="btn" data-sn ${next?"":"disabled"}>Save &amp; next ›</button><button class="btn pri" data-sv>Save</button></div></div>`;
 if(P.open)setTimeout(()=>{const q=$("pq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
-$("pop").addEventListener("keydown",e=>{if(e.target.dataset.gf&&e.key=="Enter"){e.preventDefault();e.stopPropagation();gAdd(e.target)}},true);
-$("pop").addEventListener("change",e=>{if(e.target.dataset.gf)gAdd(e.target)});
+$("pop").addEventListener("keydown",e=>{if(e.target.id=="p-inadd"&&e.key=="Enter"){e.preventDefault();e.stopPropagation();e.target.blur();return}if(e.target.dataset.gf&&e.key=="Enter"){e.preventDefault();e.stopPropagation();gAdd(e.target)}},true);
+$("pop").addEventListener("change",e=>{if(e.target.dataset.gf)gAdd(e.target);const oi=e.target.dataset.oi;if(oi!==undefined&&e.target.tagName=="SELECT"){P.d.outs[+oi][e.target.dataset.ok]=e.target.value;if(e.target.dataset.ok=="kind")drawPop();return}
+if(e.target.tagName=="SELECT"&&e.target.dataset.pf){P.d[e.target.dataset.pf]=e.target.value;drawPop();return}if(e.target.id=="p-inadd")inAdd(e.target)});
+async function inAdd(el){const v=el.value.trim();el.value="";if(!v||!P.d.name)return;const b=P.c;
+if(v.startsWith("📦")){const src=(D.boxes||[]).find(x=>x.name==v.slice(2).trim());if(!src)return toast("No box named "+v.slice(2));const n=(src.outs||[]).length+1;try{await boxPost(src.id,{outs:[...(src.outs||[]),{name:"К"+n,kind:"кутија",target:b.id,room:b.room,status:"unknown"}]});toast("Linked from "+src.name);drawPop()}catch(er){toast("Link failed: "+er.message)}return}
+const cb=v.split(" · ")[0],c=D.cores.find(x=>x.cable==cb&&v.includes(railPos(x.rail)+"-"));if(!c)return toast("No panel cable “"+v+"”");
+const was=c.origin;if(was&&low(was)!=low(P.d.name)&&!confirm(`${cb} is now from “${was}”. Change it to ${P.d.name}?`))return;
+try{await saveCable(c.rail,c.cable,{origin:P.d.name});D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable).forEach(x=>x.origin=P.d.name);toast(cb+" → "+P.d.name);drawPop();setTimeout(()=>$("p-inadd")?.focus(),0)}catch(er){toast("Link failed: "+er.message)}}
 function gAdd(el){const v=el.value.trim(),f=el.dataset.gf;el.value="";if(!v)return;const add=gToks(gParse(v));P.d[f]=[...new Set([...gToks(P.d[f]),...add])].join("|");drawPop();setTimeout(()=>$("p-g"+f)?.focus(),0)}
-$("pop").addEventListener("input",e=>{const ci=e.target.dataset.ci;if(ci!==undefined){P.d.cl=clFix(P.d);P.d.cl[+ci][e.target.dataset.ck]=e.target.value;return}const k=e.target.dataset.pf;if(k){P.d[k]=e.target.value;return}if(e.target.id=="pq"){P.q=e.target.value;const pos=e.target.selectionStart;drawPop();const q=$("pq");if(q){q.focus();q.setSelectionRange(pos,pos)}}});
+$("pop").addEventListener("input",e=>{const oi=e.target.dataset.oi;if(oi!==undefined&&e.target.tagName=="INPUT"){P.d.outs[+oi][e.target.dataset.ok]=e.target.value;return}if(e.target.dataset.land){P.d.lands[e.target.dataset.land]=e.target.value;const sm=e.target.nextElementSibling;if(sm)sm.textContent=clHint(e.target.value);return}const ci=e.target.dataset.ci;if(ci!==undefined){P.d.cl=clFix(P.d);P.d.cl[+ci][e.target.dataset.ck]=e.target.value;return}const k=e.target.dataset.pf;if(k){P.d[k]=e.target.value;return}if(e.target.id=="pq"){P.q=e.target.value;const pos=e.target.selectionStart;drawPop();const q=$("pq");if(q){q.focus();q.setSelectionRange(pos,pos)}}});
 $("pop").addEventListener("click",async e=>{const t=e.target;if(t==$("pop")){if(!dirty()||confirm("Discard changes?"))closePop();return}
 const b=t.closest("button");if(!b){if(P.open&&!t.closest(".pk")){P.open="";drawPop()}return}
 if(b.dataset.pk!==undefined){P.open=P.open==b.dataset.pk?"":b.dataset.pk;P.q="";drawPop();return}
@@ -500,6 +566,13 @@ if(b.dataset.pv!==undefined){pickVal(b.closest(".pk").querySelector("[data-pk]")
 if(b.dataset.kind!==undefined){P.d.kind=P.d.kind==b.dataset.kind?"":b.dataset.kind;drawPop();return}
 if(b.dataset.st){P.d.status=b.dataset.st;drawPop();return}
 if(b.dataset.pole){P.d.poles=+b.dataset.pole;drawPop();return}
+if(b.hasAttribute("data-oadd")){P.d.outs.push({id:"",name:"К"+(P.d.outs.length+1),kind:"светилка",to:"",target:"",room:P.d.room||"",location:"",from:"",entity:"",status:"unknown",note:""});drawPop();return}
+if(b.dataset.odel!==undefined){const o=P.d.outs[+b.dataset.odel];if(o&&(o.to||o.entity)&&!confirm(`Remove output ${o.name} (${outTo(o)})?`))return;P.d.outs.splice(+b.dataset.odel,1);drawPop();return}
+if(b.dataset.oopen!==undefined){const o=P.d.outs[+b.dataset.oopen];if(!(await savePop()))return;const box=boxById(P.c.id),i=(box.outs||[]).findIndex(x=>x.name==o.name&&x.kind==o.kind&&(x.to||"")==(o.to||""));if(i>=0)openOutPop(box,i);return}
+if(b.dataset.ogo!==undefined){if(await savePop())openOutPop(P.box,+b.dataset.ogo);return}
+if(b.dataset.obox){const x=boxById(b.dataset.obox);if(x&&(await savePop())){BROWS=D.boxes||[];P=null;openBoxPop(x)}return}
+if(b.dataset.inx){const [t,a1,a2,a3]=b.dataset.inx.split("|");if(t=="p"){if(!confirm(`Unlink ${a2} from this box?`))return;try{await saveCable(a1,a2,{origin:""});D.cores.filter(x=>x.rail==a1&&x.cable==a2).forEach(x=>x.origin="");drawPop()}catch(er){toast("Unlink failed: "+er.message)}}
+else{const src=boxById(a1);if(!confirm(`Remove output ${a2} of ${src.name} that comes to this box?`))return;try{await boxPost(src.id,{outs:(src.outs||[]).filter(x=>x.id!=a2)});drawPop()}catch(er){toast("Unlink failed: "+er.message)}}return}
 if(b.dataset.gx!==undefined){const [f,i]=b.dataset.gx.split("|"),t=gToks(P.d[f]);t.splice(+i,1);P.d[f]=t.join("|");drawPop();setTimeout(()=>$("p-g"+f)?.focus(),0);return}
 if(b.dataset.fed){const x=devById(b.dataset.fed);if(x&&(await savePop())){DROWS=D.devices.filter(y=>y.group==x.group);P={c:x,d:{...x},open:"",q:"",kind:"d"};drawPop()}return}
 if(b.dataset.br!==undefined){P.d.bridge=b.dataset.br;P.newbr=false;drawPop();return}

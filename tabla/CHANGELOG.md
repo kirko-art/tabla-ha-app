@@ -1,3 +1,10 @@
+## 0.1.15
+- Junction boxes: Влезни кабли (input cables) from the panel or another box, with the клеми each lands on; add with "+ Add cable from panel or another box".
+- Излезни кабли (output cables) per box: kind (светилка, приклучница, прекинувач, кутија, уред, other), name, room, location, клеми, HA entity, status. Each opens in its own window.
+- Full path everywhere: breaker → relay channel → клеми → box → lamp/outlet. Breakers show what they feed, down to the outputs.
+- Кутии table: Влез and Излез columns, "No input" and "No output" filters.
+- Export/Import: new Outputs sheet; Boxes sheet gets a lands column.
+
 ## 0.1.14
 - Relays named "Релеј N" are now modules of 3 channels (K1–K3). Each channel has its own Влез (fed by), Излез (goes to), HA device, entity, note and status. K1 keeps the relay's existing data; other relays (e.g. "8-ch board") stay as they are.
 - Мапа shows each module as a block of 3 channels; Табела › Релеи has one row per channel, grouped by module. "+ Add" adds a whole module.

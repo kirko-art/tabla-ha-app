@@ -34,7 +34,31 @@ PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
 CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge")
 BOX_FIELDS = ("name", "room", "location", "clemas", "note", "status")
-BOX_KEYS = ["id", "name", "room", "location", "clemas", "note", "status", "clema list"]
+BOX_KEYS = ["id", "name", "room", "location", "clemas", "note", "status", "clema list", "lands"]
+OUT_KEYS = ("id", "name", "kind", "to", "target", "room", "location", "from", "entity", "status", "note")
+
+
+def norm_outs(outs, data):
+    """Output cables of a junction box: give each a unique id (O-n) and only known keys."""
+    used = {o.get("id") for b in data.get("boxes", []) for o in b.get("outs", [])}
+    res = []
+    for o in outs or []:
+        if not isinstance(o, dict):
+            continue
+        o = {k: str(o.get(k, "") or "").strip() for k in OUT_KEYS}
+        o["status"] = o["status"] or "unknown"
+        if not o["id"] or o["id"] in {x["id"] for x in res}:
+            n = 1
+            while f"O-{n}" in used:
+                n += 1
+            o["id"] = f"O-{n}"
+            used.add(o["id"])
+        res.append(o)
+    return res
+
+
+def outs_text(outs):
+    return "; ".join(f"{o['name'] or o['id']} → {o['kind']} {o['to']}".strip() for o in outs or [])
 DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "note", "device", "entity", "status")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
@@ -278,7 +302,12 @@ def export_xlsx(data):
     b = wb.create_sheet("Boxes")
     b.append(BOX_KEYS)
     for r in data.get("boxes", []):
-        b.append([cl_text(r.get("cl", [])) if k == "clema list" else r.get(k, "") for k in BOX_KEYS])
+        b.append([cl_text(r.get("cl", [])) if k == "clema list" else json.dumps(r.get("lands", {}), ensure_ascii=False) if k == "lands" else r.get(k, "") for k in BOX_KEYS])
+    o = wb.create_sheet("Outputs")
+    o.append(["box"] + list(OUT_KEYS))
+    for r in data.get("boxes", []):
+        for x in r.get("outs", []):
+            o.append([r["id"]] + [x.get(k, "") for k in OUT_KEYS])
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
@@ -330,6 +359,18 @@ def import_xlsx(raw, data):
                 n = int(x.get("clemas") or 0)
                 boxes.append({"id": str(x["id"]), **{k: str(x.get(k, "")) for k in BOX_FIELDS}, "clemas": n,
                               "status": str(x.get("status") or "unknown"), "cl": cl_parse(x.get("clema list"), n)})
+                try:
+                    boxes[-1]["lands"] = json.loads(x.get("lands") or "{}")
+                except ValueError:
+                    boxes[-1]["lands"] = {}
+        if "Outputs" in wb.sheetnames:
+            orows = list(wb["Outputs"].iter_rows(values_only=True))
+            oh = [str(h or "").strip() for h in orows[0]]
+            byid = {b["id"]: b for b in boxes}
+            for r in orows[1:]:
+                x = {oh[i]: ("" if v is None else str(v)) for i, v in enumerate(r) if i < len(oh) and oh[i]}
+                if x.get("box") in byid:
+                    byid[x["box"]].setdefault("outs", []).append({k: x.get(k, "") for k in OUT_KEYS})
         data["boxes"] = boxes
     return len(cores)
 
@@ -556,6 +597,19 @@ class H(BaseHTTPRequestHandler):
                     if cl != norm_cl(b.get("cl"), int(b.get("clemas") or 0)) and "cl" in req:
                         changes["clemas list"] = [cl_text(b.get("cl", [])), cl_text(cl)]
                     b["cl"] = cl
+                    if "outs" in req:
+                        old = b.get("outs", [])
+                        b["outs"] = []
+                        new = norm_outs(req["outs"], data)
+                        if new != old:
+                            ch = [str(len(old)), str(len(new))] if outs_text(old) == outs_text(new) else [outs_text(old), outs_text(new)]
+                            changes["output cables"] = ch
+                        b["outs"] = new
+                    if "lands" in req and isinstance(req["lands"], dict):
+                        lands = {str(k): str(v).strip() for k, v in req["lands"].items() if str(v).strip()}
+                        if lands != b.get("lands", {}):
+                            changes["input clemas"] = [json.dumps(b.get("lands", {}), ensure_ascii=False), json.dumps(lands, ensure_ascii=False)]
+                        b["lands"] = lands
                     save(data)
                 if changes:
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": b.get("name") or b["id"], "changes": changes})
