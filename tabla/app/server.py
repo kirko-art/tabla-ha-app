@@ -63,7 +63,7 @@ DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "note", "devi
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
-        ("Status", "status"), ("Comment", "comment"), ("Bridge", "bridge")]
+        ("Status", "status"), ("Comment", "comment"), ("Bridge", "bridge"), ("Point", "point")]
 
 lock = threading.Lock()
 
@@ -453,7 +453,7 @@ class H(BaseHTTPRequestHandler):
                     cs = [x for x in data["cores"] if x["rail"] == req["rail"] and str(x.get("cable")) == str(req["cable"])]
                     if not cs:
                         return self.send(404, {"error": "no such cable"})
-                    changes = {k: [cs[0].get(k, ""), str(req[k]).strip()] for k in ("origin", "ctype")
+                    changes = {k: [cs[0].get(k, ""), str(req[k]).strip()] for k in ("origin", "ctype", "point")
                                if k in req and str(req[k]).strip() != str(cs[0].get(k, ""))}
                     for c in cs:
                         for k, (_, v) in changes.items():

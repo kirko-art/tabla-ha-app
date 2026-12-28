@@ -1,3 +1,9 @@
+## 0.1.18
+- Fix: linking a panel cable to a point could get stuck (a confirmation dialog that the Home Assistant app may not show, and phone keyboards not sending Enter). Picking a cable from the list now links it at once.
+- Linking a cable to a point no longer overwrites the cable's description ("Cable from…"); the link is stored separately. A cable linked elsewhere is moved, with a note.
+- Cable picker shows each cable's description, or the point it is already in.
+- Works without naming the point first.
+
 ## 0.1.17
 - Кутии becomes Точки · points, with a type: 📦 Кутија (junction box), 🎚 Прекинувач (switch box), 🔌 Приклучница (outlet). Existing boxes stay Кутија.
 - Switch boxes list the switches inside: what each controls (lamp, relay channel, text) and its HA entity.
