@@ -1,3 +1,10 @@
+## 0.1.31
+- Мапа: the name and type of each cable stand above its клеми. Point at a клема to see its name.
+- Клеми show number and name everywhere there is room: "1-13 · светло таван" instead of only "1-13". The name is the note; without a note it is the cable and the kind.
+- Осигурувачи are named by what they feed. Fill in Circuit to use your own name.
+- Search finds an осигурувач or relay by the клеми it feeds.
+- Names are only for display. Nothing you entered is changed.
+
 ## 0.1.30
 - Fixed: on the Мапа some relays of a multi-channel board were hidden behind the next relay. All channels show again on every screen.
 - Fixed: on a phone, wide breakers and the RCD no longer overlap their neighbours or run off the edge.
