@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Табла — relay input pins mockup</title>
+<style>
+:root{--bg:#e7e4df;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{padding:16px 20px;display:grid;gap:16px}.card{background:#fff;border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:12px 0 6px}.lab:first-child{margin-top:0}
+.rail{display:flex;gap:10px;flex-wrap:wrap}.st{background:var(--hi);border-radius:6px;padding:4px;width:104px}.st b{display:block;text-align:center;font-size:12px;margin-bottom:3px}
+.bd{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--ln2);border-radius:4px;height:32px;padding:0 9px;margin-top:3px;font-weight:600}.bd small{font-weight:400;color:var(--mu);font-size:11px}.dot{width:10px;height:10px;border-radius:50%;background:#a9a39b}.on .dot{background:#ef9f27}.sel{outline:2px solid var(--ac)}
+.two{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.in{border:1px solid var(--ln2);border-radius:6px;padding:7px 9px;background:#fff}.ph{color:#8d867e}
+.pin{display:grid;grid-template-columns:58px 158px 1fr;gap:8px;align-items:center;margin-top:6px}.pin b{font-size:13px}.seg{display:inline-flex;justify-self:start;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;font-size:12px}.seg span{padding:5px 11px;color:var(--mu)}.seg .o{background:var(--ink);color:#fff}
+.t{display:inline-block;border-radius:12px;padding:2px 9px;font-size:13px;background:#e8f0f8;margin-right:5px}.t.k{background:#efe9e1}.fix{font-size:12px;color:var(--mu)}
+.fed{padding:7px 10px;border:1px solid #e0c766;background:#fffbea;border-radius:6px;margin-top:10px;font-size:13px}.note{font-size:12px;color:var(--mu);margin:8px 0 0}
+.stk{display:inline-block;border:1px solid var(--ink);border-radius:3px;padding:1px 7px;font-weight:700;font-size:15px;background:#fff}
+h3{margin:0;font-size:17px;display:flex;gap:10px;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:6px 7px;background:var(--hi)}td{border-bottom:1px solid var(--ln);padding:6px 7px}td i{font-style:normal;color:var(--mu)}
+</style></head><body><div class="w"><div class="two"><div class="card"><h3>Relay 3 · Top <span class="stk">3T</span></h3>
+<div class="lab">Contacts — each one fed by or goes to</div>
+<div class="pin"><b>COM</b><span class="seg"><span class="o">Fed by</span><span>Goes to</span></span><div class="in"><span class="t">Осигурувач 4-3</span></div></div>
+<div class="pin"><b>NO</b><span class="seg"><span>Fed by</span><span class="o">Goes to</span></span><div class="in"><span class="t k">1-12</span></div></div>
+<div class="pin"><b>NC</b><span class="seg"><span>Fed by</span><span class="o">Goes to</span></span><div class="in"><span class="ph">+ осигурувач, клема, relay…</span></div></div>
+<div class="lab">Input — 3 screws next to the contacts · a клема each</div>
+<div class="pin"><b>5V</b><span class="fix">on the board: 5V</span><div class="in"><span class="t k">1-14</span></div></div><div class="pin"><b>IN</b><span class="fix">on the board: IN EXT</span><div class="in"><span class="t k">1-13</span></div></div><div class="pin"><b>GND</b><span class="fix">on the board: GND EXT</span><div class="in"><span class="ph">+ клема, e.g. 2-V1</span></div></div>
+<div class="lab">Supply — 2 screws on the other end · a клема each</div>
+<div class="pin"><b>PWR+</b><span class="fix">on the board: VIN</span><div class="in"><span class="t k">2-V1 · 5 V</span></div></div><div class="pin"><b>PWR−</b><span class="fix">on the board: GND</span><div class="in"><span class="t k">2-V6 · GND</span></div></div>
+</div><div><div class="card"><div class="lab">On клема 1-14</div><div class="fed" style="margin-top:0;border-color:var(--ln2);background:var(--hi)">→ Goes to <u>Relay 3 · Top · 5V</u></div><p class="note">Same line that IN has today. On V1–V16 the link shows in Оди кон, as with PWR+ and PWR−.</p></div>
+<div class="card" style="margin-top:16px"><div class="lab">Typing it</div><span class="t">3T 5V</span><span class="t">3T IN</span><span class="t">3T GND</span><p class="note">GND here is the input GND. The supply GND stays PWR−.</p></div></div></div>
+<div class="card"><div class="lab">Табела › Релеи</div><table><tr><th>Label</th><th>Board</th><th>COM</th><th>NO</th><th>NC</th><th>Input 5V / IN / GND</th><th>PWR+ / PWR−</th><th>HA entity</th></tr>
+<tr><td><b>3T</b></td><td>Relay 3 · Top</td><td><i>←</i> Осигурувач 4-3</td><td><i>→</i> 1-12</td><td><i>—</i></td><td>1-14 / 1-13 / <i>—</i></td><td>2-V1 / 2-V6</td><td>switch.sample_3t</td></tr>
+<tr><td><b>3M</b></td><td>Relay 3 · Middle</td><td><i>←</i> Осигурувач 4-3</td><td><i>→</i> 1-20</td><td><i>—</i></td><td><i>— / — / —</i></td><td>2-V1 / 2-V6</td><td>switch.sample_3m</td></tr></table></div></div></body></html>
