@@ -3,6 +3,7 @@ import copy
 import io
 import json
 import os
+import re
 import shutil
 import threading
 import time
@@ -601,8 +602,51 @@ REG_TPL = """{%- set ns = namespace(e=[]) -%}
   'device': ((device_attr(did, 'name_by_user') or device_attr(did, 'name')) if did else '') or '',
   'darea': (area_name(did) if did else '') or '', 'area': area_name(s.entity_id) or ''}] -%}
 {%- endfor -%}
-{{ {'areas': areas() | map('area_name') | list, 'entities': ns.e} | tojson }}"""
+{%- set es = namespace(d=[], o=[], t=[]) -%}
+{%- for e in integration_entities('esphome') -%}
+{%- set did = device_id(e) -%}
+{%- if did and did not in es.d -%}
+{%- set es.d = es.d + [did] -%}
+{%- set es.o = es.o + [{'device': device_attr(did, 'name_by_user') or device_attr(did, 'name') or '',
+  'node': config_entry_attr(config_entry_id(e), 'title') or '', 'url': device_attr(did, 'configuration_url') | string,
+  'macs': device_attr(did, 'connections') | map('last') | list,
+  'ips': device_entities(did) | select('search', '^sensor.*_ip_address$') | map('states') | list}] -%}
+{%- endif -%}
+{%- endfor -%}
+{%- for s in states.device_tracker if s.attributes.mac is defined and s.attributes.ip is defined -%}
+{%- set es.t = es.t + [[s.attributes.mac | string, s.attributes.ip | string]] -%}
+{%- endfor -%}
+{{ {'areas': areas() | map('area_name') | list, 'entities': ns.e, 'esp': es.o, 'trackers': es.t} | tojson }}"""
 _reg = {"t": 0, "v": None}
+
+
+IPV4 = r"(?:\d{1,3}\.){3}\d{1,3}"
+
+
+def esp_nodes(esp, trackers):
+    """{HA device name: {node, ip, web}} for ESPHome devices. IP from the device's own address, its IP sensor, or the router."""
+    norm = lambda m: re.sub("[^0-9a-f]", "", str(m).lower())
+    router = {norm(m): ip for m, ip in trackers}
+    out = {}
+    for e in esp:
+        web = re.match(rf"https?://({IPV4})(?::\d+)?/?$", e["url"])
+        ips = ([web.group(1)] if web else []) + e["ips"] + [router.get(norm(m), "") for m in e["macs"]]
+        out[e["device"]] = {"node": e["node"], "ip": next((i for i in ips if re.fullmatch(IPV4, str(i))), ""), "web": e["url"] if web else ""}
+    return out
+
+
+def sync_esp(boards, reg):
+    """Boards linked to an ESPHome device take its node name and IP. Returns True if anything changed."""
+    if not reg or not reg.get("esp"):
+        return False
+    ents, changed = {e["id"]: e["device"] for e in reg["entities"]}, False
+    for b in boards:
+        if is_board(b):
+            e = reg["esp"].get(ents.get(b.get("entity")) or b.get("device")) or {}
+            for k in ("node", "ip"):
+                if e.get(k) and b.get(k) != e[k]:
+                    b[k], changed = e[k], True
+    return changed
 
 
 def registry():
@@ -616,12 +660,13 @@ def registry():
                 if e["device"]:
                     devs.setdefault(e["device"], e["darea"])
             v["devices"] = [{"name": n, "area": a} for n, a in sorted(devs.items())]
+            v["esp"] = esp_nodes(v["esp"], v.pop("trackers"))
             v["areas"] = sorted(a for a in v["areas"] if a)
             _reg["v"] = v
         except Exception as e:
             print("registry error:", e)
         _reg["t"] = time.time()
-    return _reg["v"] or {"areas": [], "devices": [], "entities": []}
+    return _reg["v"] or {"areas": [], "devices": [], "entities": [], "esp": {}}
 
 
 def export_xlsx(data):
@@ -758,7 +803,12 @@ class H(BaseHTTPRequestHandler):
         if p == "entities":
             return self.send(200, [{"id": s["entity_id"], "name": s["attributes"].get("friendly_name", "")} for s in states()])
         if p == "ha":
-            return self.send(200, registry())
+            reg = registry()
+            with lock:
+                data = load()
+                if sync_esp(data["devices"], reg):
+                    save(data)
+            return self.send(200, reg)
         if p == "history":
             return self.send(200, history())
         if p == "export":
@@ -987,6 +1037,7 @@ class H(BaseHTTPRequestHandler):
                     for k, (_, v) in changes.items():
                         d[k] = int(v) if k == "poles" and v.isdigit() else v
                     ldevs, lcores = relink(data, old, d)
+                    sync_esp([d], _reg["v"])
                     save(data)
                 if changes:
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": d["id"], "changes": changes})

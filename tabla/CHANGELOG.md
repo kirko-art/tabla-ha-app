@@ -1,3 +1,8 @@
+## 0.1.26
+- Relay boards: the input has its three screws, 5V, IN and GND, separate from the supply PWR+ / PWR−. The name printed on the board stands next to each pin.
+- ESP node and IP come from Home Assistant when a board is linked to an ESPHome entity or device, and follow it when they change. They sit on the right side, under Device and Entity; tap the IP to open the board's own page. Boards that are not in Home Assistant can still be typed.
+- Табела › Релеи: HA entity stands next to Board and fills node and IP in the same row.
+
 ## 0.1.25
 - Релеј 1-10 are now three separate single-relay boards each: "Relay 3 · Top / Middle / Bottom", stickers 3T / 3M / 3B, drawn as a vertical stack. Existing 3-channel modules named "Релеј N" are converted on the first start (old input to COM, old output to NO), after a copy of the data is saved as tabla-before-boards.json.
 - Each board has its own ESP node, IP, HA entity and pins PWR+, PWR−, COM, NO, NC, IN.
