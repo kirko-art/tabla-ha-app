@@ -1,3 +1,6 @@
+## 0.1.21
+- Влез · fed by can name the RCD pole: tap L1 / L2 / L3 on the RCD chip, or pick "RCD 4-1 · L2" from the list. Fed by on the breaker and on its клеми shows the pole.
+
 ## 0.1.20
 - Breakers (fuses, RCD, Разделник) get Влез · fed by, like relays: set it in the window, or it is filled in from an upstream breaker's Оди кон (e.g. RCD L2 → Осигурувач 4-3). New Влез column in Табела › Осигурувачи.
 - Fed by on a клема shows the whole chain: "RCD 4-1 · L2 → Осигурувач 4-3".
