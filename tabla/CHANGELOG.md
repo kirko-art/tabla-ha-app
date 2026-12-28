@@ -1,3 +1,10 @@
+## 0.1.25
+- Релеј 1-10 are now three separate single-relay boards each: "Relay 3 · Top / Middle / Bottom", stickers 3T / 3M / 3B, drawn as a vertical stack. Existing 3-channel modules named "Релеј N" are converted on the first start (old input to COM, old output to NO), after a copy of the data is saved as tabla-before-boards.json.
+- Each board has its own ESP node, IP, HA entity and pins PWR+, PWR−, COM, NO, NC, IN.
+- COM, NO and NC can each be "fed by" or "goes to": breaker, клема, another board's contact, Разделник screw, кутија or text. The link also shows, and can be removed, at the other end.
+- Табела › Релеи has a table for the boards; ← / → switches a contact's direction.
+- A клема shows which board contact or IN it goes to.
+
 ## 0.1.24
 - Влез · fed from on every клема, in the window and as a table column: choose a breaker, RCD pole, relay channel, Разделник screw or type text. It is the same link as the device's Оди кон, so it can be added or removed on either side.
 - Picking from a suggestion list adds the item at once, also on phones.

@@ -1,7 +1,9 @@
 """Табла — small HTTP backend for the Home Assistant app (ingress)."""
+import copy
 import io
 import json
 import os
+import shutil
 import threading
 import time
 import urllib.request
@@ -58,6 +60,218 @@ def lv_group(data, c):
 GOES = ("goes", "goes2", "goes3", "goes4")
 
 
+# ---- single relay boards ("Relay 3 · Top", sticker 3T) ----
+# Each contact field holds tokens; <contact>d is its direction, "in" (fed by) or "out" (goes to).
+# The board owns its links. The other end (a device or a low-voltage terminal) carries a matching "d:<board>/<pin>".
+CONTACTS = ("com", "no", "nc")
+PINS = {"com": "COM", "no": "NO", "nc": "NC", "pp": "PWR+", "pn": "PWR−", "sw": "IN"}
+
+
+def toks(v):
+    return [t for t in str(v or "").split("|") if t]
+
+
+def is_board(d):
+    return d.get("kind") == "board"
+
+
+def by_id(data, i):
+    return next((x for x in data["devices"] if x["id"] == i), None)
+
+
+def pin_dir(b, pin):
+    return b.get(pin + "d") or ("in" if pin not in ("no", "nc") else "out")
+
+
+def board_pin(data, tok):
+    """(board, pin) for 'd:<board>/<pin>'; pin is '' when only the board is named; None for any other token."""
+    if not tok.startswith("d:"):
+        return None
+    i, _, pin = tok[2:].partition("/")
+    d = by_id(data, i)
+    return (d, pin if pin in PINS else "") if d and is_board(d) else None
+
+
+def pin_name(b, pin):
+    return f"{b['label']} · {PINS[pin]}"
+
+
+def sg_map(d):
+    return dict(x.split("=", 1) for x in str(d.get("sg") or "").split("\n") if "=" in x)
+
+
+def slots(x):
+    """Link lists of a device or low-voltage terminal that can point at a board: {(field, screw): tokens}."""
+    if "term" in x:
+        return {("goes", ""): toks(x.get("goes"))}
+    r = {(f, ""): toks(x.get(f)) for f in GOES + ("in",)}
+    if x.get("kind") == "dist":
+        r.update({("sg", k): toks(v) for k, v in sg_map(x).items()})
+    return r
+
+
+def set_slot(x, slot, ts):
+    f, k = slot
+    if f != "sg":
+        x[f] = "|".join(ts)
+        return
+    m = sg_map(x)
+    m[k] = "|".join(ts)
+    x["sg"] = "\n".join(f"{a}={v}" for a, v in sorted(m.items(), key=lambda i: [int(n) for n in i[0].split("/")]) if v)
+
+
+def far_end(data, b, pin, tok):
+    """(object, slot) that must carry the matching token for a link stored on board b, or None."""
+    out = pin_dir(b, pin) == "out"
+    if tok.startswith("t:"):
+        rail, _, n = tok[2:].partition(":")
+        c = None if out or not n.startswith("-") else next((c for c in data["cores"] if c["rail"] == rail and str(c["term"]) == n), None)
+        return (c, ("goes", "")) if c else None
+    if not tok.startswith("d:"):
+        return None
+    ref = tok[2:].split("/")
+    x = by_id(data, ref[0])
+    if not x or is_board(x):
+        return None
+    if x.get("kind") == "dist" and len(ref) == 3:
+        return x, ("sg", f"{ref[1]}/{ref[2]}")
+    if out:
+        return x, ("in", "")
+    if x.get("kind") == "dist":
+        return None
+    return x, (GOES[int(ref[1]) - 1] if len(ref) > 1 and x.get("group") == "breaker" else "goes", "")
+
+
+def near_ref(x, slot):
+    """Token a board stores for a link that is written in this slot of x."""
+    if "term" in x:
+        return f"t:{x['rail']}:{x['term']}"
+    f, k = slot
+    if f == "sg":
+        return f"d:{x['id']}/{k}"
+    if f != "in" and x.get("group") == "breaker" and int(x.get("poles") or 1) > 1:
+        return f"d:{x['id']}/{GOES.index(f) + 1}"
+    return "d:" + x["id"]
+
+
+def attach(b, pin, tok, way):
+    """Add tok to a board pin from the other side. An empty contact takes the direction that is needed."""
+    cur = toks(b.get(pin))
+    if pin in CONTACTS:
+        if way and way != pin_dir(b, pin):
+            if cur:
+                raise ValueError(f"{pin_name(b, pin)} is set to “{'goes to' if way == 'in' else 'fed by'}”. Change it on the board first.")
+            b[pin + "d"] = way
+    elif way == "out" or not tok.startswith("t:"):
+        raise ValueError(f"{pin_name(b, pin)} links only to a клема")
+    elif cur and cur != [tok]:
+        raise ValueError(f"{pin_name(b, pin)} already has a клема. Change it on the board.")
+    if tok not in cur:
+        b[pin] = "|".join(cur + [tok])
+
+
+def check_link(data, b, pin, tok):
+    if tok.startswith("t:"):
+        rail, _, n = tok[2:].partition(":")
+        if not any(c["rail"] == rail and str(c["term"]) == n for c in data["cores"]):
+            raise ValueError("no such terminal")
+    if pin not in CONTACTS:
+        if not tok.startswith("t:"):
+            raise ValueError(f"{pin_name(b, pin)} links only to a клема")
+        return
+    if not tok.startswith("d:"):
+        return
+    ref = tok[2:].split("/")
+    x = by_id(data, ref[0])
+    if not x:
+        raise ValueError("no such device: " + ref[0])
+    if x is b:
+        raise ValueError("a board cannot link to itself")
+    nums = [int(n) for n in ref[1:] if n.isdigit()]
+    if is_board(x):
+        if len(ref) < 2 or ref[1] not in CONTACTS:
+            raise ValueError(f"Choose COM, NO or NC of {x['label']}")
+    elif x.get("kind") == "dist":
+        if (pin_dir(b, pin) == "in" or nums) and (len(nums) != 2 or not 1 <= nums[0] <= int(x.get("bars") or 4) or not 1 <= nums[1] <= int(x.get("screws") or 9)):
+            raise ValueError("Choose a screw of the Разделник")
+    elif x.get("group") == "breaker":
+        poles = min(int(x.get("poles") or 1), 4)
+        if (nums and not 1 <= nums[0] <= poles) or (not nums and poles > 1 and pin_dir(b, pin) == "in"):
+            raise ValueError(f"Choose the pole of {x.get('label') or x['id']}")
+
+
+def project(data):
+    """Make every far end carry exactly the board links that the boards hold; other tokens stay as they are."""
+    want = {}
+    for b in data["devices"]:
+        if is_board(b):
+            for pin in PINS:
+                for t in toks(b.get(pin)):
+                    e = far_end(data, b, pin, t)
+                    if e:
+                        want.setdefault(id(e[0]), {}).setdefault(e[1], []).append(f"d:{b['id']}/{pin}")
+    for x in [d for d in data["devices"] if not is_board(d)] + [c for c in data["cores"] if c["term"] < 0]:
+        w, have = want.get(id(x), {}), slots(x)
+        for slot in list(have) + [k for k in w if k not in have]:
+            cur, need = have.get(slot, []), w.get(slot, [])
+            new = [t for t in cur if t in need or not (t.startswith("d:") and t.partition("/")[2] in PINS)]
+            new += [t for t in need if t not in new]
+            if new != cur:
+                set_slot(x, slot, new)
+
+
+def relink(data, old, who):
+    """After an edit of one device or terminal: carry its board links to the other ends. Returns the other objects changed."""
+    same = lambda a, b: a["id"] == b["id"] if "id" in a else (a["rail"], a["term"]) == (b["rail"], b["term"])
+    was = next(x for x in old["cores" if "term" in who else "devices"] if same(x, who))
+    if is_board(who):
+        for pin in PINS:
+            a, b = toks(was.get(pin)), toks(who.get(pin))
+            turned = pin_dir(was, pin) != pin_dir(who, pin)
+            back = f"d:{who['id']}/{pin}"
+            if pin not in CONTACTS and len(b) > 1:
+                raise ValueError(f"{pin_name(who, pin)} takes one клема")
+            for t in a:
+                e = board_pin(data, t)
+                if e and e[1] and (turned or t not in b):
+                    e[0][e[1]] = "|".join(x for x in toks(e[0].get(e[1])) if x != back)
+            for t in b:
+                if turned or t not in a:
+                    check_link(data, who, pin, t)
+                    e = board_pin(data, t)
+                    if e:
+                        attach(e[0], e[1], back, "out" if pin_dir(who, pin) == "in" else "in")
+    else:
+        a, b = slots(was), slots(who)
+        for slot in a:
+            for t in a[slot]:
+                e = board_pin(data, t)
+                if e and e[1] and t not in b.get(slot, []):
+                    keep = [x for x in toks(e[0].get(e[1])) if (lambda f: not f or f[0] is not who or f[1] != slot)(far_end(data, e[0], e[1], x))]
+                    e[0][e[1]] = "|".join(keep)
+        for slot in b:
+            for t in b[slot]:
+                e = board_pin(data, t)
+                if e and t not in a.get(slot, []):
+                    if not e[1]:
+                        raise ValueError(f"Choose COM, NO or NC of {e[0]['label']}")
+                    attach(e[0], e[1], near_ref(who, slot), {"in": "out", "sg": None}.get(slot[0], "in"))
+        if "term" in who and any(board_pin(data, t) and t not in toks(was.get("in")) for t in toks(who.get("in"))):
+            raise ValueError("Set this on the relay board: its contact goes to this клема")
+    project(data)
+    devs = {d["id"]: d for d in old["devices"]}
+    cores = {(c["rail"], c["term"]): c for c in old["cores"]}
+    return ([d for d in data["devices"] if d is not who and d != devs.get(d["id"])],
+            [c for c in data["cores"] if c is not who and c != cores.get((c["rail"], c["term"]))])
+
+
+def log_links(user, old, devs, cores):
+    now = datetime.now().isoformat(timespec="seconds")
+    od, oc = {d["id"]: d for d in old["devices"]}, {(c["rail"], c["term"]): c for c in old["cores"]}
+    for x, o, what in [(d, od[d["id"]], d["id"]) for d in devs] + [(c, oc[c["rail"], c["term"]], f"{c['rail']}-{term_text(c['term'])}") for c in cores]:
+        log({"t": now, "user": user, "what": what, "changes": {k: [o.get(k) or "", v] for k, v in x.items() if v != o.get(k)}})
+
+
 def feed_edit(data, tok, feed, add):
     """Add or remove terminal token tok ('t:A:12') in the Оди кон of the device named by feed.
 
@@ -67,16 +281,25 @@ def feed_edit(data, tok, feed, add):
     d = next((x for x in data["devices"] if x["id"] == ref[0] and x.get("group") in ("breaker", "relay")), None)
     if not d:
         raise ValueError("no such device: " + ref[0])
+    if is_board(d):
+        if len(ref) < 2 or ref[1] not in CONTACTS:
+            raise ValueError(f"Choose COM, NO or NC of {d['label']}")
+        pin, was = ref[1], dict(d)
+        if add:
+            attach(d, pin, tok, "out")
+        else:
+            d[pin] = "|".join(t for t in toks(d.get(pin)) if t != tok)
+        return d, {k: [was.get(k) or "", v] for k, v in d.items() if v != was.get(k)}
     nums, dist, poles = [int(x) for x in ref[1:]], d.get("kind") == "dist", int(d.get("poles") or 1)
     if dist:
         if len(nums) != 2 or not 1 <= nums[0] <= int(d.get("bars") or 4) or not 1 <= nums[1] <= int(d.get("screws") or 9):
             raise ValueError("choose a screw")
         lines = dict(x.split("=", 1) for x in str(d.get("sg") or "").split("\n") if "=" in x)
         key = f"{nums[0]}/{nums[1]}"
-        toks = [t for t in lines.get(key, "").split("|") if t and t != tok] + ([tok] if add else [])
+        ts = [t for t in lines.get(key, "").split("|") if t and t != tok] + ([tok] if add else [])
         if add and tok in lines.get(key, "").split("|"):
             return d, {}
-        lines[key] = "|".join(toks)
+        lines[key] = "|".join(ts)
         new = {"sg": "\n".join(f"{k}={v}" for k, v in sorted(lines.items(), key=lambda i: [int(n) for n in i[0].split("/")]) if v)}
     else:
         if len(nums) > 1 or (add and poles > 1 and not nums) or (nums and not 1 <= nums[0] <= min(poles, 4)):
@@ -129,7 +352,8 @@ def norm_outs(outs, data):
 
 def outs_text(outs):
     return "; ".join(f"{o['name'] or o['id']} → {o['kind']} {o['to']}".strip() for o in outs or [])
-DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status")
+DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status",
+              "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
@@ -153,7 +377,7 @@ def load():
     with open(DB, encoding="utf-8") as f:
         data = json.load(f)
     data.setdefault("boxes", [])
-    if ensure_ports(data) | ensure_channels(data) | ensure_layout(data):
+    if ensure_ports(data) | ensure_channels(data) | ensure_boards(data) | ensure_layout(data):
         save(data)
     return data
 
@@ -230,6 +454,56 @@ def ensure_channels(data):
     if changed:
         data["devices"] = out
     return changed
+
+
+def ensure_boards(data):
+    """'Релеј N' modules K1-K3 are really three separate single-relay boards: Relay N · Top / Middle / Bottom.
+
+    An old input moves to COM and an old output to NO, so no link is lost.
+    """
+    import re
+    mods = {}
+    for d in data["devices"]:
+        if d.get("group") == "relay" and d.get("mod"):
+            mods.setdefault((d.get("row"), d["mod"]), []).append(d)
+    new = []
+    for (_, mod), ds in mods.items():
+        m = re.match(MOD_RE, str(mod).strip())
+        if not m or [d.get("label") for d in ds] != ["K1", "K2", "K3"] or any(d.get("kind") for d in ds):
+            continue
+        for d, k in zip(ds, "TMB"):
+            d.update({"kind": "board", "mod": f"Relay {m.group(1)}", "label": m.group(1) + k, "com": d.get("in") or "", "no": d.get("goes") or "", "in": "", "goes": ""})
+            new.append(d)
+    if not new:
+        return False
+    bak = DB.replace(".json", "-before-boards.json")
+    if os.path.exists(DB) and not os.path.exists(bak):
+        shutil.copy(DB, bak)
+    ids = {"d:" + d["id"]: d for d in new}
+
+    def add(b, pin, t):
+        if not any(x.split("/")[0] == t.split("/")[0] for x in toks(b.get(pin))):
+            b[pin] = "|".join(toks(b.get(pin)) + [t])
+    for b in new:
+        for pin, far in (("com", "no"), ("no", "com")):
+            ts = toks(b[pin])
+            b[pin] = "|".join(f"{t}/{far}" if t in ids else t for t in ts)
+            for t in ts:
+                if t in ids:
+                    add(ids[t], far, f"d:{b['id']}/{pin}")
+    for x in [d for d in data["devices"] if not is_board(d)] + [c for c in data["cores"] if c["term"] < 0]:
+        for slot, ts in slots(x).items():
+            if not any(t in ids for t in ts):
+                continue
+            if "term" in x:  # which pin a low-voltage wire goes to is not known: keep it as text
+                set_slot(x, slot, ["x:" + ids[t]["label"] if t in ids else t for t in ts])
+                continue
+            for t in ts:
+                if t in ids:
+                    add(ids[t], "no" if slot[0] == "in" else "com", near_ref(x, slot))
+            set_slot(x, slot, [t for t in ts if t not in ids])
+    project(data)
+    return True
 
 
 def next_id(data, group):
@@ -366,7 +640,8 @@ def export_xlsx(data):
     ws.freeze_panes = "F2"
     ws.auto_filter.ref = ws.dimensions
     d = wb.create_sheet("Devices")
-    keys = ["id", "group", "row", "mod", "label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status"]
+    keys = ["id", "group", "row", "mod", "label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status",
+            "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw"]
     d.append(keys)
     for r in data["devices"]:
         d.append([r.get(k, "") for k in keys])
@@ -511,6 +786,7 @@ class H(BaseHTTPRequestHandler):
                     c = next((x for x in data["cores"] if x["rail"] == req["rail"] and x["term"] == int(req["term"])), None)
                     if not c:
                         return self.send(404, {"error": "no such terminal"})
+                    old = copy.deepcopy(data)
                     changes = {k: [c.get(k, ""), str(req[k])] for k in CORE_FIELDS if k in req and str(req[k]) != str(c.get(k, ""))}
                     for k, (_, v) in changes.items():
                         c[k] = v
@@ -524,13 +800,15 @@ class H(BaseHTTPRequestHandler):
                             if k in changes:
                                 for x in grp:
                                     x[k] = c[k]
+                    ldevs = relink(data, old, c)[0] if c["term"] < 0 else []
                     save(data)
                 if changes:
                     what = f"{req['rail']}{c['term']}" if c["term"] > 0 else f"{req['rail']}-{term_text(c['term'])}"
                     if len(grp) > 1 and {"volt", "in"} & set(changes):
                         what += f" (group {c['bridge']}, {len(grp)} terminals)"
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": what, "changes": changes})
-                return self.send(200, {"ok": True, "core": c, "cores": grp, "changed": list(changes)})
+                log_links(self.user(), old, ldevs, [])
+                return self.send(200, {"ok": True, "core": c, "cores": grp, "devices": ldevs, "changed": list(changes)})
             if p == "feed":
                 now, logs, devs = datetime.now().isoformat(timespec="seconds"), [], {}
                 with lock:
@@ -594,6 +872,8 @@ class H(BaseHTTPRequestHandler):
                     data = load()
                     g, row = req["group"], str(req.get("row") or "").strip() or "Row 1"
                     same = [x for x in data["devices"] if x.get("group") == g and x.get("row") == row]
+                    if g == "relay" and req.get("stack"):
+                        same = [x for x in same if is_board(x)]
                     if g == "relay" and (not same or same[-1].get("mod")):
                         import re
                         nums = [int(m.group(1)) for x in data["devices"] for m in [re.match(MOD_RE, str(x.get("mod", "")))] if m]
@@ -601,10 +881,11 @@ class H(BaseHTTPRequestHandler):
                         chs = [channel(mod, k) for k in range(1, CHANNELS + 1)]
                         at = data["devices"].index(same[-1]) + 1 if same else len(data["devices"])
                         data["devices"][at:at] = chs
+                        ensure_boards(data)
                         ensure_layout(data)
                         save(data)
                         log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"relay {row}",
-                             "detail": f"added {mod['mod']} ({CHANNELS} channels)"})
+                             "detail": f"added {chs[0]['mod']} ({CHANNELS} boards)"})
                         return self.send(200, {"ok": True, "device": chs[0], "devices": data["devices"], "layout": data["layout"]})
                     d = {"id": next_id(data, g), "group": g, "row": row, "label": next_label(same, g), "poles": 1, "rating": "",
                          "circuit": "", "note": "", "device": "", "entity": "", "status": "unknown"}
@@ -641,11 +922,16 @@ class H(BaseHTTPRequestHandler):
                     if not d:
                         return self.send(404, {"error": "no such device"})
                     data["devices"].remove(d)
+                    for b in data["devices"]:
+                        if is_board(b):
+                            for k in CONTACTS:
+                                b[k] = "|".join(t for t in toks(b.get(k)) if not t.startswith("d:") or t[2:].split("/")[0] != d["id"])
+                    project(data)
                     ensure_layout(data)
                     save(data)
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{d['group']} {d.get('row', '')}",
                      "detail": f"removed {(d['mod'] + ' · ') if d.get('mod') else ''}{d.get('label') or d['id']}" + (f" ({d['circuit']})" if d.get("circuit") else "")})
-                return self.send(200, {"ok": True, "devices": data["devices"], "layout": data["layout"]})
+                return self.send(200, {"ok": True, "devices": data["devices"], "cores": [c for c in data["cores"] if c["term"] < 0], "layout": data["layout"]})
             if p == "row_rename":
                 to = str(req.get("to") or "").strip()
                 if not to:
@@ -696,13 +982,16 @@ class H(BaseHTTPRequestHandler):
                     d = next((x for x in data["devices"] if x["id"] == req["id"]), None)
                     if not d:
                         return self.send(404, {"error": "no such device"})
+                    old = copy.deepcopy(data)
                     changes = {k: [d.get(k, ""), str(req[k])] for k in DEV_FIELDS if k in req and str(req[k]) != str(d.get(k, ""))}
                     for k, (_, v) in changes.items():
                         d[k] = int(v) if k == "poles" and v.isdigit() else v
+                    ldevs, lcores = relink(data, old, d)
                     save(data)
                 if changes:
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": d["id"], "changes": changes})
-                return self.send(200, {"ok": True, "device": d})
+                log_links(self.user(), old, ldevs, lcores)
+                return self.send(200, {"ok": True, "device": d, "devices": ldevs, "cores": lcores})
             if p == "box_add":
                 room = str(req.get("room") or "").strip()
                 with lock:
