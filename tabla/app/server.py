@@ -64,7 +64,7 @@ GOES = ("goes", "goes2", "goes3", "goes4")
 # Each contact field holds tokens; <contact>d is its direction, "in" (fed by) or "out" (goes to).
 # The board owns its links. The other end (a device or a low-voltage terminal) carries a matching "d:<board>/<pin>".
 CONTACTS = ("com", "no", "nc")
-PINS = {"com": "COM", "no": "NO", "nc": "NC", "pp": "PWR+", "pn": "PWR−", "sw": "IN"}
+PINS = {"com": "COM", "no": "NO", "nc": "NC", "v5": "5V", "sw": "IN", "gx": "GND", "pp": "PWR+", "pn": "PWR−"}
 
 
 def toks(v):
@@ -353,7 +353,7 @@ def norm_outs(outs, data):
 def outs_text(outs):
     return "; ".join(f"{o['name'] or o['id']} → {o['kind']} {o['to']}".strip() for o in outs or [])
 DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status",
-              "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw")
+              "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw", "v5", "gx")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
@@ -641,7 +641,7 @@ def export_xlsx(data):
     ws.auto_filter.ref = ws.dimensions
     d = wb.create_sheet("Devices")
     keys = ["id", "group", "row", "mod", "label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status",
-            "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw"]
+            "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw", "v5", "gx"]
     d.append(keys)
     for r in data["devices"]:
         d.append([r.get(k, "") for k in keys])
