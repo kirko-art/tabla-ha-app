@@ -55,6 +55,43 @@ def lv_group(data, c):
     return [x for x in data["cores"] if x is c or (c.get("bridge") and x["term"] < 0 and x["rail"] == c["rail"] and x.get("bridge") == c["bridge"])]
 
 
+GOES = ("goes", "goes2", "goes3", "goes4")
+
+
+def feed_edit(data, tok, feed, add):
+    """Add or remove terminal token tok ('t:A:12') in the Оди кон of the device named by feed.
+
+    feed is 'd:<id>', 'd:<id>/<pole>' or 'd:<id>/<bar>/<screw>'. Returns (device, {field: [old, new]}).
+    """
+    ref = feed[2:].split("/")
+    d = next((x for x in data["devices"] if x["id"] == ref[0] and x.get("group") in ("breaker", "relay")), None)
+    if not d:
+        raise ValueError("no such device: " + ref[0])
+    nums, dist, poles = [int(x) for x in ref[1:]], d.get("kind") == "dist", int(d.get("poles") or 1)
+    if dist:
+        if len(nums) != 2 or not 1 <= nums[0] <= int(d.get("bars") or 4) or not 1 <= nums[1] <= int(d.get("screws") or 9):
+            raise ValueError("choose a screw")
+        lines = dict(x.split("=", 1) for x in str(d.get("sg") or "").split("\n") if "=" in x)
+        key = f"{nums[0]}/{nums[1]}"
+        toks = [t for t in lines.get(key, "").split("|") if t and t != tok] + ([tok] if add else [])
+        if add and tok in lines.get(key, "").split("|"):
+            return d, {}
+        lines[key] = "|".join(toks)
+        new = {"sg": "\n".join(f"{k}={v}" for k, v in sorted(lines.items(), key=lambda i: [int(n) for n in i[0].split("/")]) if v)}
+    else:
+        if len(nums) > 1 or (add and poles > 1 and not nums) or (nums and not 1 <= nums[0] <= min(poles, 4)):
+            raise ValueError("choose a pole")
+        fields = [GOES[nums[0] - 1]] if nums else GOES[:1] if add else GOES
+        new = {}
+        for f in fields:
+            old = [t for t in str(d.get(f) or "").split("|") if t]
+            new[f] = "|".join(old if add and tok in old else [t for t in old if t != tok] + ([tok] if add else []))
+    ch = {f: [d.get(f) or "", v] for f, v in new.items() if v != (d.get(f) or "")}
+    for f, (_, v) in ch.items():
+        d[f] = v
+    return d, ch
+
+
 def lv_block(data, rail, groups):
     """Low-voltage terminals V1..Vn in front of a rail, one bridge tag per group."""
     used = {str(c.get("bridge", "")).upper() for c in data["cores"]}
@@ -494,6 +531,33 @@ class H(BaseHTTPRequestHandler):
                         what += f" (group {c['bridge']}, {len(grp)} terminals)"
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": what, "changes": changes})
                 return self.send(200, {"ok": True, "core": c, "cores": grp, "changed": list(changes)})
+            if p == "feed":
+                now, logs, devs = datetime.now().isoformat(timespec="seconds"), [], {}
+                with lock:
+                    data = load()
+                    c = next((x for x in data["cores"] if x["rail"] == req["rail"] and x["term"] == int(req["term"])), None)
+                    if not c or c["term"] < 0:
+                        return self.send(404, {"error": "no such terminal"})
+                    tok = f"t:{c['rail']}:{c['term']}"
+                    text = [t for t in str(c.get("in") or "").split("|") if t]
+                    try:
+                        for t, add in [(t, False) for t in req.get("remove") or []] + [(t, True) for t in req.get("add") or []]:
+                            if not t.startswith("d:"):
+                                text = [x for x in text if x != t] + ([t] if add else [])
+                                continue
+                            d, ch = feed_edit(data, tok, t, add)
+                            devs[d["id"]] = d
+                            if ch:
+                                logs.append({"t": now, "user": self.user(), "what": d["id"], "changes": ch})
+                    except ValueError as e:
+                        return self.send(400, {"error": str(e)})
+                    if "|".join(text) != (c.get("in") or ""):
+                        logs.append({"t": now, "user": self.user(), "what": f"{c['rail']}{c['term']}", "changes": {"in": [c.get("in") or "", "|".join(text)]}})
+                        c["in"] = "|".join(text)
+                    save(data)
+                for x in logs:
+                    log(x)
+                return self.send(200, {"ok": True, "core": c, "devices": list(devs.values())})
             if p == "lv":
                 rail, groups = str(req.get("rail", "")), [int(x) for x in req.get("groups") or []]
                 with lock:

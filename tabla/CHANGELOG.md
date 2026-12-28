@@ -1,3 +1,8 @@
+## 0.1.24
+- Влез · fed from on every клема, in the window and as a table column: choose a breaker, RCD pole, relay channel, Разделник screw or type text. It is the same link as the device's Оди кон, so it can be added or removed on either side.
+- Picking from a suggestion list adds the item at once, also on phones.
+- Fix: L1 / L2 / L3 buttons on chips were cut off.
+
 ## 0.1.23
 - New Kind for клеми: Neutral N (blue).
 
