@@ -226,9 +226,9 @@ out.push("x:"+tok.replace(/\|/g,"/"))}return [...new Set(out)].join("|")}
 const fedBy=tok=>D.devices.filter(x=>(x.group=="breaker"||x.group=="relay")&&allGoes(x).includes(tok));
 const poleTag=(x,tok)=>{if(tok&&isDist(x)){const m=sgMap(x),k=Object.keys(m).filter(k=>gToks(m[k]).includes(tok));return k.length?" · "+k.map(k=>sLab(x,k)).join(", "):""}if(!tok||x.group!="breaker"||poleN(x)<2)return"";const i=GF.findIndex(f=>gToks(x[f]).includes(tok));return i<0?"":" · "+PLAB(poleN(x))[i]};
 const devBtn=(x,tok)=>`<button data-fed="${esc(x.id)}" title="Open">${x.group=="breaker"?`${esc(devName(x))}${poleTag(x,tok)}${x.circuit?" · "+esc(x.circuit):""}${x.rating?" · "+esc(x.rating):""}`:esc(devName(x))}</button>`;
-function upOf(x){const ids=new Set(D.devices.filter(b=>b.group=="breaker"&&allGoes(b).includes("d:"+x.id)).map(b=>b.id)),txt=[];for(const t of gToks(x.in)){if(t.startsWith("d:")&&devById(t.slice(2)))ids.add(t.slice(2));else txt.push(esc(gLabel(t)))}return [...[...ids].map(i=>devBtn(devById(i))),...txt]}
+function upOf(x){const ids=new Set(D.devices.filter(b=>b.group=="breaker"&&allGoes(b).includes("d:"+x.id)).map(b=>b.id)),txt=[];for(const t of gToks(x.in)){if(t.startsWith("d:")&&devById(t.slice(2)))ids.add(t.slice(2));else txt.push(esc(gLabel(t)))}return [...[...ids].map(i=>devBtn(devById(i),"d:"+x.id)),...txt]}
 function fedHTML(tok,self){const f=fedBy(tok);if(self){const u=upOf(self);return u.length?`<div class="fed">⚡ Fed by ${u.join(" + ")}</div>`:`<div class="fed none">⚡ No breaker set yet — add it in Влез or in a breaker's “Оди кон”.</div>`}
-return f.length?`<div class="fed">⚡ Fed by ${f.map(x=>{const u=x.group=="relay"?upOf(x):[];return (u.length?u.join(" + ")+" → ":"")+devBtn(x,tok)}).join(" · ")}</div>`:`<div class="fed none">⚡ Nothing feeds this yet — add it in a breaker's “Оди кон” or a relay's “Излез”.</div>`}
+return f.length?`<div class="fed">⚡ Fed by ${f.map(x=>{const u=upOf(x);return (u.length?u.join(" + ")+" → ":"")+devBtn(x,tok)}).join(" · ")}</div>`:`<div class="fed none">⚡ Nothing feeds this yet — add it in a breaker's “Оди кон” or a relay's “Излез”.</div>`}
 function fillGoes(){const el=$("gol");if(!el)return;const mods=[...new Set(D.devices.filter(x=>x.mod).map(x=>x.mod))];el.innerHTML=[...mods.map(m=>`<option value="${esc(m)}">релеј · all channels</option>`),...D.devices.filter(x=>x.group=="relay").map(x=>`<option value="${esc(devName(x))}">релеј · шина ${rowPos("relay",x.row)}</option>`),...D.devices.filter(x=>x.group=="breaker").map(x=>`<option value="${esc(devName(x))}">${esc(x.circuit||"осигурувач")}</option>`),...(D.boxes||[]).filter(b=>b.name).map(b=>`<option value="${esc(b.name)}">кутија · ${esc(b.room)}</option>`),...D.cores.map(c=>`<option value="${TL(c)}">${esc([c.note,c.en].filter(Boolean).join(" · "))}</option>`)].join("")}
 // ---- bridge tags (Мост): same tag = physically connected ----
 const BPAL=["#d98b1f","#9b59b6","#c0392b","#16a085","#e84393","#7f8c8d","#2c7be5","#b8860b","#8e44ad","#27ae60","#d35400","#2e86ab"];
@@ -327,7 +327,7 @@ async function cabCell(el){const g=el.closest(".gh"),td=el.closest("td"),k=el.da
 try{const r=await saveCable(g.dataset.rail,g.dataset.cab,{[k]:v});el.dataset.o=v;td.classList.remove("ok");void td.offsetWidth;td.classList.add("ok");toast(`Cable updated · ${r.cores.length} wires`)}catch(e){el.value=el.dataset.o;toast("Save failed: "+e.message)}}
 // ---- devices table ----
 const DEV_F=["label","poles","rating","circuit","in","goes","goes2","goes3","goes4","kind","bars","screws","cond","sg","note","device","entity","status"];
-const DC={breaker:{one:"breaker",row:"Row",cols:[["poles","Poles","pl"],["rating","Rating","rt"],["circuit","Circuit","cc"],["goes","Оди кон · goes to","go"],["note","Note",""],["entity","HA entity","e"],["status","Status","s"]]},
+const DC={breaker:{one:"breaker",row:"Row",cols:[["poles","Poles","pl"],["rating","Rating","rt"],["circuit","Circuit","cc"],["in","Влез · fed by","go"],["goes","Оди кон · goes to","go"],["note","Note",""],["entity","HA entity","e"],["status","Status","s"]]},
 relay:{one:"relay",row:"Group",cols:[["in","Влез · fed by","go"],["goes","Излез · goes to","go"],["device","HA device","dv"],["entity","HA entity","e"],["note","Note",""],["status","Status","s"]]},
 network:{one:"port",row:"Panel",cols:[["rating","Patch / switch","rt"],["circuit","Goes to","cc"],["note","Note",""],["device","HA device","dv"],["entity","HA entity","e"],["status","Status","s"]]}};
 let DROWS=[];
@@ -390,7 +390,7 @@ ${isDist(d)?distHTML(d):""}
 <span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
 ${c.mod?"":inp("circuit",lab.circuit||"Feeds")}
 ${g=="relay"&&!c.mod?`<span class="lab">Relay board · модул</span><div class="chs st">${[3,4,8,16].map(n=>`<button data-mkmod="${n}">${n} channels</button>`).join("")}</div><div class="mu" style="font-size:12px;margin:3px 0 6px">Turns this into a board with K1…Kn, each with its own input, output and entity. This one becomes K1.</div>`:""}
-${g=="relay"?chipsHTML("in","Влез · input (fed by)","+ осигурувач / прекинувач / text… (Enter)")+fedHTML("d:"+c.id,P.d):""}
+${g=="relay"||g=="breaker"?chipsHTML("in","Влез · input (fed by)","+ осигурувач / прекинувач / text… (Enter)")+fedHTML("d:"+c.id,P.d):""}
 ${g=="breaker"&&!isDist(d)?downHTML(P.d):""}${isDist(d)?"":g=="breaker"&&poleN(d)>1?`<span class="lab">Оди кон · goes to — per pole</span>${PLAB(poleN(d)).map((l,j)=>`<div class="polr">${chipsHTML(GF[j],l+" · pole "+(j+1),"+ add клема / релеј / осигурувач… (Enter)")}</div>`).join("")}`:g!="network"?chipsHTML("goes",g=="relay"?"Излез · output (goes to)":"Оди кон · goes to","+ add клема / релеј / кутија / text… (Enter)")+`<div class="mu" style="font-size:12px;margin-top:4px">Type 1-12, 1-12..1-14, Релеј 4 K2 (or Релеј 4 for all channels), Осигурувач 4-7 (шина-број) or a box name; several with commas.</div>`:""}
 ${inp("note","Note")}
 </div><div class="mc">
@@ -416,7 +416,7 @@ const kIcon=k=>(KOUT.find(x=>x[0]==k)||["","•"])[1];
 const outTo=o=>o.kind=="кутија"?(boxById(o.target)?.name||o.to||"кутија"):(o.to||o.name||o.kind||"");
 const boxIn=b=>(D.boxes||[]).flatMap(s=>s.id==b.id?[]:(s.outs||[]).filter(o=>o.kind=="кутија"&&o.target==b.id).map(o=>({s,o})));
 const range=g=>`${railPos(g.rail)}-${g.t[0]}${g.t.length>1?" – "+railPos(g.rail)+"-"+g.t.at(-1):""}`;
-const srcChain=x=>{const u=x.group=="relay"?upOf(x):[];return (u.length?u.join(" + ")+" → ":"")+devBtn(x)};
+const srcChain=x=>{const u=upOf(x);return (u.length?u.join(" + ")+" → ":"")+devBtn(x)};
 const joinSrc=a=>a.length>1?a.map(x=>x.includes("→")?"("+x+")":x).join(" · "):a.join("");
 function upBox(b,seen=new Set()){if(seen.has(b.id))return[];seen.add(b.id);const p=fedBy("b:"+b.id).map(srcChain);
 for(const g of boxCables(b)){const f=new Set();g.t.forEach(t=>fedBy(`t:${g.rail}:${t}`).forEach(x=>f.add(x)));p.push((f.size?joinSrc([...f].map(srcChain))+" → ":"")+`<button data-ocab="${esc(g.rail+"|"+g.cable)}">${range(g)}</button>`)}

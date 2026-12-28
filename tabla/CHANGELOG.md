@@ -1,3 +1,7 @@
+## 0.1.20
+- Breakers (fuses, RCD, Разделник) get Влез · fed by, like relays: set it in the window, or it is filled in from an upstream breaker's Оди кон (e.g. RCD L2 → Осигурувач 4-3). New Влез column in Табела › Осигурувачи.
+- Fed by on a клема shows the whole chain: "RCD 4-1 · L2 → Осигурувач 4-3".
+
 ## 0.1.19
 - Multi-pole breakers (e.g. RCD) get a separate Оди кон per pole: L/N for 2-pole, L1 L2 L3 for 3-pole, L1 L2 L3 N for 4-pole. Existing values stay on pole 1.
 - Fed by shows the pole ("Осигурувач RCD · L1"). Poles go up to 4.
