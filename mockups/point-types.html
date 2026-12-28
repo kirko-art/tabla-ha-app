@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — point types mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.grid{display:grid;grid-template-columns:1fr;gap:16px;padding:16px 20px}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--pn);border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:12px 0 6px}
+.tabs{display:flex;gap:4px;background:var(--hi);border-radius:7px;padding:3px;width:max-content}.tabs span{padding:5px 12px;border-radius:5px;color:var(--mu)}.tabs .on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px #0002}
+.chip{display:inline-block;border:1px solid var(--ln2);border-radius:14px;padding:3px 10px;font-size:13px;margin-right:4px;background:#fff}.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:6px 7px;border-bottom:1px solid var(--ln);background:var(--hi)}td{border-bottom:1px solid var(--ln);padding:0 7px;height:36px;white-space:nowrap}
+tr.g td{background:var(--hi);font-weight:700;height:30px}tr.g span{font-weight:400;color:var(--mu);margin-left:8px}
+.t{display:inline-block;font-size:12px;border-radius:4px;padding:1px 7px}.tj{background:#f3e8f6}.ts{background:#fff3c4}.to{background:#eef6ee}
+.mu{color:var(--mu)}.new{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
+.md{border:1px solid var(--ln2);border-radius:10px;overflow:hidden}.mh{padding:10px 14px;border-bottom:1px solid var(--ln)}.mh b{font-size:17px}.mh div{font-size:12px;color:var(--mu)}
+.mb{display:grid;grid-template-columns:1fr 1.3fr}.mc{padding:4px 14px 14px}.mc+.mc{background:var(--hi);border-left:1px solid var(--ln)}
+.in{min-height:32px;border:1px solid var(--ln2);border-radius:5px;padding:6px 8px;font-size:13px;background:#fff}
+.seg{display:flex;gap:4px}.seg span{border:1px solid var(--ln2);border-radius:16px;padding:4px 11px;font-size:13px;background:#fff}.seg .on{background:var(--ink);color:#fff}
+.fed{padding:7px 10px;border:1px solid #e0c766;background:#fffbea;border-radius:6px;font-size:13px;margin-top:10px}
+.tok{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#efe9e1;margin-right:3px}.tq{background:#e8f0f8}
+.note{font-size:12px;color:var(--mu);margin:6px 0 0}.add{color:var(--mu);border:1px dashed var(--ln2);border-radius:5px;padding:5px 9px;font-size:13px;display:inline-block;margin-top:6px;background:#fff}
+</style></head><body><div class="grid">
+<div class="card"><div class="lab" style="margin-top:0">Табела — tab renamed Точки · points (sample data)</div>
+<div class="tabs"><span>Клеми</span><span>Осигурувачи</span><span>Релеи</span><span>Мрежа</span><span class="on">Точки · points 9</span></div>
+<div style="margin:10px 0"><span class="chip on">Сите 9</span><span class="chip">📦 Кутии 3</span><span class="chip">🎚 Прекинувачи 4</span><span class="chip">🔌 Приклучници 2</span><span class="chip">No input · 2</span><span class="chip">No output · 5</span></div>
+<table class="new"><tr><th>Type</th><th>Name</th><th>Location</th><th>Клеми / inside</th><th>Влез · in</th><th>Излез · out</th><th>Status</th></tr>
+<tr class="g"><td colspan="7">Ходник <span>3 points</span></td></tr>
+<tr><td><span class="t tj">📦 кутија</span></td><td><b>Кутија Ходник</b></td><td>над врата</td><td>14 клеми</td><td>A30-36 · 7x2.5</td><td>3 → светилка, прекинувач</td><td>known</td></tr>
+<tr><td><span class="t ts">🎚 прекинувач</span></td><td><b>Прекинувач Гардеробер</b></td><td>до врата</td><td>2 switches</td><td>A58-64 · 7x1.5</td><td>1 → светилка</td><td>check</td></tr>
+<tr><td><span class="t to">🔌 приклучница</span></td><td><b>Приклучница ТВ</b></td><td>ѕид ТВ, 0.3 m</td><td>3 sockets</td><td>A18-22 · 5x2.5</td><td class="mu">—</td><td>unknown</td></tr>
+</table><p class="note">Клеми column shows клеми for boxes, switches for switch boxes, sockets for outlets. "+ Add point in Ходник" asks the type.</p></div>
+<div class="row">
+<div class="card new"><div class="lab" style="margin-top:0">Edit window — switch box</div>
+<div class="md"><div class="mh"><b>🎚 Прекинувач Гардеробер</b><div>Ходник · до врата · J-7</div></div><div class="mb"><div class="mc">
+<div class="lab">Type</div><div class="seg"><span>📦 Кутија</span><span class="on">🎚 Прекинувач</span><span>🔌 Приклучница</span></div>
+<div class="lab">Name</div><div class="in">Прекинувач Гардеробер</div>
+<div class="lab">Room · location</div><div class="in">Ходник · до врата</div>
+<div class="fed">⚡ Fed by Осигурувач 3-5 → 1-58 – 1-64 → this switch</div>
+</div><div class="mc">
+<div class="lab">Прекинувачи · switches inside</div>
+<table><tr><th>#</th><th>Controls</th><th>HA entity</th></tr>
+<tr><td><b>1</b></td><td><span class="tok">💡 Светилка ходник</span></td><td>light.hodnik</td></tr>
+<tr><td><b>2</b></td><td><span class="tok tq">Релеј 4 · K2</span> <span class="mu">ESP input</span></td><td>binary_sensor.sw_garderober</td></tr></table>
+<span class="add">+ Add switch</span>
+<div class="lab">Влезни кабли</div><div class="in">A58-64 · Шина 1 · 1-58 – 1-64 · 7x1.5</div>
+<div class="lab">Излезни кабли</div><div class="in">К1 → 💡 Светилка ходник</div>
+</div></div></div></div>
+<div class="card"><div class="lab" style="margin-top:0">Edit window — outlet</div>
+<div class="md"><div class="mh"><b>🔌 Приклучница ТВ</b><div>Дневна · ѕид ТВ, 0.3 m · J-8</div></div><div class="mb"><div class="mc">
+<div class="lab">Type</div><div class="seg"><span>📦 Кутија</span><span>🎚 Прекинувач</span><span class="on">🔌 Приклучница</span></div>
+<div class="lab">Sockets</div><div class="in" style="width:110px">− 3 +</div>
+<div class="lab">HA entity (smart plug)</div><div class="in">switch.tv_plug</div>
+</div><div class="mc">
+<div class="lab">Влезни кабли</div><div class="in">A18-22 · Шина 1 · 1-18 – 1-22 · 5x2.5</div>
+<div class="fed">⚡ Fed by Осигурувач 4-3 → 1-18 – 1-22 → this outlet</div>
+<p class="note">No клеми needed: the клема list and "lands on" only show when клеми &gt; 0. Your 6 existing points become 📦 Кутија.</p>
+</div></div></div></div>
+</div></div></body></html>
