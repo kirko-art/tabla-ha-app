@@ -195,9 +195,9 @@ textarea.in{min-height:64px;padding:8px 12px;resize:vertical}.in:focus{outline:n
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SC={known:["var(--kn)","var(--kt)","Known"],check:["#c8371e","#fff","Check"],unknown:["var(--un)","var(--mu)","Unknown"],confirmed:["#1f6f8b","#fff","Confirmed"]};
-const KC={"Light":["#f2c14e","#141210"],"Switch input":["#7b6fd6","#fff"],"Common":["#4a4540","#fff"],"Power":["#e07a4f","#141210"],"Earth":["#3f8f6f","#fff"],"Spare":["#d9d4cc","#141210"],"Other":["#5b9bd5","#141210"],"":["var(--un)","var(--mu)"]};
+const KC={"Light":["#f2c14e","#141210"],"Switch input":["#7b6fd6","#fff"],"Common":["#4a4540","#fff"],"Power":["#e07a4f","#141210"],"Neutral N":["#1f5fc4","#fff"],"Earth":["#3f8f6f","#fff"],"Spare":["#d9d4cc","#141210"],"Other":["#5b9bd5","#141210"],"":["var(--un)","var(--mu)"]};
 const LC={on:["#f2c14e","#141210","On"],off:["var(--kn)","var(--kt)","Off"],na:["var(--un)","var(--mu)","No entity / unavailable"]};
-const KINDS=["","Light","Switch input","Common","Power","Earth","Spare","Other"],STAT=["known","check","unknown","confirmed"];
+const KINDS=["","Light","Switch input","Common","Power","Neutral N","Earth","Spare","Other"],STAT=["known","check","unknown","confirmed"];
 const TOG=["light","switch","input_boolean","fan"];
 let D=null,S={},live=false,mode="s",sel=null,q="",hb="";
 // ---- шини (DIN rails) 1–8, top to bottom ----

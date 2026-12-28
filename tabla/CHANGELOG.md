@@ -1,3 +1,6 @@
+## 0.1.23
+- New Kind for клеми: Neutral N (blue).
+
 ## 0.1.22
 - Low-voltage клеми: a terminal rail can have its own block V1…Vn in front of клема 1, in bridged groups. Existing numbers and links do not change.
 - Voltage (5 V, 12 V, GND, unknown) and Влез · fed by are shared by the whole bridged group; Оди кон is set per клема.
