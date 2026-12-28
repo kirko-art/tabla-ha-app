@@ -1,3 +1,11 @@
+## 0.1.29
+- Мост: bridges look like jumper bars on the Мапа. Neighbouring клеми share one bar with one name; low-voltage bars show their voltage.
+- ⛓ Мост: tap the клеми (or drag across them with a mouse) and connect them. The name is suggested: N, PE, L1.
+- Tap a bar to open the whole bridge: rename it, add or remove клеми, see what feeds it, disconnect all.
+- Клема window: "connected with" takes a клема or a bridge name, and one tap connects the next клема.
+- Табела: the Мост column takes a клема (1-13) or a bridge name and shows what it is connected with.
+- The app asks before it joins two bridges or puts different voltages on one bridge.
+
 ## 0.1.28
 - The Мапа uses the full width of the screen, with bigger клеми, осигурувачи and relays on laptops and large monitors.
 - Bigger windows with bigger text. On a large monitor the relay board window has three columns: contacts, input and supply, Home Assistant.

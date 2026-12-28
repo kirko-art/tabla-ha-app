@@ -58,6 +58,37 @@ def lv_group(data, c):
     return [x for x in data["cores"] if x is c or (c.get("bridge") and x["term"] < 0 and x["rail"] == c["rail"] and x.get("bridge") == c["bridge"])]
 
 
+def set_bridge(data, was, name, cores):
+    """Make `cores` the whole bridge `name`; `was` is the bridge being edited (or ""). Fewer than two terminals: no bridge.
+    Low-voltage terminals on it share voltage and supply: the most common voltage wins.
+    A terminal moved here from a bridge that stays takes over the values of its new bridge."""
+    if len(cores) < 2:
+        cores = []
+    elif not name:
+        raise ValueError("A bridge needs a name")
+    if cores and any(x.get("bridge") == name and x not in cores for x in data["cores"]) and name != was:
+        raise ValueError(f"There is already a bridge {name}")
+    left = {x.get("bridge") for x in cores} - {"", None, was, name}
+    stay = {x.get("bridge") for x in data["cores"] if x not in cores} & left
+    pool = [x for x in cores if x["term"] < 0 and x.get("bridge") not in stay]
+    for x in data["cores"]:
+        if was and x.get("bridge") == was and x not in cores:
+            x["bridge"] = ""
+    for x in cores:
+        x["bridge"] = name
+    for tag in left:  # a bridge that lost all but one terminal is gone
+        rest = [x for x in data["cores"] if x.get("bridge") == tag]
+        if len(rest) == 1:
+            rest[0]["bridge"] = ""
+    low = [x for x in cores if x["term"] < 0]
+    top = lambda vals: max(vals, key=vals.count) if vals else ""
+    pool = pool or low
+    volt = top([x["volt"] for x in pool if x.get("volt")])
+    feed = top([x["in"] for x in pool if x.get("in") and x.get("volt", "") in ("", volt)])
+    for x in low:
+        x["volt"], x["in"] = volt, feed
+
+
 GOES = ("goes", "goes2", "goes3", "goes4")
 
 
@@ -865,6 +896,34 @@ class H(BaseHTTPRequestHandler):
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": what, "changes": changes})
                 log_links(self.user(), old, ldevs, [])
                 return self.send(200, {"ok": True, "core": c, "cores": grp, "devices": ldevs, "changed": list(changes)})
+            if p == "bridge":
+                with lock:
+                    data = load()
+                    want = [(r, int(t)) for r, t in req.get("terms") or []]
+                    cs = [x for x in data["cores"] if (x["rail"], x["term"]) in want]
+                    if len(cs) != len(set(want)):
+                        return self.send(404, {"error": "no such terminal"})
+                    old = copy.deepcopy(data)
+                    was, name = str(req.get("from") or ""), str(req.get("name") or "").strip()
+                    set_bridge(data, was, name, cs)
+                    pairs = [(a, b) for a, b in zip(old["cores"], data["cores"]) if a != b]
+                    devs, more = {}, {}
+                    for a, b in pairs:
+                        if a.get("in", "") != b.get("in", ""):
+                            ds, xs = relink(data, old, b)
+                            devs.update({x["id"]: x for x in ds})
+                            more.update({(x["rail"], x["term"]): x for x in xs})
+                    save(data)
+                pos = {k[2:]: i + 1 for i, k in enumerate(data.get("layout") or []) if k.startswith("t:")}
+                names = lambda d, tag: ", ".join(f"{pos.get(x['rail'], x['rail'])}-{term_text(x['term'])}" for x in d["cores"] if tag and x.get("bridge") == tag)
+                ch = {"клеми": [names(old, was), names(data, name)]}
+                if was and was != name and len(cs) > 1:
+                    ch["name"] = [was, name]
+                if pairs:
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"Мост {name or was}", "changes": ch})
+                log_links(self.user(), old, list(devs.values()), [])
+                more.update({(b["rail"], b["term"]): b for _, b in pairs})
+                return self.send(200, {"ok": True, "cores": list(more.values()), "devices": list(devs.values())})
             if p == "feed":
                 now, logs, devs = datetime.now().isoformat(timespec="seconds"), [], {}
                 with lock:
