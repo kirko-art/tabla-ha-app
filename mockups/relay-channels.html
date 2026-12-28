@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — relay channels mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 20px}.wide{grid-column:1/3}
+.card{background:var(--pn);border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:0 0 8px}
+.sh{border:1px solid var(--ln2);border-radius:7px;padding:8px 10px;margin-bottom:6px}.sh b{font-size:15px}
+.mods{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.mod{border:1px solid var(--ln2);border-radius:5px;padding:3px;background:#f7f4ef}.mod .mn{font-size:11px;font-weight:700;text-align:center;margin-bottom:2px}
+.chs{display:flex;gap:2px}.ch{width:34px;height:36px;border-radius:3px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#141210;color:#fff}.ch.u{background:#fff;color:var(--mu);border:1px solid var(--ln2)}.ch.on{background:#f2c14e;color:#141210}.ch.c{background:#c8371e}
+table{border-collapse:collapse;width:100%;font-size:13px}th{background:var(--hi);text-align:left;font-size:11px;text-transform:uppercase;color:var(--mu);padding:7px 8px;white-space:nowrap}td{border-bottom:1px solid var(--ln);padding:0 8px;height:36px;white-space:nowrap}
+tr.g td{background:var(--hi);font-weight:700;height:32px}tr.g span{font-weight:400;color:var(--mu);margin-left:8px}
+.tok{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;margin-right:3px}.tq{background:#fff3c4;border:1px solid #e0c766}.tt{background:#efe9e1}.tx{border:1px dashed var(--ln2)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.md{border:1px solid var(--ln2);border-radius:10px;overflow:hidden}.mh{padding:10px 14px;border-bottom:1px solid var(--ln)}.mh b{font-size:17px}.mh div{font-size:12px;color:var(--mu)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr)}.col{padding:10px 12px;border-right:1px solid var(--ln)}.col:last-child{border:0}.col h4{margin:0 0 6px;font-size:14px}
+.f{font-size:10px;text-transform:uppercase;color:var(--mu);font-weight:600;margin:8px 0 3px}.in{min-height:30px;border:1px solid var(--ln2);border-radius:5px;padding:4px 7px;font-size:12px;background:#fff}
+.note{font-size:12px;color:var(--mu);margin:8px 0 0}.new{outline:2px solid var(--ac);outline-offset:-2px}
+.path{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fffbea;border:1px solid #e0c766;border-radius:6px;padding:7px 10px;font-size:13px}.path b{font-weight:700}
+</style></head><body><div class="grid">
+<div class="card"><div class="lab">Мапа — Шина 3 · Горна плоча: modules of 3 channels</div>
+<div class="sh"><b>Шина 3</b> <span style="color:var(--mu)">Горна плоча · Релеи · 6 modules · 18 channels</span>
+<div class="mods" id="m"></div></div>
+<p class="note">Each block = one relay module (Релеј 1…), each square = a channel (K1 K2 K3). Colour = status, or live on/off in Live mode. Tap a channel to edit it.</p></div>
+<div class="card"><div class="lab">Path — клема 1-12 edit window</div>
+<div class="path">⚡ <b>Осигурувач 7</b> (шина 4) → <b>Релеј 4 · K2</b> влез … излез → <b>1-12</b> · Шпорет</div>
+<p class="note">"Fed by" now follows the whole chain: breaker → relay channel → клема. Relay channels show the same on their Влез side.</p>
+<div class="lab" style="margin-top:14px">Breaker Оди кон can point at a channel</div>
+<div><span class="tok tt">1-12</span><span class="tok tq">Релеј 4 · K2</span><span class="tok tx">бојлер директно</span></div>
+<p class="note">Type "Релеј 4 K2" or "R4.2"; "Релеј 4" alone means all 3 channels.</p></div>
+<div class="card wide new"><div class="lab">Табела › Релеи — one row per channel, grouped by module</div>
+<table><tr><th>Канал</th><th>Влез · input (fed by)</th><th>Излез · output (goes to)</th><th>HA device</th><th>HA entity</th><th>Note</th><th>Status</th></tr>
+<tr class="g"><td colspan="7">Релеј 4 <span>Шина 3 · Горна плоча · ESP Релеи 2 · 3 channels</span></td></tr>
+<tr><td><b>K1</b></td><td><span class="tok tq">Осигурувач 7</span><span class="tok tx">прекинувач кујна</span></td><td><span class="tok tt">1-10</span><span class="tok tt">1-11</span></td><td>ESP Релеи 2</td><td class="mono"><span class="dot" style="background:#f2c14e"></span>light.kujna_tavan</td><td>таван</td><td><span class="dot" style="background:#141210"></span>known</td></tr>
+<tr><td><b>K2</b></td><td><span class="tok tq">Осигурувач 7</span></td><td><span class="tok tt">1-12</span><span class="tok tt">1-13</span></td><td>ESP Релеи 2</td><td class="mono"><span class="dot" style="background:#aaa"></span>switch.shporet</td><td>шпорет</td><td><span class="dot" style="background:#c8371e"></span>check</td></tr>
+<tr><td><b>K3</b></td><td style="color:#b3ada5">+ влез</td><td style="color:#b3ada5">+ излез</td><td>ESP Релеи 2</td><td style="color:#b3ada5" class="mono">+ link entity</td><td>—</td><td><span class="dot" style="background:#d4cec6"></span>unknown</td></tr>
+<tr class="g"><td colspan="7">Релеј 5 <span>Шина 3 · Горна плоча · 3 channels</span></td></tr>
+<tr><td><b>K1</b></td><td>…</td><td>…</td><td></td><td></td><td></td><td></td></tr></table>
+<p class="note">Влез and Излез accept the same text as Оди кон (1-12, Осигурувач 7, a box name, free text). HA device defaults per module but each channel can differ. Your 14 relays become 14 modules × 3 channels; existing entity/device/note move to K1.</p></div>
+<div class="card wide"><div class="lab">Edit window — one module, three channels side by side</div>
+<div class="md"><div class="mh"><b>Релеј 4</b><div>Шина 3 · Горна плоча · E1.4</div></div><div class="cols">
+<div class="col"><h4>K1 · таван</h4><div class="f">Влез · fed by</div><div class="in"><span class="tok tq">Осигурувач 7</span><span class="tok tx">прекинувач кујна</span></div><div class="f">Излез · goes to</div><div class="in"><span class="tok tt">1-10</span><span class="tok tt">1-11</span></div><div class="f">HA device</div><div class="in">🔗 ESP Релеи 2</div><div class="f">Entity</div><div class="in mono">light.kujna_tavan · on ●</div></div>
+<div class="col"><h4>K2 · шпорет</h4><div class="f">Влез · fed by</div><div class="in"><span class="tok tq">Осигурувач 7</span></div><div class="f">Излез · goes to</div><div class="in"><span class="tok tt">1-12</span><span class="tok tt">1-13</span></div><div class="f">HA device</div><div class="in">🔗 ESP Релеи 2</div><div class="f">Entity</div><div class="in mono">switch.shporet · off</div></div>
+<div class="col"><h4>K3</h4><div class="f">Влез · fed by</div><div class="in" style="color:#b3ada5">+ add…</div><div class="f">Излез · goes to</div><div class="in" style="color:#b3ada5">+ add…</div><div class="f">HA device</div><div class="in">🔗 ESP Релеи 2</div><div class="f">Entity</div><div class="in" style="color:#b3ada5">+ entity…</div></div>
+</div></div></div>
+</div>
+<script>
+const st=["","u","on","c"];document.getElementById("m").innerHTML=Array.from({length:6},(_,i)=>`<div class="mod"><div class="mn">Релеј ${i+1}</div><div class="chs">${[1,2,3].map(k=>`<div class="ch ${st[(i*3+k)%4]}">K${k}</div>`).join("")}</div></div>`).join("");
+</script></body></html>
