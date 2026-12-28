@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — neutral distribution block mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec;--n:#2f6fb5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;padding:16px 20px}.card{background:var(--pn);border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:12px 0 6px}
+.seg span{border:1px solid var(--ln2);border-radius:16px;padding:4px 11px;font-size:13px;background:#fff;margin-right:4px}.seg .on{background:var(--ink);color:#fff}
+.bar{display:grid;grid-template-columns:44px repeat(9,1fr);gap:3px;margin-bottom:6px;align-items:stretch}
+.bn{font-weight:700;color:var(--n);font-size:13px;display:flex;align-items:center}
+.sc{border:1px solid var(--ln2);border-radius:5px;background:#fff;font-size:11px;padding:3px 4px;min-height:44px;line-height:1.25}.sc b{display:block;color:var(--mu);font-size:10px}
+.sc.u{background:#eaf1fa;border-color:#9fbde0}.sc.e{color:#b3ada5}.sc.sel{outline:2px solid var(--ac)}
+.in{min-height:32px;border:1px solid var(--ln2);border-radius:5px;padding:6px 8px;font-size:13px;background:#fff}.tok{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#efe9e1;margin-right:3px}
+.note{font-size:12px;color:var(--mu);margin:8px 0 0}.new{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
+.tile{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln2);border-radius:5px;padding:6px 10px;background:#fff;font-size:13px}.tile i{display:inline-grid;grid-template-rows:repeat(4,4px);gap:2px}.tile i s{display:block;width:34px;height:4px;background:#c9a640;border-radius:1px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:6px 7px;border-bottom:1px solid var(--ln);background:var(--hi)}td{border-bottom:1px solid var(--ln);padding:6px 7px}
+.fed{padding:7px 10px;border:1px solid #e0c766;background:#fffbea;border-radius:6px;font-size:13px}
+</style></head><body><div class="grid">
+<div class="card new"><div class="lab" style="margin-top:0">Window — Разделник · нула (sample data), Шина 5 · Row 2 · 19</div>
+<div class="lab">Type</div><div class="seg"><span>⚡ Осигурувач</span><span>🛡 RCD</span><span class="on">▤ Разделник</span></div>
+<div style="display:flex;gap:16px"><div><div class="lab">Bars</div><div class="in" style="width:100px">− 4 +</div></div><div><div class="lab">Screws per bar</div><div class="in" style="width:100px">− 9 +</div></div><div style="flex:1"><div class="lab">Conductor</div><div class="seg"><span class="on">N · нула</span><span>PE</span><span>L</span></div></div></div>
+<div class="lab">Оди кон — each screw (click one to set it)</div>
+<div id="g"></div>
+<div class="lab">Screw N2 · 5 goes to</div><div class="in"><span class="tok">1-18</span><span class="tok">Приклучница ТВ</span> <span style="color:#b3ada5">+ add…</span></div>
+<p class="note">Bars are named N1–N4. A screw can go to a клема, a point (box/switch/outlet), an RCD or free text.</p></div>
+<div><div class="card"><div class="lab" style="margin-top:0">Мапа — Шина 5</div>
+<span class="tile">17</span> <span class="tile">18</span> <span class="tile"><i><s></s><s></s><s></s><s></s></i> Разделник N · 23/36</span>
+<p class="note">A wide tile; the count shows how many screws are filled in.</p></div>
+<div class="card" style="margin-top:16px"><div class="lab" style="margin-top:0">Табела › Осигурувачи</div>
+<table><tr><th>Number</th><th>Type</th><th>Оди кон</th></tr><tr><td><b>19</b></td><td>▤ Разделник N</td><td>4 × 9 · 23 used — open to edit</td></tr></table></div>
+<div class="card" style="margin-top:16px"><div class="lab" style="margin-top:0">On клема 1-18</div>
+<div class="fed">⚡ Fed by Осигурувач 4-7 · Нула: Разделник 19 · N2/5</div>
+<p class="note">Neutral shown next to the breaker that feeds the phase.</p></div></div>
+</div><script>
+const used={"1":[1,2,3,5,6,7,8],"2":[1,2,3,4,5,6,9],"3":[2,3,4,5,7],"4":[1,2,6,8]};const lab=["1-1","1-8","Кров","1-18","ТВ","1-30","D1","1-37","Бојлер"];
+document.getElementById("g").innerHTML=[1,2,3,4].map(b=>`<div class="bar"><div class="bn">N${b}</div>${Array.from({length:9},(_,i)=>{const u=used[b].includes(i+1);return `<div class="sc${u?" u":" e"}${b==2&&i==4?" sel":""}"><b>${i+1}</b>${u?lab[(i+b)%9]:"+"}</div>`}).join("")}</div>`).join("");
+</script></body></html>
