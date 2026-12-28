@@ -1,3 +1,10 @@
+## 0.1.17
+- Кутии becomes Точки · points, with a type: 📦 Кутија (junction box), 🎚 Прекинувач (switch box), 🔌 Приклучница (outlet). Existing boxes stay Кутија.
+- Switch boxes list the switches inside: what each controls (lamp, relay channel, text) and its HA entity.
+- Outlets have a number of sockets and an HA entity (smart plug).
+- Клеми are optional; "lands on клеми" only shows when the point has клеми.
+- Type column and type filters in the table. Export/Import carry type, sockets, entity and switches.
+
 ## 0.1.16
 - Junction box cable picker shows each panel cable with its шина, клеми range and cable type (e.g. "Кабел 01 · Шина 1 · 1-12 – 1-15 · NYM 5×2.5"), sorted by rack position, plus which box it is already linked to.
 

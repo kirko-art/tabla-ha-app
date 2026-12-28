@@ -33,8 +33,8 @@ HA = "http://supervisor/core/api"
 PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
 CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge")
-BOX_FIELDS = ("name", "room", "location", "clemas", "note", "status")
-BOX_KEYS = ["id", "name", "room", "location", "clemas", "note", "status", "clema list", "lands"]
+BOX_FIELDS = ("type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status")
+BOX_KEYS = ["id", "type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "clema list", "lands", "switches"]
 OUT_KEYS = ("id", "name", "kind", "to", "target", "room", "location", "from", "entity", "status", "note")
 
 
@@ -302,7 +302,7 @@ def export_xlsx(data):
     b = wb.create_sheet("Boxes")
     b.append(BOX_KEYS)
     for r in data.get("boxes", []):
-        b.append([cl_text(r.get("cl", [])) if k == "clema list" else json.dumps(r.get("lands", {}), ensure_ascii=False) if k == "lands" else r.get(k, "") for k in BOX_KEYS])
+        b.append([cl_text(r.get("cl", [])) if k == "clema list" else json.dumps(r.get("lands", {}), ensure_ascii=False) if k == "lands" else json.dumps(r.get("sws", []), ensure_ascii=False) if k == "switches" else r.get(k, "") for k in BOX_KEYS])
     o = wb.create_sheet("Outputs")
     o.append(["box"] + list(OUT_KEYS))
     for r in data.get("boxes", []):
@@ -359,10 +359,11 @@ def import_xlsx(raw, data):
                 n = int(x.get("clemas") or 0)
                 boxes.append({"id": str(x["id"]), **{k: str(x.get(k, "")) for k in BOX_FIELDS}, "clemas": n,
                               "status": str(x.get("status") or "unknown"), "cl": cl_parse(x.get("clema list"), n)})
-                try:
-                    boxes[-1]["lands"] = json.loads(x.get("lands") or "{}")
-                except ValueError:
-                    boxes[-1]["lands"] = {}
+                for k, j, dflt in (("lands", "lands", {}), ("sws", "switches", [])):
+                    try:
+                        boxes[-1][k] = json.loads(x.get(j) or json.dumps(dflt))
+                    except ValueError:
+                        boxes[-1][k] = dflt
         if "Outputs" in wb.sheetnames:
             orows = list(wb["Outputs"].iter_rows(values_only=True))
             oh = [str(h or "").strip() for h in orows[0]]
@@ -565,7 +566,7 @@ class H(BaseHTTPRequestHandler):
                     n = len(ids) + 1
                     while f"J-{n}" in ids:
                         n += 1
-                    b = {"id": f"J-{n}", "name": "", "room": room, "location": "", "clemas": 0, "note": "", "status": "unknown", "cl": []}
+                    b = {"id": f"J-{n}", "type": str(req.get("type") or "кутија"), "name": "", "room": room, "location": "", "clemas": 0, "note": "", "status": "unknown", "cl": []}
                     same = [x for x in data["boxes"] if x.get("room") == room]
                     data["boxes"].insert(data["boxes"].index(same[-1]) + 1 if same else len(data["boxes"]), b)
                     save(data)
@@ -605,6 +606,12 @@ class H(BaseHTTPRequestHandler):
                             ch = [str(len(old)), str(len(new))] if outs_text(old) == outs_text(new) else [outs_text(old), outs_text(new)]
                             changes["output cables"] = ch
                         b["outs"] = new
+                    if "sws" in req and isinstance(req["sws"], list):
+                        sws = [{"ctl": str(x.get("ctl", "")).strip(), "entity": str(x.get("entity", "")).strip(), "note": str(x.get("note", "")).strip()}
+                               for x in req["sws"] if isinstance(x, dict)]
+                        if sws != b.get("sws", []):
+                            changes["switches"] = [str(len(b.get("sws", []))), str(len(sws))]
+                        b["sws"] = sws
                     if "lands" in req and isinstance(req["lands"], dict):
                         lands = {str(k): str(v).strip() for k, v in req["lands"].items() if str(v).strip()}
                         if lands != b.get("lands", {}):
