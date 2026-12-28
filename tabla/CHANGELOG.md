@@ -2,6 +2,8 @@
 - Multi-pole breakers (e.g. RCD) get a separate Оди кон per pole: L/N for 2-pole, L1 L2 L3 for 3-pole, L1 L2 L3 N for 4-pole. Existing values stay on pole 1.
 - Fed by shows the pole ("Осигурувач RCD · L1"). Poles go up to 4.
 - Табела › Осигурувачи shows one line per pole for multi-pole breakers.
+- Breaker-row devices have a Type: ⚡ Осигурувач, 🛡 RCD or ▤ Разделник (distribution block). A Разделник has bars × screws (default 4 × 9), a conductor (N / PE / L) and its own Оди кон per screw; Fed by on a клема shows e.g. "Разделник 5-19 · N2/5".
+- A relay that is a whole board can be turned into a module of 3, 4, 8 or 16 channels (K1…Kn), each with its own input, output and entity.
 
 ## 0.1.18
 - Fix: linking a panel cable to a point could get stuck (a confirmation dialog that the Home Assistant app may not show, and phone keyboards not sending Enter). Picking a cable from the list now links it at once.

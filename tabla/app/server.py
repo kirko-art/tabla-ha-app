@@ -59,7 +59,7 @@ def norm_outs(outs, data):
 
 def outs_text(outs):
     return "; ".join(f"{o['name'] or o['id']} → {o['kind']} {o['to']}".strip() for o in outs or [])
-DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "note", "device", "entity", "status")
+DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
@@ -295,7 +295,7 @@ def export_xlsx(data):
     ws.freeze_panes = "F2"
     ws.auto_filter.ref = ws.dimensions
     d = wb.create_sheet("Devices")
-    keys = ["id", "group", "row", "mod", "label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "note", "device", "entity", "status"]
+    keys = ["id", "group", "row", "mod", "label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status"]
     d.append(keys)
     for r in data["devices"]:
         d.append([r.get(k, "") for k in keys])
@@ -489,6 +489,25 @@ class H(BaseHTTPRequestHandler):
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{g} {row}",
                      "detail": f"added {d['label'] or d['id']}"})
                 return self.send(200, {"ok": True, "device": d, "devices": data["devices"], "layout": data["layout"]})
+            if p == "module":
+                with lock:
+                    data = load()
+                    d = next((x for x in data["devices"] if x["id"] == req["id"] and x.get("group") == "relay"), None)
+                    n = int(req.get("channels") or 0)
+                    if not d or not 1 <= n <= 16:
+                        return self.send(400, {"error": "need a relay id and 1-16 channels"})
+                    if not d.get("mod"):
+                        d["mod"], d["label"] = str(d.get("label") or d["id"]).strip(), "K1"
+                    chs = [x for x in data["devices"] if x.get("mod") == d["mod"]]
+                    have = {x["label"] for x in chs}
+                    add = [channel(chs[0], k) for k in range(1, n + 1) if f"K{k}" not in have]
+                    at = data["devices"].index(chs[-1]) + 1
+                    data["devices"][at:at] = add
+                    ensure_layout(data)
+                    save(data)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"relay {d['mod']}",
+                     "detail": f"module of {n} channels (added {len(add)})"})
+                return self.send(200, {"ok": True, "devices": data["devices"], "layout": data["layout"]})
             if p == "device_remove":
                 with lock:
                     data = load()
