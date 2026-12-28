@@ -114,6 +114,12 @@ input.nr{width:min(460px,100%);border-style:dashed;font:inherit;font-size:13px;b
 .tm{position:relative}.tm .btg{position:absolute;left:0;right:0;top:calc(100% + 5px);font-style:normal;font-size:9px;font-weight:700;line-height:11px;text-align:center;white-space:nowrap;overflow:visible;pointer-events:none}
 #rails.hasbr .cab{padding-bottom:16px;overflow:visible}.brbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px;color:var(--mu)}
 .chip i,.brbar .chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}.brl{font-size:13px;color:var(--mu)}.chip.warn{border-color:#d98b1f}
+.rh .shn{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rh .shn b{font-size:15px}.rni{border:1px solid transparent;background:none;font:inherit;color:var(--ink);padding:2px 6px;border-radius:4px;width:190px}.rni:hover,.rni:focus{border-color:var(--ln)}.rni::placeholder{color:var(--mu)}
+.mv{display:inline-flex;gap:2px}.mv button{border:1px solid var(--ln);background:var(--pn);color:var(--mu);border-radius:4px;width:26px;height:24px;font-size:10px}.mv button:disabled{opacity:.3}
+.rail.dvr .brow{border:0;padding:4px 0 0;margin:0;background:none}.shb{margin-right:8px}
+.fed{margin:10px 0 2px;padding:7px 10px;border:1px solid #e0c766;background:light-dark(#fffbea,#2f2a1a);border-radius:6px;font-size:13px}.fed button{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0 2px}.fed.none{border-style:dashed;color:var(--mu);background:none}
+.gch{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.gc{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--ln);border-radius:16px;padding:2px 4px 2px 10px;font-size:13px;background:var(--hi)}.gc small{color:var(--mu);font-size:11px}.gc button{border:0;background:none;color:var(--mu);font-size:14px;width:20px;cursor:pointer}.gc.gt{background:light-dark(#efe9e1,#2e2a26)}.gc.gd{background:light-dark(#e8f0f8,#1e2a36)}.gc.gb{background:light-dark(#eef6ee,#1f2d22)}.gc.gx{border-style:dashed}.gch .gadd{flex:1;min-width:220px;height:32px}
+.tt input.goi{font-size:13px}
 .ov{position:fixed;inset:0;background:#1412108c;display:flex;align-items:center;justify-content:center;z-index:20}.ov[hidden]{display:none}
 .md{background:var(--pn);border-radius:12px;width:min(980px,96vw);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #0005;font-size:14px}
 .mh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ln)}
@@ -159,9 +165,7 @@ textarea.in{min-height:64px;padding:8px 12px;resize:vertical}.in:focus{outline:n
 <div class="lg" id="lg"></div>
 <div id="map">
 <section id="rails"></section>
-<h2>Breakers</h2><div id="g-breaker"></div>
-<h2>Relay boards</h2><div id="g-relay"></div>
-<h2>Network</h2><div id="g-network"></div>
+<h2>Мрежа · network</h2><div id="g-network"></div>
 <p class="mu" style="margin:20px 0 10px">Edits are saved in the app and logged in History. Export gives the full schedule as Excel.</p>
 </div>
 <section id="tv"><div class="fb" id="fb"></div><div class="tw" id="tw"></div><div class="kb"><span><kbd>Enter</kbd> down</span><span><kbd>Tab</kbd> right</span><span><kbd>Esc</kbd> undo cell</span><span>Saves when you leave a cell · logged in History</span></div></section>
@@ -169,7 +173,7 @@ textarea.in{min-height:64px;padding:8px 12px;resize:vertical}.in:focus{outline:n
 <aside id="det" aria-live="polite"></aside>
 <div class="ov" id="pop" hidden></div>
 <div class="toast" id="toast"></div>
-<datalist id="ents"></datalist><datalist id="areas"></datalist><datalist id="devs"></datalist><datalist id="boxl"></datalist><datalist id="brl"></datalist>
+<datalist id="ents"></datalist><datalist id="areas"></datalist><datalist id="devs"></datalist><datalist id="boxl"></datalist><datalist id="brl"></datalist><datalist id="gol"></datalist>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -180,11 +184,31 @@ const LC={on:["#f2c14e","#141210","On"],off:["var(--kn)","var(--kt)","Off"],na:[
 const KINDS=["","Light","Switch input","Common","Power","Earth","Spare","Other"],STAT=["known","check","unknown","confirmed"];
 const TOG=["light","switch","input_boolean","fan"];
 let D=null,S={},live=false,mode="s",sel=null,q="",hb="";
+// ---- шини (DIN rails) 1–8, top to bottom ----
+function slots(){return (D.layout||[]).map((k,i)=>{const j=k.indexOf(":");return {key:k,type:k.slice(0,j),ref:k.slice(j+1),pos:i+1}})}
+const railPos=id=>{const i=(D.layout||[]).indexOf("t:"+id);return i<0?id:i+1};
+const rowPos=(g,row)=>{const i=(D.layout||[]).indexOf(g+":"+row);return i<0?"":i+1};
+const TL=c=>railPos(c.rail)+"-"+c.term;
+const shina=id=>"Шина "+railPos(id);
+// ---- breaker "Оди кон": tokens t:A:12 | d:<id> | b:<id> | x:text ----
+const gToks=v=>String(v||"").split("|").filter(Boolean);
+function gLabel(t){const k=t.slice(0,2),v=t.slice(2);if(k=="t:"){const [r,n]=v.split(":");return railPos(r)+"-"+n}if(k=="d:"){const d=devById(v);return d?d.label||d.id:v}if(k=="b:"){const b=boxById(v);return b?b.name||b.id:v}return v}
+const goesText=v=>gToks(v).map(gLabel).join(", ");
+function gParse(txt){const out=[];for(let tok of String(txt||"").split(/[,;\n]+/)){tok=tok.trim();if(!tok)continue;let m;
+if((m=tok.match(/^(\d+)\s*-\s*(\d+)\s*\.\.\s*(?:(\d+)\s*-\s*)?(\d+)$/))){const sl=slots()[+m[1]-1];if(sl&&sl.type=="t"&&(!m[3]||m[3]==m[1])){for(let n=+m[2];n<=+m[4];n++)if(coreOf(sl.ref,n))out.push(`t:${sl.ref}:${n}`);continue}}
+if((m=tok.match(/^(\d+)\s*-\s*(\d+)$/))){const sl=slots()[+m[1]-1];if(sl&&sl.type=="t"&&coreOf(sl.ref,+m[2])){out.push(`t:${sl.ref}:${+m[2]}`);continue}}
+if((m=tok.match(/^(?:релеј|реле|relay|rele|r)\s*(\d+)$/i))){const d=D.devices.find(x=>x.group=="relay"&&(x.label.match(/\d+/)||[])[0]==m[1]);if(d){out.push("d:"+d.id);continue}}
+const lt=low(tok),d=D.devices.find(x=>x.group!="network"&&isNaN(tok)&&(low(x.label)==lt||low(x.id)==lt));if(d){out.push("d:"+d.id);continue}
+const b=(D.boxes||[]).find(x=>low(x.name)==lt&&x.name);if(b){out.push("b:"+b.id);continue}
+out.push("x:"+tok.replace(/\|/g,"/"))}return [...new Set(out)].join("|")}
+const fedBy=tok=>D.devices.filter(x=>x.group=="breaker"&&gToks(x.goes).includes(tok));
+function fedHTML(tok){const f=fedBy(tok);return f.length?`<div class="fed">⚡ Fed by ${f.map(x=>`<button data-fed="${esc(x.id)}" title="Open breaker">Осигурувач ${esc(x.label||x.id)} (шина ${rowPos("breaker",x.row)})${x.circuit?" · "+esc(x.circuit):""}${x.rating?" · "+esc(x.rating):""}</button>`).join(" ")}</div>`:`<div class="fed none">⚡ No breaker set yet — add this in a breaker's “Оди кон”.</div>`}
+function fillGoes(){const el=$("gol");if(!el)return;el.innerHTML=[...D.devices.filter(x=>x.group=="relay").map(x=>`<option value="${esc(x.label)}">релеј · шина ${rowPos("relay",x.row)}</option>`),...(D.boxes||[]).filter(b=>b.name).map(b=>`<option value="${esc(b.name)}">кутија · ${esc(b.room)}</option>`),...D.cores.map(c=>`<option value="${TL(c)}">${esc([c.note,c.en].filter(Boolean).join(" · "))}</option>`)].join("")}
 // ---- bridge tags (Мост): same tag = physically connected ----
 const BPAL=["#d98b1f","#9b59b6","#c0392b","#16a085","#e84393","#7f8c8d","#2c7be5","#b8860b","#8e44ad","#27ae60","#d35400","#2e86ab"];
 const brC=t=>{if(!t)return"transparent";const u=t.toUpperCase();if(u=="PE")return"#2f9e6b";if(/^N\d*$/.test(u))return"#3d6fd9";let h=0;for(const ch of t)h=(h*31+ch.codePointAt(0))>>>0;return BPAL[h%BPAL.length]};
 const brSt=v=>v?`background:${brC(v)};color:#fff;font-weight:700;border-radius:12px;height:26px;margin:6px 8px;width:calc(100% - 16px);padding:0 10px`:"";
-const brTerms=t=>D.cores.filter(c=>c.bridge==t).map(c=>c.rail+c.term);
+const brTerms=t=>D.cores.filter(c=>c.bridge==t).map(TL);
 function brTags(){const m=new Map();for(const c of D.cores)if(c.bridge)m.set(c.bridge,(m.get(c.bridge)||0)+1);return[...m].sort((a,b)=>a[0].localeCompare(b[0],"mk",{numeric:true}))}
 function brNext(){const used=new Set(brTags().map(x=>x[0]));for(const ch of "abcdefghijklmnopqrstuvwxyz")if(!used.has(ch))return ch;let n=1;while(used.has("m"+n))n++;return "m"+n}
 function fillBr(){const el=$("brl");if(el)el.innerHTML=[...brTags().map(([t])=>`<option value="${esc(t)}">${esc(brTerms(t).join(" "))}</option>`),`<option value="${brNext()}">new tag</option>`].join("")}
@@ -193,7 +217,7 @@ function brChips(base){const tags=brTags();if(!tags.length)return"";const one=ta
 return `<span class="brl">Мост:</span>${tags.map(([t])=>`<button class="chip${tf=="br:"+t?" on":""}" data-tf="br:${esc(t)}" aria-pressed="${tf=="br:"+t}"><i style="background:${brC(t)}"></i>${esc(t)} · ${base.filter(c=>c.bridge==t).length}</button>`).join("")}${one?`<button class="chip warn${tf=="br1"?" on":""}" data-tf="br1" title="Tags used on only one terminal: typo or missing partner">⚠ single · ${one}</button>`:""}`}
 function brPop(d,c){const tags=brTags().map(x=>x[0]);if(d.bridge&&!tags.includes(d.bridge))tags.push(d.bridge);const others=d.bridge?D.cores.filter(x=>x.bridge==d.bridge&&x!=c):[];
 return `<span class="lab">Мост · bridge</span><div class="chs st">${tags.map(t=>`<button data-br="${esc(t)}" class="${d.bridge==t?"on":""}" aria-pressed="${d.bridge==t}"><span class="dot" style="background:${brC(t)}"></span>${esc(t)}</button>`).join("")}${P.newbr?`<input class="in" id="p-bridge" data-pf="bridge" value="${esc(d.bridge||"")}" style="width:150px;height:32px" placeholder="tag, e.g. PE" aria-label="New bridge tag">`:`<button data-brnew style="border-style:dashed">+ new tag…</button>`}<button data-br="" class="${!d.bridge?"on":""}">none</button></div>
-${others.length?`<div class="mu" style="font-size:12px;margin-top:8px">Connected with (same tag ${esc(d.bridge)})</div><div class="cabt" style="margin-top:4px">${others.map(x=>`<button data-cgo="${esc(x.rail)}|${x.term}" style="background:var(--pn);width:auto;padding:0 10px" title="${esc(x.note||"")}">${esc(x.rail)}${x.term}${x.note?" · "+esc(x.note):""}</button>`).join("")}</div>`:d.bridge?`<div class="mu" style="font-size:12px;margin-top:6px">No other terminal has tag ${esc(d.bridge)} yet.</div>`:""}`}
+${others.length?`<div class="mu" style="font-size:12px;margin-top:8px">Connected with (same tag ${esc(d.bridge)})</div><div class="cabt" style="margin-top:4px">${others.map(x=>`<button data-cgo="${esc(x.rail)}|${x.term}" style="background:var(--pn);width:auto;padding:0 10px" title="${esc(x.note||"")}">${TL(x)}${x.note?" · "+esc(x.note):""}</button>`).join("")}</div>`:d.bridge?`<div class="mu" style="font-size:12px;margin-top:6px">No other terminal has tag ${esc(d.bridge)} yet.</div>`:""}`}
 const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",2200)};
 const api=async(p,o)=>{const r=await fetch("api/"+p,o);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j};
 const ls=e=>{const v=S[e];return !e?"na":v==="on"?"on":(v===undefined||v==="unavailable"||v==="unknown")?"na":"off"};
@@ -202,8 +226,16 @@ const hit=c=>!q||[c.origin,c.note,c.note2,c.en,c.room,c.device,c.entity,c.relay,
 function legend(){const m=mode=="s"?Object.values(SC):mode=="l"?Object.values(LC):Object.entries(KC).map(([k,v])=>[v[0],v[1],k||"Unknown"]);$("lg").innerHTML=m.map(v=>`<span><i style="background:${v[0]}"></i>${esc(v[2])}</span>`).join("")}
 function stats(){const c=D.cores;$("sK").textContent=c.filter(x=>x.status=="known"||x.status=="confirmed").length;$("sC").textContent=c.filter(x=>x.status=="check").length;$("sU").textContent=c.filter(x=>x.status=="unknown").length}
 function cables(rail){const out=[];for(const c of D.cores.filter(x=>x.rail==rail)){let g=out.at(-1);if(!g||g.id!=c.cable){g={id:c.cable,origin:c.origin,ctype:c.ctype,t:[]};out.push(g)}g.t.push(c)}return out}
-function rails(){if(!D.cores.length){$("rails").innerHTML=`<div class="rail"><b>No schedule loaded yet.</b><div class="mu">Press Import and choose your Tabla Excel file (sheet Cores, optional sheet Devices).</div></div>`;return}const tags=brTags();$("rails").classList.toggle("hasbr",tags.length>0);$("rails").innerHTML=(tags.length?`<div class="brbar">Мост:${tags.map(([t,n])=>`<button class="chip${hb==t?" on":""}" data-hb="${esc(t)}" aria-pressed="${hb==t}"><i style="background:${brC(t)}"></i>${esc(t)} · ${n}</button>`).join("")}</div>`:"")+D.rails.map(r=>{const cs=cables(r.id);const last=cs.at(-1)?.t.at(-1)?.term||0;return `<div class="rail"><div class="rh"><span>${esc(r.name)}</span><span class="mu">1–${last}</span></div><div class="cabs">${cs.map(g=>{const on=sel&&sel.k=="t"&&sel.rail==r.id&&g.t.some(c=>c.term==sel.term);return `<div class="cab${on?" on":""}" title="${esc(g.origin)}">${g.t.map(c=>{const[b,f]=col(c);const glow=mode!="l"&&ls(c.entity)=="on";const bt=c.bridge,hl=hb&&bt==hb;return `<button class="tm${on&&sel.term==c.term?" sel":""}${hit(c)?"":" dim"}${glow?" glow":""}${hl?" hb":""}" style="background:${b};color:${f};border-color:${b.includes("--un")?"var(--ln)":"transparent"}${bt?`;box-shadow:inset 0 -5px 0 ${brC(bt)}${hl?`,0 0 0 2px var(--pn),0 0 0 4px ${brC(bt)}`:""}`:""}" data-r="${esc(r.id)}" data-t="${c.term}" aria-label="${esc(r.name)} ${c.term}${bt?" мост "+esc(bt):""}" title="${bt?esc("Мост "+bt):""}">${c.term}${bt?`<i class="btg" style="color:${brC(bt)}">${esc(bt)}</i>`:""}</button>`}).join("")}</div>`}).join("")}</div></div>`}).join("")}
-function devices(){for(const g of["breaker","relay","network"]){const ds=D.devices.filter(d=>d.group==g);const rows=[...new Set(ds.map(d=>d.row))];$("g-"+g).innerHTML=rows.map(rw=>`<div class="brow"><div class="bl">${esc(rw)} · ${ds.filter(d=>d.row==rw).length}</div>${ds.filter(d=>d.row==rw).map(d=>{const[b,f]=mode=="l"?LC[ls(d.entity)]:(SC[d.status]||SC.unknown);return `<button class="br${sel&&sel.k=="d"&&sel.id==d.id?" sel":""}${(!q||[d.label,d.note,d.circuit,d.rating,d.entity].join(" ").toLowerCase().includes(q))?"":" dim"}" style="background:${b};color:${f};min-width:${30*(+d.poles||1)+4}px" data-d="${esc(d.id)}"><span>${esc(d.label)}</span><i></i></button>`}).join("")}</div>`).join("")}}
+function rails(){if(!D.cores.length&&!D.devices.length){$("rails").innerHTML=`<div class="rail"><b>No schedule loaded yet.</b><div class="mu">Press Import and choose your Tabla Excel file (sheet Cores, optional sheet Devices).</div></div>`;return}
+const tags=brTags();$("rails").classList.toggle("hasbr",tags.length>0);const L=slots();
+$("rails").innerHTML=(tags.length?`<div class="brbar">Мост:${tags.map(([t,n])=>`<button class="chip${hb==t?" on":""}" data-hb="${esc(t)}" aria-pressed="${hb==t}"><i style="background:${brC(t)}"></i>${esc(t)} · ${n}</button>`).join("")}</div>`:"")+L.map((sl,i)=>{
+const mv=`<span class="mv"><button data-mv="${i}|-1" ${i?"":"disabled"} aria-label="Move up" title="Move up">▲</button><button data-mv="${i}|1" ${i<L.length-1?"":"disabled"} aria-label="Move down" title="Move down">▼</button></span>`;
+if(sl.type=="t"){const r=D.rails.find(x=>x.id==sl.ref);const cs=cables(r.id);const n=D.cores.filter(c=>c.rail==r.id).length;
+return `<div class="rail"><div class="rh"><span class="shn"><b>Шина ${sl.pos}</b><input class="rni" data-rname="${esc(r.id)}" data-o="${esc(r.name||"")}" value="${esc(r.name||"")}" placeholder="+ име" aria-label="Name of шина ${sl.pos}"><span class="mu">Клеми · ${n}</span></span>${mv}</div><div class="cabs">${cs.map(g=>{const on=sel&&sel.k=="t"&&sel.rail==r.id&&g.t.some(c=>c.term==sel.term);return `<div class="cab${on?" on":""}" title="${esc(g.origin)}">${g.t.map(c=>{const[b,f]=col(c);const glow=mode!="l"&&ls(c.entity)=="on";const bt=c.bridge,hl=hb&&bt==hb;return `<button class="tm${on&&sel.term==c.term?" sel":""}${hit(c)?"":" dim"}${glow?" glow":""}${hl?" hb":""}" style="background:${b};color:${f};border-color:${b.includes("--un")?"var(--ln)":"transparent"}${bt?`;box-shadow:inset 0 -5px 0 ${brC(bt)}${hl?`,0 0 0 2px var(--pn),0 0 0 4px ${brC(bt)}`:""}`:""}" data-r="${esc(r.id)}" data-t="${c.term}" aria-label="${esc(shina(r.id))} клема ${c.term}${bt?" мост "+esc(bt):""}" title="${bt?esc("Мост "+bt):""}">${c.term}${bt?`<i class="btg" style="color:${brC(bt)}">${esc(bt)}</i>`:""}</button>`}).join("")}</div>`}).join("")}</div></div>`}
+const ds=D.devices.filter(d=>d.group==sl.type&&d.row==sl.ref);
+return `<div class="rail dvr"><div class="rh"><span class="shn"><b>Шина ${sl.pos}</b><input class="rni" data-rrow="${esc(sl.type)}" data-o="${esc(sl.ref)}" value="${esc(sl.ref)}" aria-label="Name of шина ${sl.pos}"><span class="mu">${sl.type=="relay"?"Релеи":"Осигурувачи"} · ${ds.length}</span></span>${mv}</div><div class="brow">${ds.map(devTile).join("")}</div></div>`}).join("")}
+function devTile(d){const[b,f]=mode=="l"?LC[ls(d.entity)]:(SC[d.status]||SC.unknown);return `<button class="br${sel&&sel.k=="d"&&sel.id==d.id?" sel":""}${(!q||[d.label,d.note,d.circuit,d.rating,d.entity,goesText(d.goes)].join(" ").toLowerCase().includes(q))?"":" dim"}" style="background:${b};color:${f};min-width:${30*(+d.poles||1)+4}px" data-d="${esc(d.id)}" title="${esc([d.circuit,d.goes?"→ "+goesText(d.goes):""].filter(Boolean).join(" "))}"><span>${esc(d.label)}</span><i></i></button>`}
+function devices(){const ds=D.devices.filter(d=>d.group=="network");const rows=[...new Set(ds.map(d=>d.row))];$("g-network").innerHTML=rows.map(rw=>`<div class="brow"><div class="bl">${esc(rw)} · ${ds.filter(d=>d.row==rw).length}</div>${ds.filter(d=>d.row==rw).map(devTile).join("")}</div>`).join("")}
 function fld(id,label,val,type){if(type=="sel")return `<label for="${id}">${label}</label><select id="${id}">${val[1].map(o=>`<option${o==val[0]?" selected":""}>${esc(o)}</option>`).join("")}</select>`;return `<label for="${id}">${label}</label><input id="${id}" value="${esc(val)}"${type=="ent"?' list="ents" autocomplete="off"':type=="area"?' list="areas" autocomplete="off"':type=="dev"?' list="devs" autocomplete="off"':""}>`}
 function liveRow(e){if(!e)return "";const dom=e.split(".")[0],st=S[e];return `<div class="lv"><span>${esc(e)}</span><span class="mu">${esc(st??"not found")}</span>${TOG.includes(dom)&&st!==undefined?`<button class="sw${st=="on"?" o":""}" id="tg" data-e="${esc(e)}" aria-label="Toggle"><i></i></button>`:""}</div>`}
 function det(){const d=$("det");if(!sel){d.innerHTML=`<div class="mu">Tap a terminal, breaker, relay or port to see and edit it.${q?` Search “${esc(q)}”: ${D.cores.filter(hit).length} terminals match.`:""}</div>`;return}
@@ -221,27 +253,27 @@ const ci=(l,v)=>l.find(x=>x.toLowerCase()==String(v||"").trim().toLowerCase());
 const areaOf=v=>ci(R.areas,v),devOf=v=>ci(R.devices.map(d=>d.name),v),entOf=v=>R.entities.find(e=>e.id==v);
 const mark=(k,v)=>!v?"":(k=="room"?areaOf(v):devOf(v))?LINK:'<i title="Not linked to Home Assistant"></i>';
 function fillLists(){$("areas").innerHTML=R.areas.map(a=>`<option value="${esc(a)}">`).join("");$("devs").innerHTML=R.devices.map(d=>`<option value="${esc(d.name)}">${esc(d.area)}</option>`).join("");entList("")}
-function entList(dev){const used={};for(const c of D?.cores||[])if(c.entity)(used[c.entity]??=[]).push(c.rail+c.term);
+function entList(dev){const used={};for(const c of D?.cores||[])if(c.entity)(used[c.entity]??=[]).push(TL(c));
 const all=R.entities.length?R.entities:[],mine=dev?all.filter(e=>e.device==dev):[],rest=all.filter(e=>!mine.includes(e));
 $("ents").innerHTML=[...mine,...rest].map(e=>`<option value="${esc(e.id)}">${esc([e.name,e.device&&e.device!=dev?e.device:"",used[e.id]?"already on "+used[e.id].join(", "):""].filter(Boolean).join(" · "))}</option>`).join("")}
 async function loadHA(){try{const n=await api("ha");if(JSON.stringify(n)==JSON.stringify(R))return;R=n;fillLists();if(view=="t"&&!$("tw").contains(document.activeElement))table()}catch{}}
 const TC=[["kind","Kind","kd"],["note","Note","n"],["bridge","Мост","br"],["note2","Note 2","n2"],["en","Function (EN)","en"],["room","Room · HA area","r"],["device","Device · HA","dv"],["relay","Ch.","re"],["entity","HA entity","e"],["status","Status","s"],["comment","Comment",""]];
 const STC={known:"var(--ink)",check:"#c8371e",unknown:"light-dark(#d4cec6,#5a544d)",confirmed:"#1f6f8b"};
-const FL={check:["To check",c=>c.status=="check","#c8371e"],unknown:["Unknown",c=>c.status=="unknown","transparent"],noent:["No HA entity",c=>!c.entity,""]};
+const FL={check:["To check",c=>c.status=="check","#c8371e"],unknown:["Unknown",c=>c.status=="unknown","transparent"],noent:["No HA entity",c=>!c.entity,""],nob:["No breaker",c=>!fedBy(`t:${c.rail}:${c.term}`).length,""]};
 let view="m",trail="",tf="",sec="t";
-const SECS=[["t","Стеги · terminals"],["breaker","Осигурувачи · breakers"],["relay","Релеи · relays"],["network","Мрежа · network"],["box","Кутии · junction boxes"]];
+const SECS=[["t","Клеми · terminals"],["breaker","Осигурувачи · breakers"],["relay","Релеи · relays"],["network","Мрежа · network"],["box","Кутии · junction boxes"]];
 const secTabs=()=>`<div class="tabs sect" role="tablist">${SECS.map(([k,n])=>`<button data-sec="${k}" class="${k==sec?"on":""}" role="tab" aria-selected="${k==sec}">${n}<i>${k=="t"?D.cores.length:k=="box"?(D.boxes||[]).length:D.devices.filter(x=>x.group==k).length}</i></button>`).join("")}</div>`;
 const inRail=c=>!trail||c.rail==trail;
 function fbar(){if(sec=="box")return bfbar();if(sec!="t")return dfbar();const base=D.cores.filter(c=>inRail(c)&&hit(c)),shown=tf?base.filter(tfn()):base;
-$("fb").innerHTML=secTabs()+`<div class="tabs" role="tablist">${[["","Сите"],...D.rails.map(r=>[r.id,r.name])].map(([id,n])=>`<button data-rail="${esc(id)}" class="${id==trail?"on":""}" role="tab" aria-selected="${id==trail}">${esc(n)}<i>${D.cores.filter(c=>(!id||c.rail==id)&&hit(c)).length}</i></button>`).join("")}</div>
+$("fb").innerHTML=secTabs()+`<div class="tabs" role="tablist">${[["","Сите"],...slots().filter(x=>x.type=="t").map(x=>[x.ref,"Шина "+x.pos])].map(([id,n])=>`<button data-rail="${esc(id)}" class="${id==trail?"on":""}" role="tab" aria-selected="${id==trail}">${esc(n)}<i>${D.cores.filter(c=>(!id||c.rail==id)&&hit(c)).length}</i></button>`).join("")}</div>
 ${Object.entries(FL).map(([k,[n,f,c]])=>`<button class="chip${tf==k?" on":""}" data-tf="${k}" aria-pressed="${tf==k}">${c?`<i style="background:${c};${c=="transparent"?"border:1px solid var(--mu)":""}"></i>`:""}${n} · ${base.filter(f).length}</button>`).join("")}
 ${brChips(base)}<span class="cnt">${shown.length==D.cores.length?`${shown.length} terminals`:`${shown.length} of ${D.cores.length} terminals`}</span>`}
 const pill=k=>{const[b,f]=KC[k]||KC[""];return `background-color:${b};color:${f}`};
 function liveBits(e){const st=S[e];return `<span class="dot" data-ld style="background:${ls(e)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span>`}
 function table(){fillBoxes();if(sec=="box")return btable();if(sec!="t")return dtable();fbar();if(!D.cores.length){$("tw").innerHTML='<div style="padding:12px" class="mu">No schedule loaded yet. Press Import.</div>';return}
 const rows=D.cores.filter(c=>inRail(c)&&hit(c)&&(!tf||tfn()(c)));fillBr();ROWS=rows;let pk=null,h="";const rn=id=>(D.rails.find(r=>r.id==id)||{}).name||id;
-rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="${TC.length+1}"><span class="gh" data-rail="${esc(c.rail)}" data-cab="${esc(c.cable)}"><input class="gi go" list="boxl" data-cf="origin" data-o="${esc(c.origin)}" value="${esc(c.origin)}" placeholder="Cable from…" aria-label="Cable origin" title="Edit cable – applies to all ${all.length} wires"><input class="gi gt" data-cf="ctype" data-o="${esc(c.ctype)}" value="${esc(c.ctype)}" placeholder="type" aria-label="Cable type" title="Cable type"><span>${esc(rn(c.rail))} · терминали ${all[0].term}–${all.at(-1).term}</span></span></td></tr>`}
-h+=`<tr class="r" data-r="${esc(c.rail)}" data-t="${c.term}"><td class="k">${esc(c.rail)}<b>${c.term}</b></td>${TC.map(([k])=>{const v=c[k]??"",a=`data-f="${k}" data-row="${i}" data-o="${esc(v)}" aria-label="${k} ${esc(c.rail)}${c.term}"`;
+rows.forEach((c,i)=>{const gk=c.rail+"|"+c.cable;if(gk!=pk){pk=gk;const all=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable);h+=`<tr class="g"><td colspan="${TC.length+1}"><span class="gh" data-rail="${esc(c.rail)}" data-cab="${esc(c.cable)}"><input class="gi go" list="boxl" data-cf="origin" data-o="${esc(c.origin)}" value="${esc(c.origin)}" placeholder="Cable from…" aria-label="Cable origin" title="Edit cable – applies to all ${all.length} wires"><input class="gi gt" data-cf="ctype" data-o="${esc(c.ctype)}" value="${esc(c.ctype)}" placeholder="type" aria-label="Cable type" title="Cable type"><span>${esc(shina(c.rail))} · клеми ${all[0].term}–${all.at(-1).term}</span></span></td></tr>`}
+h+=`<tr class="r" data-r="${esc(c.rail)}" data-t="${c.term}"><td class="k">${railPos(c.rail)}-<b>${c.term}</b></td>${TC.map(([k])=>{const v=c[k]??"",a=`data-f="${k}" data-row="${i}" data-o="${esc(v)}" aria-label="${k} ${esc(c.rail)}${c.term}"`;
 if(k=="kind")return `<td><select class="pill" ${a} style="${pill(v)}">${KINDS.map(o=>`<option value="${esc(o)}"${o==v?" selected":""}>${o||"—"}</option>`).join("")}</select></td>`;
 if(k=="status")return `<td><div class="stw"><span class="dot" style="background:${STC[v]||STC.unknown}"></span><select ${a}>${STAT.map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select></div></td>`;
 if(k=="bridge")return `<td><input class="brg" ${a} value="${esc(v)}" placeholder="+ мост" list="brl" autocomplete="off" spellcheck="false" style="${brSt(v)}" title="${v?esc("Мост "+v+": "+brTerms(v).join(" ")):"Same tag = physically connected"}"></td>`;
@@ -266,58 +298,61 @@ for(const x of D.cores)if(x.rail==rail&&String(x.cable)==String(cable)){if("orig
 async function cabCell(el){const g=el.closest(".gh"),td=el.closest("td"),k=el.dataset.cf,v=el.value.trim();if(v==el.dataset.o)return;
 try{const r=await saveCable(g.dataset.rail,g.dataset.cab,{[k]:v});el.dataset.o=v;td.classList.remove("ok");void td.offsetWidth;td.classList.add("ok");toast(`Cable updated · ${r.cores.length} wires`)}catch(e){el.value=el.dataset.o;toast("Save failed: "+e.message)}}
 // ---- devices table ----
-const DEV_F=["label","poles","rating","circuit","note","device","entity","status"];
-const DC={breaker:{one:"breaker",row:"Row",cols:[["poles","Poles","pl"],["rating","Rating","rt"],["circuit","Circuit / feeds","cc"],["note","Note",""],["entity","HA entity","e"],["status","Status","s"]]},
+const DEV_F=["label","poles","rating","circuit","goes","note","device","entity","status"];
+const DC={breaker:{one:"breaker",row:"Row",cols:[["poles","Poles","pl"],["rating","Rating","rt"],["circuit","Circuit","cc"],["goes","Оди кон · goes to","go"],["note","Note",""],["entity","HA entity","e"],["status","Status","s"]]},
 relay:{one:"relay",row:"Group",cols:[["rating","Board / channels","rt"],["circuit","Feeds","cc"],["note","Note",""],["device","HA device","dv"],["entity","HA entity","e"],["status","Status","s"]]},
 network:{one:"port",row:"Panel",cols:[["rating","Patch / switch","rt"],["circuit","Goes to","cc"],["note","Note",""],["device","HA device","dv"],["entity","HA entity","e"],["status","Status","s"]]}};
 let DROWS=[];
 const devById=id=>D.devices.find(x=>x.id==id);
 const dhit=x=>!q||[x.label,x.row,x.rating,x.circuit,x.note,x.device,x.entity].join(" ").toLowerCase().includes(q);
 function dfbar(){const all=D.devices.filter(x=>x.group==sec),base=all.filter(dhit),shown=tf?base.filter(FL[tf][1]):base,rows=new Set(all.map(x=>x.row)).size,cf=DC[sec];
-$("fb").innerHTML=secTabs()+Object.entries(FL).map(([k,[n,f,c]])=>`<button class="chip${tf==k?" on":""}" data-tf="${k}" aria-pressed="${tf==k}">${c?`<i style="background:${c};${c=="transparent"?"border:1px solid var(--mu)":""}"></i>`:""}${n} · ${base.filter(f).length}</button>`).join("")+
+$("fb").innerHTML=secTabs()+Object.entries(FL).filter(([k])=>k!="nob").map(([k,[n,f,c]])=>`<button class="chip${tf==k?" on":""}" data-tf="${k}" aria-pressed="${tf==k}">${c?`<i style="background:${c};${c=="transparent"?"border:1px solid var(--mu)":""}"></i>`:""}${n} · ${base.filter(f).length}</button>`).join("")+
 `<span class="cnt">${shown.length==all.length?all.length:shown.length+" of "+all.length} ${cf.one}${all.length==1?"":"s"} in ${rows} ${cf.row.toLowerCase()}${rows==1?"":"s"}</span>`}
-function dtable(){dfbar();const cf=DC[sec],all=D.devices.filter(x=>x.group==sec);DROWS=all.filter(x=>dhit(x)&&(!tf||FL[tf][1](x)));
+function dtable(){dfbar();fillGoes();const cf=DC[sec],all=D.devices.filter(x=>x.group==sec);DROWS=all.filter(x=>dhit(x)&&(!tf||FL[tf][1](x)));
 const rows=[...new Set(all.map(x=>x.row))];let h="",i=0;
 for(const rn of rows){const inRow=all.filter(x=>x.row==rn),vis=DROWS.filter(x=>x.row==rn);if(!vis.length&&(q||tf))continue;
-h+=`<tr class="g"><td colspan="${cf.cols.length+2}"><span class="gh"><input class="gi go" data-rn="${esc(rn)}" data-o="${esc(rn)}" value="${esc(rn)}" aria-label="Rename row" title="Rename this ${cf.row.toLowerCase()}"><span>${inRow.length} ${cf.one}${inRow.length==1?"":"s"}</span></span></td></tr>`;
+h+=`<tr class="g"><td colspan="${cf.cols.length+2}"><span class="gh">${sec!="network"?`<b class="shb">Шина ${rowPos(sec,rn)}</b>`:""}<input class="gi go" data-rn="${esc(rn)}" data-o="${esc(rn)}" value="${esc(rn)}" aria-label="Rename row" title="Rename this ${cf.row.toLowerCase()}"><span>${inRow.length} ${cf.one}${inRow.length==1?"":"s"}</span></span></td></tr>`;
 for(const x of vis){const r=i++,a=k=>`data-df="${k}" data-row="${r}" data-o="${esc(x[k]??"")}" aria-label="${k} ${esc(x.label)}"`;
 h+=`<tr class="r" data-id="${esc(x.id)}"><td class="k dk"><input class="lbi" ${a("label")} value="${esc(x.label)}" placeholder="#" title="Number – click to rename"></td>${cf.cols.map(([k])=>{const v=x[k]??"";
+if(k=="goes"){const gt=goesText(v);return `<td><input class="goi" data-df="goes" data-row="${r}" data-o="${esc(gt)}" value="${esc(gt)}" placeholder="+ клема, релеј, кутија…" list="gol" autocomplete="off" title="${esc(gt||"Type e.g. 1-12, 1-13, Релеј 4")}"></td>`}
 if(k=="poles")return `<td><span class="poles" role="group" aria-label="Poles">${[1,2,3].map(n=>`<button data-pole="${n}" class="${+v==n||(!v&&n==1)?"on":""}" aria-pressed="${+v==n}">${n}</button>`).join("")}</span></td>`;
 if(k=="status")return `<td><div class="stw"><span class="dot" style="background:${STC[v]||STC.unknown}"></span><select ${a(k)}>${STAT.map(o=>`<option${o==v?" selected":""}>${o}</option>`).join("")}</select></div></td>`;
 if(k=="entity")return `<td data-e="${esc(v)}"><div class="ent">${liveBits(v)}<input ${a(k)} value="${esc(v)}" placeholder="+ link entity" list="ents" autocomplete="off" spellcheck="false"></div><span class="lvs">${esc(v?S[v]??"":"")}</span></td>`;
 if(k=="device")return `<td><div class="lk"><span class="m">${mark(k,v)}</span><input ${a(k)} value="${esc(v)}" placeholder="+ device" list="devs" autocomplete="off" title="${esc(v)}"></div></td>`;
 return `<td><input ${a(k)} value="${esc(v)}" placeholder="—" title="${esc(v)}"></td>`}).join("")}<td class="act"><button data-open title="Open edit window" aria-label="Open ${esc(x.label)}">⤢</button><button data-del title="Remove" aria-label="Remove ${esc(x.label)}">×</button></td></tr>`}
 if(!q&&!tf)h+=`<tr class="add"><td colspan="${cf.cols.length+2}"><button data-add="${esc(rn)}">+ Add ${cf.one} to ${esc(rn)}</button></td></tr>`}
-const W={pl:"120px",rt:"150px",cc:"24%",dv:"15%",e:"19%",s:"130px"};
+const W={pl:"120px",rt:"110px",cc:"15%",go:"22%",dv:"15%",e:"19%",s:"130px"};
 $("tw").innerHTML=(h?`<table class="tt dvt"><colgroup><col style="width:110px">${cf.cols.map(c=>`<col${W[c[2]]?` style="width:${W[c[2]]}"`:""}>`).join("")}<col style="width:76px"></colgroup><thead><tr><th class="k">Number</th>${cf.cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr></thead><tbody>${h}</tbody></table>`:'<div style="padding:12px" class="mu">Nothing matches.</div>')+
 (!q&&!tf?`<div style="padding:8px 10px"><button class="newrow" data-newrow>+ New ${cf.row.toLowerCase()} of ${cf.one}s</button></div>`:"")}
 async function devPost(id,body){const r=await api("device",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,...body})});Object.assign(devById(id),r.device);return r.device}
-async function devCell(el){const tr=el.closest("tr"),td=el.closest("td"),x=devById(tr.dataset.id),k=el.dataset.df;let v=el.value.trim();
+async function devCell(el){const tr=el.closest("tr"),td=el.closest("td"),x=devById(tr.dataset.id),k=el.dataset.df;let v=el.value.trim();if(k=="goes"){if(/[,;]\s*$/.test(el.value))return;v=gParse(v);if(String(x.goes||"")==v){el.value=goesText(v);return}td.classList.remove("ok","er");try{await devPost(x.id,{goes:v});el.value=goesText(v);el.dataset.o=el.value;el.title=el.value;dfbar();void td.offsetWidth;td.classList.add("ok")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}return}
 if(k=="device")v=devOf(v)||v;if(v!=el.value)el.value=v;if(k=="status")el.previousElementSibling.style.background=STC[v]||STC.unknown;
 if(!x||String(x[k]??"")==v)return;const body={[k]:v},auto=[];const en=k=="entity"&&entOf(v);if(en&&en.device&&sec!="breaker"&&!devOf(x.device)){body.device=en.device;auto.push("device")}
 td.classList.remove("ok","er");try{await devPost(x.id,body);el.dataset.o=v;el.title=v;const m=el.closest(".lk")?.querySelector(".m");if(m)m.innerHTML=mark(k,v);
 for(const f of auto){const y=tr.querySelector(`[data-df="${f}"]`);y.value=x[f];y.dataset.o=x[f];y.closest(".lk").querySelector(".m").innerHTML=mark(f,x[f]);const yt=y.closest("td");yt.classList.remove("ok");void yt.offsetWidth;yt.classList.add("ok","au")}
 if(k=="entity"){td.dataset.e=v;liveTable()}dfbar();void td.offsetWidth;td.classList.add("ok")}catch(e){td.classList.add("er");toast("Save failed: "+e.message)}}
 async function rowRename(el){const to=el.value.trim();if(!to){el.value=el.dataset.o;return}if(to==el.dataset.o)return;
-try{const r=await api("row_rename",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group:sec,row:el.dataset.o,to})});D.devices=r.devices;toast("Renamed to "+to);table()}catch(e){el.value=el.dataset.o;toast("Rename failed: "+e.message)}}
+try{const r=await api("row_rename",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group:sec,row:el.dataset.o,to})});D.devices=r.devices;if(r.layout)D.layout=r.layout;toast("Renamed to "+to);table()}catch(e){el.value=el.dataset.o;toast("Rename failed: "+e.message)}}
 async function devClick(e){const b=e.target.closest("button");if(!b){const tr=e.target.closest("tr.r");if(tr&&!e.target.closest("input,select"))openDevPop(devById(tr.dataset.id));return}const tr=b.closest("tr"),x=tr&&devById(tr.dataset.id);
 if(b.dataset.pole&&x){const n=+b.dataset.pole;if(+x.poles==n)return;try{await devPost(x.id,{poles:String(n)});b.parentElement.querySelectorAll("button").forEach(y=>{y.classList.toggle("on",y==b);y.setAttribute("aria-pressed",y==b)});const td=b.closest("td");td.classList.remove("ok");void td.offsetWidth;td.classList.add("ok")}catch(er){toast("Save failed: "+er.message)}return}
 if(b.hasAttribute("data-open")&&x)return openDevPop(x);
-if(b.hasAttribute("data-del")&&x){if(!confirm(`Remove ${DC[sec].one} ${x.label||x.id}${x.circuit?" ("+x.circuit+")":""}?`))return;try{const r=await api("device_remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id})});D.devices=r.devices;toast("Removed "+(x.label||x.id));table()}catch(er){toast("Remove failed: "+er.message)}return}
+if(b.hasAttribute("data-del")&&x){if(!confirm(`Remove ${DC[sec].one} ${x.label||x.id}${x.circuit?" ("+x.circuit+")":""}?`))return;try{const r=await api("device_remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:x.id})});D.devices=r.devices;if(r.layout)D.layout=r.layout;toast("Removed "+(x.label||x.id));table()}catch(er){toast("Remove failed: "+er.message)}return}
 let row=b.dataset.add;if(b.hasAttribute("data-newrow")){const rs=new Set(D.devices.filter(y=>y.group==sec).map(y=>y.row));let n=rs.size+1;while(rs.has(`${DC[sec].row} ${n}`))n++;row=`${DC[sec].row} ${n}`}
-if(row!==undefined){try{const r=await api("device_add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group:sec,row})});D.devices=r.devices;table();const ni=$("tw").querySelector(`tr[data-id="${CSS.escape(r.device.id)}"] [data-df="label"]`);if(ni){ni.focus();ni.select()}toast(`Added ${r.device.label||DC[sec].one}`)}catch(er){toast("Add failed: "+er.message)}}}
-function openDevPop(x){P={c:x,d:{...x},open:"",q:"",kind:"d"};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop()}
+if(row!==undefined){try{const r=await api("device_add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group:sec,row})});D.devices=r.devices;if(r.layout)D.layout=r.layout;table();const ni=$("tw").querySelector(`tr[data-id="${CSS.escape(r.device.id)}"] [data-df="label"]`);if(ni){ni.focus();ni.select()}toast(`Added ${r.device.label||DC[sec].one}`)}catch(er){toast("Add failed: "+er.message)}}}
+function openDevPop(x){fillGoes();P={c:x,d:{...x},open:"",q:"",kind:"d"};$("pop").hidden=false;document.body.style.overflow="hidden";drawPop()}
 async function saveDevPop(){const body={};for(const k of DEV_F)if(String(P.d[k]??"")!==String(P.c[k]??""))body[k]=String(P.d[k]??"").trim();try{await devPost(P.c.id,body);toast("Saved "+(P.c.label||P.c.id));return true}catch(e){toast("Save failed: "+e.message);return false}}
 function drawDevPop(){const {c,d}=P,g=c.group,cf=DC[g],prev=navPop(-1),next=navPop(1),lab=Object.fromEntries(cf.cols.map(x=>[x[0],x[1]]));
 const inp=(k,l)=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k]??"")}"></div>`;
 const st=d.entity?S[d.entity]:undefined,dom=(d.entity||"").split(".")[0],sib=D.devices.filter(x=>x.group==g&&x.row==c.row);
 $("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${esc(cf.one)} ${esc(c.label)}">
-<div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous">‹</button><div><div class="t">${/^[0-9]/.test(d.label||"")||!d.label?esc(cf.one[0].toUpperCase()+cf.one.slice(1))+" ":""}${esc(d.label||"")}${d.circuit?" · "+esc(d.circuit):""}</div><div class="s">${esc(c.row||"")} · ${esc(c.id)}</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
+<div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous">‹</button><div><div class="t">${/^[0-9]/.test(d.label||"")||!d.label?esc(cf.one[0].toUpperCase()+cf.one.slice(1))+" ":""}${esc(d.label||"")}${d.circuit?" · "+esc(d.circuit):""}</div><div class="s">${g!="network"?"Шина "+rowPos(g,c.row)+" · ":""}${esc(c.row||"")} · ${esc(c.id)}</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
 <div class="mb"><div class="mc">
 <div class="g2">${inp("label","Number")}${g=="breaker"?`<div><span class="lab">Poles</span><div class="chs st">${[1,2,3].map(n=>`<button data-pole="${n}" class="${(+d.poles||1)==n?"on":""}" aria-pressed="${(+d.poles||1)==n}">${n}-pole</button>`).join("")}</div></div>`:inp("rating",lab.rating)}</div>
 ${g=="breaker"?`<div class="g2">${inp("rating",lab.rating)}<div></div></div>`:""}
 <span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
-${inp("circuit",lab.circuit)}${inp("note","Note")}
+${inp("circuit",lab.circuit)}
+${g=="breaker"?`<span class="lab">Оди кон · goes to</span><div class="gch">${gToks(d.goes).map((t,i)=>`<span class="gc g${t[0]}">${esc(gLabel(t))}<small>${{t:"клема",d:"релеј",b:"кутија",x:"point"}[t[0]]}</small><button data-gx="${i}" aria-label="Remove ${esc(gLabel(t))}">×</button></span>`).join("")}<input class="in gadd" id="p-gadd" list="gol" autocomplete="off" placeholder="+ add клема / релеј / кутија / text… (Enter)" aria-label="Add a point this breaker goes to"></div><div class="mu" style="font-size:12px;margin-top:4px">Type 1-12, 1-12..1-14, Релеј 4 or a box name; several with commas.</div>`:g=="relay"?fedHTML("d:"+c.id):""}
+${inp("note","Note")}
 </div><div class="mc">
 ${g!="breaker"?pickHTML("device","Home Assistant · Device"):""}${pickHTML("entity",g=="breaker"?"Home Assistant · Entity":"Entity")}
 ${d.entity?`<div class="plive"><span class="dot" style="background:${ls(d.entity)=="on"?"#EF9F27":st===undefined?"transparent":"#aaa"}"></span><span>${esc(st??"not found")}</span>${TOG.includes(dom)&&st!==undefined?`<button class="sw${st=="on"?" o":""}" id="ptg" aria-label="Toggle"><i></i></button>`:""}</div>`:""}
@@ -333,7 +368,7 @@ const boxById=id=>(D.boxes||[]).find(x=>x.id==id);
 const clFix=b=>{const n=+b.clemas||0,cl=(b.cl||[]).slice(0,n);while(cl.length<n)cl.push({what:"",joins:""});return cl};
 const low=v=>String(v||"").trim().toLowerCase();
 function boxCables(b){if(!b.name)return[];const m=new Map();for(const c of D.cores)if(low(c.origin)==low(b.name)){const k=c.rail+"|"+c.cable;if(!m.has(k))m.set(k,{rail:c.rail,cable:c.cable,ctype:c.ctype,t:[]});m.get(k).t.push(c.term)}return[...m.values()]}
-const cabTag=(g,long)=>`<button class="cabg" data-ocab="${esc(g.rail+"|"+g.cable)}" title="Open ${esc(g.cable)}">${esc(g.cable||g.rail)}${g.ctype?" · "+esc(g.ctype):""}${long?` · terminals ${esc(g.rail)}${g.t[0]}–${esc(g.rail)}${g.t.at(-1)}`:""}</button>`;
+const cabTag=(g,long)=>`<button class="cabg" data-ocab="${esc(g.rail+"|"+g.cable)}" title="Open ${esc(g.cable)}">${esc(g.cable||g.rail)}${g.ctype?" · "+esc(g.ctype):""}${long?` · клеми ${railPos(g.rail)}-${g.t[0]}–${railPos(g.rail)}-${g.t.at(-1)}`:""}</button>`;
 const bhit=b=>!q||[b.name,b.room,b.location,b.note,...(b.cl||[]).flatMap(x=>[x.what,x.joins])].join(" ").toLowerCase().includes(q);
 function fillBoxes(){$("boxl").innerHTML=(D.boxes||[]).filter(b=>b.name).map(b=>`<option value="${esc(b.name)}">${esc(b.room)}</option>`).join("")}
 function bfbar(){const all=D.boxes||[],base=all.filter(bhit),shown=tf&&BFL[tf]?base.filter(BFL[tf][1]):base,rooms=new Set(all.map(b=>b.room)).size,cl=all.reduce((a,b)=>a+(+b.clemas||0),0);
@@ -378,7 +413,7 @@ $("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="
 <div class="mb"><div class="mc">
 ${inp("name","Name","Разводна кутија …")}
 ${pickHTML("room","Room · HA area")}
-${inp("location","Location","над врата, 2.1 m")}
+${inp("location","Location","над врата, 2.1 m")}${fedHTML("b:"+c.id)}
 <span class="lab">Клеми · clemas</span><div class="stp"><button data-step="-1" aria-label="Fewer clemas">−</button><b>${+d.clemas||0}</b><button data-step="1" aria-label="More clemas">+</button></div>
 <span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
 ${inp("note","Note")}
@@ -408,7 +443,7 @@ function navPop(step){if(P.kind=="b")return BROWS[BROWS.indexOf(P.c)+step];if(P.
 function pickItems(f){const d=P.d,q=P.q.toLowerCase(),m=x=>!q||x.toLowerCase().includes(q),G=[];
 if(f=="room"){G.push(["Home Assistant areas",R.areas.filter(m).map(a=>({v:a,l:a,s:R.devices.filter(x=>x.area==a).length+" devices"}))])}
 if(f=="device"){const ar=areaOf(d.room),ok=x=>m(x.name+" "+x.area);if(ar)G.push(["In "+ar,R.devices.filter(x=>x.area==ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))]);G.push([ar?"Other devices":"Devices",R.devices.filter(x=>x.area!=ar&&ok(x)).map(x=>({v:x.name,l:x.name,s:x.area}))])}
-if(f=="entity"){const dv=devOf(d.device),ar=areaOf(d.room),used={};for(const c of D.cores)if(c.entity&&c!=P.c)(used[c.entity]??=[]).push(c.rail+c.term);
+if(f=="entity"){const dv=devOf(d.device),ar=areaOf(d.room),used={};for(const c of D.cores)if(c.entity&&c!=P.c)(used[c.entity]??=[]).push(TL(c));
 const it=e=>({v:e.id,l:e.id,code:1,s:[e.name,used[e.id]?"already on "+used[e.id].join(", "):""].filter(Boolean).join(" · ")}),ok=e=>m(e.id+" "+e.name+" "+e.device);
 const a=dv?R.entities.filter(e=>e.device==dv&&ok(e)):[],b=ar?R.entities.filter(e=>e.area==ar&&e.device!=dv&&ok(e)):[],rest=q?R.entities.filter(e=>!a.includes(e)&&!b.includes(e)&&ok(e)):[];
 if(dv)G.push([dv,a.map(it)]);if(ar)G.push(["Other in "+ar,b.map(it)]);if(q)G.push(["All",rest.slice(0,150).map(it)]);if(!dv&&!ar&&!q)G.push(["Type to search all "+R.entities.length+" entities",[]])}
@@ -425,13 +460,13 @@ return `<label class="lab">${label}</label><div class="pk${isO?" open":""}">${bt
 function drawPop(){if(P.kind=="b")return drawBoxPop();if(P.kind=="d")return drawDevPop();const {c,d}=P,cab=D.cores.filter(x=>x.rail==c.rail&&x.cable==c.cable),prev=navPop(-1),next=navPop(1);
 const inp=(k,l)=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" id="p-${k}" data-pf="${k}" value="${esc(d[k])}"></div>`;
 const st=d.entity?S[d.entity]:undefined,dom=(d.entity||"").split(".")[0];
-$("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${esc(c.rail)}${c.term}">
-<div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous terminal">‹</button><div><div class="t">${esc(c.rail)}${c.term}${d.note?" · "+esc(d.note):""}</div><div class="s">${esc(rnm(c.rail))} · ${esc(c.origin||"")}${c.ctype?" · "+esc(c.ctype):""}${c.core?" · жила "+esc(c.core):""}</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next terminal">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
+$("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${TL(c)}">
+<div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous terminal">‹</button><div><div class="t">${TL(c)}${d.note?" · "+esc(d.note):""}</div><div class="s">${esc(shina(c.rail))} · ${esc(c.origin||"")}${c.ctype?" · "+esc(c.ctype):""}${c.core?" · жила "+esc(c.core):""}</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next terminal">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
 <div class="mb"><div class="mc">
 <div class="g2 cabf">${inp("origin","Cable · all "+cab.length+" wires").replace("<input ",'<input list="boxl" ')}${inp("ctype","Cable type")}</div>
 <span class="lab">Kind</span><div class="chs">${KINDS.filter(Boolean).map(k=>`<button data-kind="${esc(k)}" class="${d.kind==k?"on":""}" style="${pill(k)}" aria-pressed="${d.kind==k}">${esc(k)}</button>`).join("")}</div>
 <span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<button data-st="${k}" class="${d.status==k?"on":""}" aria-pressed="${d.status==k}"><span class="dot" style="background:${STC[k]}"></span>${k}</button>`).join("")}</div>
-${brPop(d,c)}
+${brPop(d,c)}${fedHTML(`t:${c.rail}:${c.term}`)}
 <div class="g2">${inp("note","Note")}${inp("note2","Note 2")}</div><div class="g2">${inp("en","Function (EN)")}${inp("relay","Ch.")}</div>
 <label class="lab" for="p-comment">Comment</label><textarea class="in" id="p-comment" data-pf="comment">${esc(d.comment)}</textarea>
 </div><div class="mc">
@@ -441,6 +476,9 @@ ${d.entity?`<div class="plive"><span class="dot" style="background:${ls(d.entity
 </div></div>
 <div class="mf"><span class="h">Esc close · ‹ › previous / next · Ctrl+Enter save</span><span class="sp"></span><button class="btn" data-x>Cancel</button><button class="btn" data-sn ${next?"":"disabled"}>Save &amp; next ›</button><button class="btn pri" data-sv>Save</button></div></div>`;
 if(P.open)setTimeout(()=>{const q=$("pq");if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},0)}
+$("pop").addEventListener("keydown",e=>{if(e.target.id=="p-gadd"&&e.key=="Enter"){e.preventDefault();e.stopPropagation();gAdd(e.target)}},true);
+$("pop").addEventListener("change",e=>{if(e.target.id=="p-gadd")gAdd(e.target)});
+function gAdd(el){const v=el.value.trim();el.value="";if(!v)return;const add=gToks(gParse(v));P.d.goes=[...new Set([...gToks(P.d.goes),...add])].join("|");drawPop();setTimeout(()=>$("p-gadd")?.focus(),0)}
 $("pop").addEventListener("input",e=>{const ci=e.target.dataset.ci;if(ci!==undefined){P.d.cl=clFix(P.d);P.d.cl[+ci][e.target.dataset.ck]=e.target.value;return}const k=e.target.dataset.pf;if(k){P.d[k]=e.target.value;return}if(e.target.id=="pq"){P.q=e.target.value;const pos=e.target.selectionStart;drawPop();const q=$("pq");if(q){q.focus();q.setSelectionRange(pos,pos)}}});
 $("pop").addEventListener("click",async e=>{const t=e.target;if(t==$("pop")){if(!dirty()||confirm("Discard changes?"))closePop();return}
 const b=t.closest("button");if(!b){if(P.open&&!t.closest(".pk")){P.open="";drawPop()}return}
@@ -449,6 +487,8 @@ if(b.dataset.pv!==undefined){pickVal(b.closest(".pk").querySelector("[data-pk]")
 if(b.dataset.kind!==undefined){P.d.kind=P.d.kind==b.dataset.kind?"":b.dataset.kind;drawPop();return}
 if(b.dataset.st){P.d.status=b.dataset.st;drawPop();return}
 if(b.dataset.pole){P.d.poles=+b.dataset.pole;drawPop();return}
+if(b.dataset.gx!==undefined){const t=gToks(P.d.goes);t.splice(+b.dataset.gx,1);P.d.goes=t.join("|");drawPop();setTimeout(()=>$("p-gadd")?.focus(),0);return}
+if(b.dataset.fed){const x=devById(b.dataset.fed);if(x&&(await savePop())){DROWS=D.devices.filter(y=>y.group=="breaker");P={c:x,d:{...x},open:"",q:"",kind:"d"};drawPop()}return}
 if(b.dataset.br!==undefined){P.d.bridge=b.dataset.br;P.newbr=false;drawPop();return}
 if(b.hasAttribute("data-brnew")){P.newbr=true;P.d.bridge=brNext();drawPop();setTimeout(()=>{const x=$("p-bridge");if(x){x.focus();x.select()}},0);return}
 if(b.dataset.cgo){const [r,t]=b.dataset.cgo.split("|");const c=coreOf(r,+t);if(c&&(await savePop())){if(!ROWS.includes(c))ROWS=D.cores.filter(x=>x.rail==r);P={c,d:{...c},open:"",q:"",kind:"t"};drawPop()}return}
@@ -475,7 +515,11 @@ document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset
 function close(){sel=null;draw()}
 function paint(){rails();devices()}
 function draw(){stats();paint();det()}
-document.addEventListener("click",e=>{if(e.target.closest("#pop"))return;const hbb=e.target.closest("[data-hb]");if(hbb){hb=hb==hbb.dataset.hb?"":hbb.dataset.hb;rails();return}const t=e.target.closest(".tm,.cr");if(t){const c=D.cores.find(x=>x.rail==t.dataset.r&&x.term==+t.dataset.t);ROWS=D.cores.filter(x=>x.rail==c.rail);openPop(c);return}const b=e.target.closest("[data-d]");if(b){const x=devById(b.dataset.d);if(!x)return;DROWS=D.devices.filter(y=>y.group==x.group);openDevPop(x)}});
+document.addEventListener("change",async e=>{const el=e.target;if(!el.classList||!el.classList.contains("rni"))return;const v=el.value.trim();if(v==el.dataset.o)return;
+try{if(el.dataset.rname!==undefined){const r=await api("rail",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:el.dataset.rname,name:v})});D.rails=r.rails}
+else{if(!v){el.value=el.dataset.o;return}const r=await api("row_rename",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group:el.dataset.rrow,row:el.dataset.o,to:v})});D.devices=r.devices;D.layout=r.layout}
+el.dataset.o=v;toast("Renamed");setTimeout(rails,0)}catch(er){el.value=el.dataset.o;toast("Rename failed: "+er.message)}});
+document.addEventListener("click",async e=>{if(e.target.closest("#pop"))return;const mvb=e.target.closest("[data-mv]");if(mvb){const [i,d]=mvb.dataset.mv.split("|").map(Number),o=[...D.layout];[o[i],o[i+d]]=[o[i+d],o[i]];try{const r=await api("layout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order:o})});D.layout=r.layout;rails();toast("Moved to Шина "+(i+d+1))}catch(er){toast("Move failed: "+er.message)}return}if(e.target.closest(".rni"))return;const hbb=e.target.closest("[data-hb]");if(hbb){hb=hb==hbb.dataset.hb?"":hbb.dataset.hb;rails();return}const t=e.target.closest(".tm,.cr");if(t){const c=D.cores.find(x=>x.rail==t.dataset.r&&x.term==+t.dataset.t);ROWS=D.cores.filter(x=>x.rail==c.rail);openPop(c);return}const b=e.target.closest("[data-d]");if(b){const x=devById(b.dataset.d);if(!x)return;DROWS=D.devices.filter(y=>y.group==x.group);openDevPop(x)}});
 document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x==b));legend();paint();if(sel&&sel.k!="h")det()});
 $("q").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();if(view=="t"){table();return}paint();if(!sel)det()});
 $("hb").onclick=()=>{if(view=="t")setView("m");sel={k:"h"};paint();det()};

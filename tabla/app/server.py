@@ -35,7 +35,7 @@ DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate"
 CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge")
 BOX_FIELDS = ("name", "room", "location", "clemas", "note", "status")
 BOX_KEYS = ["id", "name", "room", "location", "clemas", "note", "status", "clema list"]
-DEV_FIELDS = ("label", "poles", "rating", "circuit", "note", "device", "entity", "status")
+DEV_FIELDS = ("label", "poles", "rating", "circuit", "goes", "note", "device", "entity", "status")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
@@ -58,9 +58,30 @@ def load():
     with open(DB, encoding="utf-8") as f:
         data = json.load(f)
     data.setdefault("boxes", [])
-    if ensure_ports(data):
+    if ensure_ports(data) | ensure_layout(data):
         save(data)
     return data
+
+
+def layout_keys(data):
+    """Every DIN rail (шина): terminal rails, then breaker rows, then relay rows (default order)."""
+    keys = ["t:" + r["id"] for r in data["rails"]]
+    for g in ("breaker", "relay"):
+        for d in data["devices"]:
+            k = f"{g}:{d.get('row', '')}"
+            if d.get("group") == g and k not in keys:
+                keys.append(k)
+    return keys
+
+
+def ensure_layout(data):
+    have = layout_keys(data)
+    old = data.get("layout") or []
+    new = [k for k in old if k in have] + [k for k in have if k not in old]
+    if new != old:
+        data["layout"] = new
+        return True
+    return False
 
 
 def norm_cl(cl, n):
@@ -210,16 +231,17 @@ def export_xlsx(data):
     wb = Workbook()
     ws = wb.active
     ws.title = "Cores"
-    ws.append([c[0] for c in COLS])
+    pos = {k[2:]: i + 1 for i, k in enumerate(data.get("layout", [])) if k.startswith("t:")}
+    ws.append(["Шина"] + [c[0] for c in COLS])
     for c in ws[1]:
         c.font = Font(bold=True, color="FFFFFF")
         c.fill = PatternFill("solid", start_color="1F3A5F")
     for r in data["cores"]:
-        ws.append([r.get(k, "") for _, k in COLS])
-    ws.freeze_panes = "E2"
+        ws.append([pos.get(r.get("rail"), "")] + [r.get(k, "") for _, k in COLS])
+    ws.freeze_panes = "F2"
     ws.auto_filter.ref = ws.dimensions
     d = wb.create_sheet("Devices")
-    keys = ["id", "group", "row", "label", "poles", "rating", "circuit", "note", "device", "entity", "status"]
+    keys = ["id", "group", "row", "label", "poles", "rating", "circuit", "goes", "note", "device", "entity", "status"]
     d.append(keys)
     for r in data["devices"]:
         d.append([r.get(k, "") for k in keys])
@@ -378,10 +400,11 @@ class H(BaseHTTPRequestHandler):
                          "circuit": "", "note": "", "device": "", "entity": "", "status": "unknown"}
                     at = data["devices"].index(same[-1]) + 1 if same else len(data["devices"])
                     data["devices"].insert(at, d)
+                    ensure_layout(data)
                     save(data)
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{g} {row}",
                      "detail": f"added {d['label'] or d['id']}"})
-                return self.send(200, {"ok": True, "device": d, "devices": data["devices"]})
+                return self.send(200, {"ok": True, "device": d, "devices": data["devices"], "layout": data["layout"]})
             if p == "device_remove":
                 with lock:
                     data = load()
@@ -389,10 +412,11 @@ class H(BaseHTTPRequestHandler):
                     if not d:
                         return self.send(404, {"error": "no such device"})
                     data["devices"].remove(d)
+                    ensure_layout(data)
                     save(data)
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{d['group']} {d.get('row', '')}",
                      "detail": f"removed {d.get('label') or d['id']}" + (f" ({d['circuit']})" if d.get("circuit") else "")})
-                return self.send(200, {"ok": True, "devices": data["devices"]})
+                return self.send(200, {"ok": True, "devices": data["devices"], "layout": data["layout"]})
             if p == "row_rename":
                 to = str(req.get("to") or "").strip()
                 if not to:
@@ -402,11 +426,41 @@ class H(BaseHTTPRequestHandler):
                     ds = [x for x in data["devices"] if x.get("group") == req["group"] and x.get("row") == req["row"]]
                     for x in ds:
                         x["row"] = to
+                    old, new = f"{req['group']}:{req['row']}", f"{req['group']}:{to}"
+                    lay = data.get("layout", [])
+                    if old in lay and new not in lay:
+                        lay[lay.index(old)] = new
+                    ensure_layout(data)
                     save(data)
                 if ds and to != req["row"]:
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{req['group']} row",
                          "changes": {"row": [req["row"], to]}})
-                return self.send(200, {"ok": True, "devices": data["devices"]})
+                return self.send(200, {"ok": True, "devices": data["devices"], "layout": data["layout"]})
+            if p == "layout":
+                with lock:
+                    data = load()
+                    have, order = layout_keys(data), [str(k) for k in req.get("order", [])]
+                    if sorted(order) != sorted(have):
+                        return self.send(400, {"error": "layout must list every rail once"})
+                    old = data["layout"]
+                    data["layout"] = order
+                    save(data)
+                if old != order:
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": "шини",
+                         "changes": {"order": [" · ".join(old), " · ".join(order)]}})
+                return self.send(200, {"ok": True, "layout": data["layout"]})
+            if p == "rail":
+                with lock:
+                    data = load()
+                    r = next((x for x in data["rails"] if x["id"] == req.get("id")), None)
+                    if not r:
+                        return self.send(404, {"error": "no such rail"})
+                    old, new = r.get("name", ""), str(req.get("name", "")).strip()
+                    r["name"] = new
+                    save(data)
+                if old != new:
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"rail {r['id']}", "changes": {"name": [old, new]}})
+                return self.send(200, {"ok": True, "rails": data["rails"]})
             if p == "device":
                 with lock:
                     data = load()

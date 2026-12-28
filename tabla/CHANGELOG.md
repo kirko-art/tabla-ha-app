@@ -1,3 +1,11 @@
+## 0.1.13
+- Мапа shows the panel as 8 шини (DIN rails) numbered top to bottom: клеми, breaker rows and relay boards each in their own шина. Move a шина with ▲▼; rename it inline.
+- Клеми are labelled шина-клема (1-12 instead of A12) everywhere; table rail tabs are "Шина N".
+- Breakers: new "Оди кон · goes to" field with one or more points — клеми (1-12, ranges 1-12..1-14), relays, junction boxes or free text. Chips in the edit window, text in the table.
+- "Fed by" shown on клеми, relays and junction boxes; "No breaker" filter for клеми.
+- Wording: Стеги → Клеми, терминали → клеми.
+- Export: Cores sheet gets a Шина column; Devices sheet a goes column.
+
 ## 0.1.12
 - Bridge tags (Мост): terminals with the same tag are physically connected.
 - Табела: new Мост column — pick a tag from the list or type one; each tag gets its own colour.
