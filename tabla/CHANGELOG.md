@@ -1,3 +1,8 @@
+## 0.1.32
+- ○ Слободна on the Мапа: tap or drag across the клеми that are not connected to anything and mark them in one step. It sets kind Spare (now shown as Слободна) and status confirmed. The same button is in the клема window. Pick only marked клеми to remove the mark.
+- Free клеми have a striped tile, are named "1-7 · Слободна · cable" and no longer count under No HA entity or No breaker. Табела has a filter Слободни.
+- A warning shows when a клема is marked Слободна but something feeds it or it is connected, with a button to remove the mark.
+
 ## 0.1.31
 - Мапа: the name and type of each cable stand above its клеми. Point at a клема to see its name.
 - Клеми show number and name everywhere there is room: "1-13 · светло таван" instead of only "1-13". The name is the note; without a note it is the cable and the kind.
