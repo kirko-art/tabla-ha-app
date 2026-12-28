@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — low-voltage block mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec;--a:#c2571a;--b:#3d4654;--c:#7a3fa0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{padding:16px 20px;display:grid;gap:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:var(--pn);border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:12px 0 6px}.lab:first-child{margin-top:0}
+.rail{display:flex;gap:8px;align-items:flex-start}.grp{border:1px solid var(--ln2);border-radius:6px;padding:3px}.cells{display:flex;gap:2px}
+.k{width:36px;height:36px;border:1px solid var(--ln2);border-radius:4px;display:grid;place-items:center;font-size:12px;background:#fff}
+.lv{border-width:2px;border-color:var(--g)}.lv .k{border-top:4px solid var(--g)}.lv .cap{color:var(--g);font-weight:700}.cap{font-size:12px;padding:3px 3px 1px;color:var(--mu)}
+.sel{outline:2px solid var(--ac)}.sep{width:1px;background:var(--ln2);align-self:stretch;margin:0 4px}
+.chs span{display:inline-block;border:1px solid var(--ln2);border-radius:16px;padding:4px 11px;font-size:13px;margin-right:4px}.chs .on{background:var(--ink);color:#fff}
+.in{border:1px solid var(--ln2);border-radius:5px;padding:6px 8px;font-size:13px}.tok{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#efe9e1;margin-right:3px}.ph{color:#8d867e}
+.fed{padding:7px 10px;border:1px solid #e0c766;background:#fffbea;border-radius:6px;margin-top:8px;font-size:13px}.warn{padding:7px 10px;border:1px solid var(--ac);background:#fdeeea;border-radius:6px;margin-top:8px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:6px 7px;border-bottom:1px solid var(--ln);background:var(--hi)}td{border-bottom:1px solid var(--ln);padding:6px 7px}.gr td{background:var(--hi);font-weight:600}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--g)}
+.note{font-size:12px;color:var(--mu);margin:8px 0 0}
+</style></head><body><div class="wrap">
+<div class="card"><div class="lab">Мапа — Шина 7 (sample data; voltages are examples)</div><div class="rail" id="r"></div>
+<p class="note">V1–V16 sit before клема 1. Existing numbers and links on шина 7 do not change.</p></div>
+<div class="two"><div class="card"><div class="lab">Window — клема 7-V3</div>
+<div class="lab">Group A · V1–V5 (applies to all 5)</div><div class="chs"><span class="on">5 V</span><span>12 V</span><span>GND</span><span>unknown</span></div>
+<div class="lab">Влез · fed by (whole group)</div><div class="in"><span class="tok">Напојување 5 V</span> <span class="ph">+ power supply / text…</span></div>
+<div class="lab">Оди кон · goes to (only V3)</div><div class="in"><span class="tok">ESP board 1</span> <span class="ph">+ add…</span></div>
+<div class="fed">⚡ Fed by Напојување 5 V · Мост A: V1–V5</div>
+<div class="warn">⚠ Осигурувач 4-7 is 230 V. V3 is 5 V. Check this link. <span class="ph">(shown only on a mismatch)</span></div></div>
+<div class="card"><div class="lab">Табела › Клеми — Шина 7</div><table><tr><th>Клема</th><th>Voltage</th><th>Fed by</th><th>Оди кон</th></tr>
+<tr class="gr"><td colspan="4"><span class="dot" style="--g:var(--a)"></span>Мост A · V1–V5</td></tr><tr><td>7-V1</td><td>5 V</td><td>Напојување 5 V</td><td class="ph">—</td></tr><tr><td>7-V3</td><td>5 V</td><td>Напојување 5 V</td><td>ESP board 1</td></tr>
+<tr class="gr"><td colspan="4"><span class="dot" style="--g:var(--b)"></span>Мост B · V6–V11</td></tr><tr><td>7-V6</td><td>GND</td><td>Напојување 5 V, 12 V</td><td>ESP board 1</td></tr>
+<tr class="gr"><td colspan="4"><span class="dot" style="--g:var(--c)"></span>Мост C · V12–V16</td></tr><tr><td>7-V12</td><td>12 V</td><td>Напојување 12 V</td><td>LED driver</td></tr></table>
+<p class="note">Voltage starts as “unknown” until you measure it. A group can be split or changed if the bridges differ.</p></div></div>
+</div><script>
+const g=(n,a,b,c,s)=>`<div class="grp lv" style="--g:var(--${c})"><div class="cells">${Array.from({length:b-a+1},(_,i)=>`<div class="k${a+i==s?" sel":""}">V${a+i}</div>`).join("")}</div><div class="cap">${n}</div></div>`;
+document.getElementById("r").innerHTML=g("A · 5 V",1,5,"a",3)+g("B · GND",6,11,"b")+g("C · 12 V",12,16,"c")+'<div class="sep"></div>'+`<div class="grp"><div class="cells">${[1,2,3,4,5,6,7].map(n=>`<div class="k">${n}</div>`).join("")}</div><div class="cap">Кабел 01</div></div>`;
+</script></body></html>
