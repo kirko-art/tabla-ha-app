@@ -1,3 +1,9 @@
+## 0.1.14
+- Relays named "Релеј N" are now modules of 3 channels (K1–K3). Each channel has its own Влез (fed by), Излез (goes to), HA device, entity, note and status. K1 keeps the relay's existing data; other relays (e.g. "8-ch board") stay as they are.
+- Мапа shows each module as a block of 3 channels; Табела › Релеи has one row per channel, grouped by module. "+ Add" adds a whole module.
+- Fed by follows the chain: breaker → relay channel → клема.
+- Breakers are named шина-number (Осигурувач 4-7); Оди кон accepts "Релеј 4 K2" (one channel) or "Релеј 4" (all three).
+
 ## 0.1.13
 - Мапа shows the panel as 8 шини (DIN rails) numbered top to bottom: клеми, breaker rows and relay boards each in their own шина. Move a шина with ▲▼; rename it inline.
 - Клеми are labelled шина-клема (1-12 instead of A12) everywhere; table rail tabs are "Шина N".

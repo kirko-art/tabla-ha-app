@@ -35,7 +35,7 @@ DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate"
 CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge")
 BOX_FIELDS = ("name", "room", "location", "clemas", "note", "status")
 BOX_KEYS = ["id", "name", "room", "location", "clemas", "note", "status", "clema list"]
-DEV_FIELDS = ("label", "poles", "rating", "circuit", "goes", "note", "device", "entity", "status")
+DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "note", "device", "entity", "status")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
@@ -58,7 +58,7 @@ def load():
     with open(DB, encoding="utf-8") as f:
         data = json.load(f)
     data.setdefault("boxes", [])
-    if ensure_ports(data) | ensure_layout(data):
+    if ensure_ports(data) | ensure_channels(data) | ensure_layout(data):
         save(data)
     return data
 
@@ -105,6 +105,36 @@ def cl_parse(txt, n):
 
 
 PORTS = 24
+CHANNELS = 3
+MOD_RE = r"^(?:Релеј|Relay)\s*(\d+)$"
+
+
+def channel(mod_dev, k, **kw):
+    d = {"id": mod_dev["id"] if k == 1 else f"{mod_dev['id']}.{k}", "group": "relay", "row": mod_dev.get("row", ""),
+         "mod": mod_dev["mod"], "label": f"K{k}", "poles": 1, "rating": "", "circuit": "", "in": "", "goes": "", "note": "",
+         "device": mod_dev.get("device", ""), "entity": "", "status": "unknown"}
+    d.update(kw)
+    return d
+
+
+def ensure_channels(data):
+    """Relays named 'Релеј N' / 'Relay N' are modules of CHANNELS channels: K1 keeps the relay's id and data."""
+    import re
+    out, changed = [], False
+    for d in data["devices"]:
+        m = d.get("group") == "relay" and not d.get("mod") and re.match(MOD_RE, str(d.get("label", "")).strip())
+        if not m:
+            out.append(d)
+            continue
+        changed = True
+        d["mod"] = f"Релеј {m.group(1)}"
+        d["label"] = "K1"
+        d.setdefault("in", "")
+        out.append(d)
+        out += [channel(d, k) for k in range(2, CHANNELS + 1)]
+    if changed:
+        data["devices"] = out
+    return changed
 
 
 def next_id(data, group):
@@ -241,7 +271,7 @@ def export_xlsx(data):
     ws.freeze_panes = "F2"
     ws.auto_filter.ref = ws.dimensions
     d = wb.create_sheet("Devices")
-    keys = ["id", "group", "row", "label", "poles", "rating", "circuit", "goes", "note", "device", "entity", "status"]
+    keys = ["id", "group", "row", "mod", "label", "poles", "rating", "circuit", "in", "goes", "note", "device", "entity", "status"]
     d.append(keys)
     for r in data["devices"]:
         d.append([r.get(k, "") for k in keys])
@@ -396,6 +426,18 @@ class H(BaseHTTPRequestHandler):
                     data = load()
                     g, row = req["group"], str(req.get("row") or "").strip() or "Row 1"
                     same = [x for x in data["devices"] if x.get("group") == g and x.get("row") == row]
+                    if g == "relay" and (not same or same[-1].get("mod")):
+                        import re
+                        nums = [int(m.group(1)) for x in data["devices"] for m in [re.match(MOD_RE, str(x.get("mod", "")))] if m]
+                        mod = {"id": next_id(data, g), "row": row, "mod": f"Релеј {max(nums, default=0) + 1}", "device": ""}
+                        chs = [channel(mod, k) for k in range(1, CHANNELS + 1)]
+                        at = data["devices"].index(same[-1]) + 1 if same else len(data["devices"])
+                        data["devices"][at:at] = chs
+                        ensure_layout(data)
+                        save(data)
+                        log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"relay {row}",
+                             "detail": f"added {mod['mod']} ({CHANNELS} channels)"})
+                        return self.send(200, {"ok": True, "device": chs[0], "devices": data["devices"], "layout": data["layout"]})
                     d = {"id": next_id(data, g), "group": g, "row": row, "label": next_label(same, g), "poles": 1, "rating": "",
                          "circuit": "", "note": "", "device": "", "entity": "", "status": "unknown"}
                     at = data["devices"].index(same[-1]) + 1 if same else len(data["devices"])
@@ -415,7 +457,7 @@ class H(BaseHTTPRequestHandler):
                     ensure_layout(data)
                     save(data)
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"{d['group']} {d.get('row', '')}",
-                     "detail": f"removed {d.get('label') or d['id']}" + (f" ({d['circuit']})" if d.get("circuit") else "")})
+                     "detail": f"removed {(d['mod'] + ' · ') if d.get('mod') else ''}{d.get('label') or d['id']}" + (f" ({d['circuit']})" if d.get("circuit") else "")})
                 return self.send(200, {"ok": True, "devices": data["devices"], "layout": data["layout"]})
             if p == "row_rename":
                 to = str(req.get("to") or "").strip()
