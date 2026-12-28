@@ -1,3 +1,8 @@
+## 0.1.30
+- Fixed: on the Мапа some relays of a multi-channel board were hidden behind the next relay. All channels show again on every screen.
+- Fixed: on a phone, wide breakers and the RCD no longer overlap their neighbours or run off the edge.
+- Fixed: in the Табела the Status, Comment and Note columns had no width. They show again; scroll the table sideways on smaller screens.
+
 ## 0.1.29
 - Мост: bridges look like jumper bars on the Мапа. Neighbouring клеми share one bar with one name; low-voltage bars show their voltage.
 - ⛓ Мост: tap the клеми (or drag across them with a mouse) and connect them. The name is suggested: N, PE, L1.
