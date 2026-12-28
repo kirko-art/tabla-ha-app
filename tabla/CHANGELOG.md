@@ -1,3 +1,7 @@
+## 0.1.33
+- Low voltage colours: 5 V red, 12 V yellow, GND black, on the Мапа, in the windows and in Табела.
+- Status Check is orange, so it is not confused with 5 V. Red stays for warnings.
+
 ## 0.1.32
 - ○ Слободна on the Мапа: tap or drag across the клеми that are not connected to anything and mark them in one step. It sets kind Spare (now shown as Слободна) and status confirmed. The same button is in the клема window. Pick only marked клеми to remove the mark.
 - Free клеми have a striped tile, are named "1-7 · Слободна · cable" and no longer count under No HA entity or No breaker. Табела has a filter Слободни.
