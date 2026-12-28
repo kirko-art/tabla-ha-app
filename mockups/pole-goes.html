@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="mk"><head><meta charset="utf-8"><title>Табла — per-pole goes-to mockup</title>
+<style>
+:root{--bg:#e7e4df;--pn:#fff;--ink:#141210;--mu:#6b655e;--ln:#e2ddd6;--ln2:#cfc9c1;--ac:#c8371e;--hi:#f4f1ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 20px}.card{background:var(--pn);border:1px solid var(--ln2);border-radius:8px;padding:12px 14px}
+.lab{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu);font-weight:600;margin:12px 0 6px}
+.seg span{border:1px solid var(--ln2);border-radius:16px;padding:4px 11px;font-size:13px;background:#fff;margin-right:4px}.seg .on{background:var(--ink);color:#fff}
+.pole{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin-bottom:6px}.pole b{font-size:13px}.pole b small{display:block;color:var(--mu);font-weight:400;font-size:11px}
+.ch{border:1px solid var(--ln2);border-radius:6px;padding:4px 6px;min-height:34px;background:#fff}.tok{display:inline-block;border-radius:12px;padding:2px 9px;font-size:12px;background:#efe9e1;margin-right:3px}.tq{background:#e8f0f8}.ph{color:#b3ada5;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--mu);padding:6px 7px;border-bottom:1px solid var(--ln);background:var(--hi)}td{border-bottom:1px solid var(--ln);padding:6px 7px;vertical-align:top}
+.p{font-size:11px;color:var(--mu);font-weight:700;margin-right:4px}.note{font-size:12px;color:var(--mu);margin:8px 0 0}.new{outline:2px solid var(--ac);outline-offset:3px;border-radius:6px}
+</style></head><body><div class="grid">
+<div class="card"><div class="lab" style="margin-top:0">Breaker window — RCD, 3-pole (sample data)</div>
+<div class="lab">Poles</div><div class="seg"><span>1-pole</span><span>2-pole</span><span class="on">3-pole</span><span>4-pole</span></div>
+<div class="new"><div class="lab">Оди кон · goes to — per pole</div>
+<div class="pole"><b>L1<small>pole 1</small></b><div class="ch"><span class="tok">1-12</span><span class="tok">1-13</span> <span class="ph">+ add…</span></div></div>
+<div class="pole"><b>L2<small>pole 2</small></b><div class="ch"><span class="tok tq">Осигурувач 3-4</span> <span class="ph">+ add…</span></div></div>
+<div class="pole"><b>L3<small>pole 3</small></b><div class="ch"><span class="ph">+ add клема / релеј / осигурувач…</span></div></div></div>
+<p class="note">One row per pole (L1 L2 L3; 4-pole adds N). 1-pole breakers keep the single field as now. Fed by on a клема shows the pole: "Осигурувач RCD · L1".</p></div>
+<div class="card"><div class="lab" style="margin-top:0">Табела › Осигурувачи — Оди кон column</div>
+<table class="new"><tr><th>Number</th><th>Poles</th><th>Оди кон · goes to</th></tr>
+<tr><td><b>RCD</b></td><td>3</td><td><span class="p">L1</span>1-12, 1-13<br><span class="p">L2</span>Осигурувач 3-4<br><span class="p">L3</span><span class="ph">—</span></td></tr>
+<tr><td><b>7</b></td><td>1</td><td>1-20, Релеј 2 · K2</td></tr></table>
+<p class="note">Multi-pole rows show one line per pole; click to edit in the window. Existing Оди кон values become pole 1.</p></div>
+</div></body></html>
