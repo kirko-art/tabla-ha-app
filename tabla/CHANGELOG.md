@@ -1,3 +1,9 @@
+## 0.1.28
+- The Мапа uses the full width of the screen, with bigger клеми, осигурувачи and relays on laptops and large monitors.
+- Bigger windows with bigger text. On a large monitor the relay board window has three columns: contacts, input and supply, Home Assistant.
+- Phone: large клеми, one line per relay pin, Export / Import / History in a ⋯ menu, and buttons that jump to each шина.
+- The search bar stays at the top while you scroll.
+
 ## 0.1.27
 - Relay boards have two Home Assistant entities: the output (relay, COM / NO / NC) and the input (button, 5V / IN / GND), each with its live state.
 - Pick the device, the output or the input and the other two fill in from the same device, with node and IP. When a device has more than one possible output, you choose it.

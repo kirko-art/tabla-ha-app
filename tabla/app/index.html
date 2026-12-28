@@ -165,6 +165,22 @@ textarea.in{min-height:64px;padding:8px 12px;resize:vertical}.in:focus{outline:n
 .mf{display:flex;align-items:center;gap:8px;padding:12px 18px;border-top:1px solid var(--ln)}.mf .sp{flex:1}.mf .h{font-size:12px;color:var(--mu)}
 .mf .btn{white-space:nowrap}
 @media (max-width:700px){.ov{align-items:stretch}.md{width:100vw;max-height:none;border-radius:0}.mb{grid-template-columns:1fr}.mc+.mc{border-left:0;border-top:1px solid var(--ln)}.g2{grid-template-columns:1fr}.mf .h{display:none}.mh{padding:10px 12px}.mh .t{font-size:17px}}
+/* Screen sizes: phone up to 700, tablet 701-999, laptop 1000-1499, wide from 1500. */
+main,#det{max-width:none}main{padding:16px 24px 0}#det{padding:10px 24px 14px}
+.bar{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 0 4px;padding:6px 0}.acts{display:flex;gap:8px;flex:none}#dots,#jmp{display:none}.rail,#g-network{scroll-margin-top:70px}
+@media (min-width:701px){#q{flex-basis:120px}.brow{gap:6px}.brow>.br{flex:1 1 32px;max-width:92px}.brow>.mdl{flex:1 1 108px;max-width:300px}.brow>.mdl.stk .br.brd{width:100%}}
+@media (min-width:701px) and (max-width:999px){.bar .seg button,.bar .btn{padding:0 9px}.tm{width:29px;height:42px;font-size:14px}.cab.lvb .tm{width:36px}.br{min-height:60px;font-size:13px;padding:4px 3px}.md{width:97vw}.md .in,.md .pb{min-height:44px}.pin{grid-template-columns:46px 124px minmax(0,1fr)}.cdir button{padding:9px 8px}.pin .gch .gadd{min-width:0}}
+@media (min-width:1000px){.tm{width:30px;height:40px;font-size:14px}.cab.lvb .tm{width:38px}.br{min-height:64px;font-size:14px}.br.brd{min-height:40px}.mdl .mn{font-size:13px}.md{width:min(1200px,94vw)}}
+@media (min-width:1500px){h1{font-size:30px}.rh{font-size:16px}.cabs{gap:10px 8px}.tm{width:36px;height:48px;font-size:16px}.cab.lvb .tm{width:46px}.br{min-height:76px;font-size:16px}.br.brd{min-height:46px;font-size:16px;padding:0 12px}.brd small{font-size:13px}.mdl .mn{font-size:14px}.tm .btg{font-size:11px}
+.md{width:min(1560px,94vw);font-size:16px}.mh .t{font-size:24px}.mh .s,.md .mu{font-size:14px}.lab{font-size:13px}.md .in,.pb,.pl input{font-size:17px;min-height:48px}.md .gch .gadd{font-size:16px;height:44px}.pb code{font-size:15px}.gc,.pl .o,.chs button,.cabt button,.fed{font-size:15px}.pl .o code{font-size:14px}.mf .btn{font-size:16px;min-height:46px;padding:0 20px}
+.pin{margin-top:10px;grid-template-columns:56px 160px minmax(0,1fr)}.cdir button{font-size:14px;padding:9px 12px}.mb.b3{grid-template-columns:2fr 1fr}.b3 .mc:first-child{columns:2;column-gap:36px}.b3 .mc:first-child>*{break-inside:avoid}.b3 .cb{break-before:column;margin-top:0}}
+@media (max-width:700px){main{padding:10px 10px 0}.stats,#lg{display:none}.top{margin-bottom:2px}.bar{top:-50px}.bar .seg{flex:1}.bar .seg button{flex:1;min-height:42px;padding:0 6px;font-size:13px}#q{order:5;flex:1 1 100%;min-height:44px}
+#dots{display:block;min-width:46px;min-height:44px;font-size:20px}.acts{display:none;position:absolute;right:0;top:54px;z-index:7;flex-direction:column;padding:8px;background:var(--pn);border:1px solid var(--ln2);border-radius:10px;box-shadow:0 10px 24px #0003}.acts.o{display:flex}.acts .btn{min-width:150px;min-height:46px;text-align:left}
+#jmp{display:flex;order:9;flex:1 1 100%;gap:6px;overflow-x:auto;scrollbar-width:none}#jmp button{flex:none;min-height:38px;padding:0 13px;border:1px solid var(--ln2);border-radius:19px;background:var(--pn);font-size:13px}#jmp button.on{background:var(--ink);color:var(--bg)}body.tab #jmp{display:none}.rail,#g-network{scroll-margin-top:112px}
+.rail{padding:10px 8px}.shn b{white-space:nowrap}.cabs{gap:8px 0}.cab{width:100%;flex-wrap:wrap}.cab:not(.lvb):not(:has(.btg)){padding-bottom:2px!important}.tm,.cab.lvb .tm{flex:1 1 0;width:auto;min-width:calc((100% - 6px)/7);max-width:calc((100% - 6px)/7);height:44px;font-size:15px}
+.brow{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:6px}.bl{grid-column:1/-1}.br{min-height:60px;font-size:14px}.brow>.mdl{grid-column:span 3}.mdl .br.brd{width:auto;min-height:46px}.mdl:not(.stk) .mch{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}
+.mc{padding:12px 14px}.chs.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}.chs.st button{justify-content:center;padding:0 4px;min-height:44px;font-size:12.5px}.md .in{min-height:44px;font-size:16px}
+.md .pin{grid-template-columns:48px 112px minmax(0,1fr);gap:6px}.md .pin>:last-child{grid-column:auto}.cabf>div+div .lab{margin-top:12px}.pin .mu{font-size:11px;line-height:1.3}.cdir button{padding:9px 6px;font-size:11.5px}.pin .gch .gadd{min-width:0;height:44px;font-size:16px}.mf{gap:8px;padding:10px 14px}.mf .sp{display:none}.mf .btn{flex:1 1 auto;min-height:48px;padding:0 8px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <main>
@@ -174,9 +190,11 @@ textarea.in{min-height:64px;padding:8px 12px;resize:vertical}.in:focus{outline:n
 <div class="seg" role="group" aria-label="View"><button data-v="m" class="on">Мапа</button><button data-v="t">Табела</button></div>
 <div class="seg" role="group" aria-label="Colour by"><button data-m="s" class="on">Status</button><button data-m="k">Kind</button><button data-m="l">Live</button></div>
 <input id="q" type="search" placeholder="кујна, тераса, light.…" aria-label="Search">
-<a class="btn" href="api/export" download style="display:flex;align-items:center;text-decoration:none;color:inherit">Export</a>
+<button class="btn" id="dots" aria-label="More: export, import, history" aria-expanded="false">⋯</button>
+<div class="acts" id="acts"><a class="btn" href="api/export" download style="display:flex;align-items:center;text-decoration:none;color:inherit">Export</a>
 <label class="btn" style="display:flex;align-items:center">Import<input type="file" id="imp" accept=".xlsx" hidden></label>
-<button class="btn" id="hb">History</button>
+<button class="btn" id="hb">History</button></div>
+<div id="jmp" role="group" aria-label="Jump to шина"></div>
 </div>
 <div class="lg" id="lg"></div>
 <div id="map">
@@ -458,7 +476,7 @@ return `<span class="lab">Status</span><div class="chs st">${STAT.map(k=>`<butto
 ${CT.map(p=>`<div class="pin"><b>${PN[p]}</b><span class="cdir" role="group" aria-label="${PN[p]} direction">${[["in","Fed by"],["out","Goes to"]].map(([k,l])=>`<button data-cdir="${p}|${k}" class="${pDir(d,p)==k?"on":""}" aria-pressed="${pDir(d,p)==k}">${l}</button>`).join("")}</span>${chipsBox(p,PN[p],"+ осигурувач, клема, relay…")}</div>`).join("")}
 ${gap?`<div class="fed hv">${esc(gap)}</div>`:""}${is.length||os.length?`<div class="fed">⚡ ${is.map(p=>`${lab(p)} → <b>${PN[p]}</b>`).join(" + ")||'<span class="mu">no input yet</span>'} · ${esc(d.label)} · ${os.map(p=>`<b>${PN[p]}</b> → ${lab(p)}`).join(" · ")||'<span class="mu">no output yet</span>'}</div>`:""}
 ${hv&&lvo.length?`<div class="fed hv">⚠ ${esc(lvo.map(gLabel).join(", "))} is low voltage. This board is on the 230 V side. Check this link.</div>`:""}
-${[["Input — 3 screws next to the contacts · a клема each",[["v5","5V"],["sw","IN EXT"],["gx","GND EXT"]]],["Supply — 2 screws on the other end · a клема each",[["pp","VIN"],["pn","GND"]]]].map(([h,ps])=>`<span class="lab">${h}</span>`+ps.map(([p,l])=>`<div class="pin"><b>${PN[p]}</b><span class="mu">on the board: ${l}</span>${chipsBox(p,PN[p],d[p]?"change…":"+ клема, e.g. 2-V1")}</div>`).join("")).join("")}
+${[["Input — 3 screws next to the contacts · a клема each",[["v5","5V"],["sw","IN EXT"],["gx","GND EXT"]]],["Supply — 2 screws on the other end · a клема each",[["pp","VIN"],["pn","GND"]]]].map(([h,ps],i)=>`<span class="lab${i?"":" cb"}">${h}</span>`+ps.map(([p,l])=>`<div class="pin"><b>${PN[p]}</b><span class="mu">on the board: ${l}</span>${chipsBox(p,PN[p],d[p]?"change…":"+ клема, e.g. 2-V1")}</div>`).join("")).join("")}
 ${hvp.length?`<div class="fed hv">⚠ ${hvp.map(p=>PN[p]).join(", ")}: this клема is on the 230 V side. Check this link.</div>`:""}`}
 function distHTML(d){const m=sgMap(d),num=(k,l)=>`<div><label class="lab" for="p-${k}">${l}</label><input class="in" type="number" min="1" max="${k=="bars"?8:24}" id="p-${k}" data-pf="${k}" value="${esc(String(k=="bars"?dBars(d):dScr(d)))}"></div>`;
 return `<div class="g3">${num("bars","Bars")}${num("screws","Screws per bar")}<div><span class="lab">Conductor</span><div class="chs st">${[["N","N · нула"],["PE","PE"],["L","L"]].map(([k,l])=>`<button data-cond="${k}" class="${dCond(d)==k?"on":""}">${l}</button>`).join("")}</div></div></div>
@@ -469,7 +487,7 @@ const inp=(k,l)=>`<div><label class="lab" for="p-${k}">${l}</label><input class=
 const st=d.entity?S[d.entity]:undefined,dom=(d.entity||"").split(".")[0],sib=D.devices.filter(x=>x.group==g&&x.row==c.row&&(x.mod||"")==(c.mod||""));
 $("pop").innerHTML=`<div class="md" role="dialog" aria-modal="true" aria-label="Edit ${esc(cf.one)} ${esc(c.label)}">
 <div class="mh"><button class="nb" data-nav="-1" ${prev?"":"disabled"} aria-label="Previous">‹</button><div><div class="t">${isBrd(c)?esc(c.mod+" · "+bPos(c))+`<span class="stkr">${esc(c.label)}</span>`:(c.mod?esc(c.mod)+" · ":isDist(d)?"Разделник ":d.kind=="rcd"?"RCD ":/^[0-9]/.test(d.label||"")||!d.label?esc(cf.one[0].toUpperCase()+cf.one.slice(1))+" ":"")+esc(d.label||"")}${d.circuit?" · "+esc(d.circuit):""}</div><div class="s">${g!="network"?"Шина "+rowPos(g,c.row)+" · ":""}${esc(c.row||"")} · ${esc(c.id)}</div></div><button class="nb" data-nav="1" ${next?"":"disabled"} aria-label="Next">›</button><span class="sp"></span><button class="nb" data-x aria-label="Close">×</button></div>
-<div class="mb"><div class="mc">
+<div class="mb${isBrd(d)?" b3":""}"><div class="mc">
 ${isBrd(d)?brdHTML(d,c):`<div class="g2">${inp("label",c.mod?"Канал":"Number")}${c.mod?"<div></div>":g=="breaker"&&isDist(d)?"<div></div>":g=="breaker"?`<div><span class="lab">Poles</span><div class="chs st">${[1,2,3,4].map(n=>`<button data-pole="${n}" class="${(+d.poles||1)==n?"on":""}" aria-pressed="${(+d.poles||1)==n}">${n}-pole</button>`).join("")}</div></div>`:inp("rating",lab.rating||"Board / channels")}</div>
 ${g=="breaker"?`<span class="lab">Type</span><div class="chs st">${[["","⚡ Осигурувач"],["rcd","🛡 RCD"],["dist","▤ Разделник"]].map(([k,l])=>`<button data-bkind="${k}" class="${(d.kind||"")==k?"on":""}" aria-pressed="${(d.kind||"")==k}">${l}</button>`).join("")}</div>`:""}
 ${g=="breaker"&&!isDist(d)?`<div class="g2">${inp("rating",lab.rating)}<div></div></div>`:""}
@@ -730,7 +748,12 @@ $("fb").addEventListener("click",e=>{const sb=e.target.closest("[data-sec]");if(
 function setView(v){view=v;document.body.classList.toggle("tab",v=="t");document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle("on",x.dataset.v==v));if(v=="t")table();else draw()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 function close(){sel=null;draw()}
-function paint(){rails();devices()}
+function paint(){rails();devices();const b=[...document.querySelectorAll("#rails>.rail")].map(e=>e.querySelector(".shn b").textContent).concat("Мрежа").join("|");if($("jmp").dataset.v!=b){$("jmp").dataset.v=b;$("jmp").innerHTML=b.split("|").map((t,i)=>`<button data-j="${i}">${esc(t)}</button>`).join("")}jmpOn()}
+// Phone: buttons that jump to a шина, marking the one on screen.
+const jmpTo=()=>[...document.querySelectorAll("#rails>.rail"),$("g-network")];
+function jmpOn(){if(!$("jmp").offsetWidth)return;const end=innerHeight+scrollY>=document.documentElement.scrollHeight-4,t=jmpTo(),n=end?t.length-1:Math.max(0,t.findLastIndex(e=>e.getBoundingClientRect().top<=130));[...$("jmp").children].forEach((b,i)=>{if(b.classList.toggle("on",i==n)&&$("jmp").dataset.n!=n){$("jmp").dataset.n=n;$("jmp").scrollLeft=b.offsetLeft-$("jmp").offsetLeft-60}})}
+$("jmp").onclick=e=>{const b=e.target.closest("[data-j]");if(b)jmpTo()[b.dataset.j].scrollIntoView()};addEventListener("scroll",jmpOn,{passive:true});
+document.addEventListener("click",e=>{const o=!!e.target.closest("#dots")&&!$("acts").classList.contains("o");$("acts").classList.toggle("o",o);$("dots").setAttribute("aria-expanded",o)});
 function draw(){stats();paint();det()}
 document.addEventListener("change",async e=>{const el=e.target;if(!el.classList||!el.classList.contains("rni"))return;const v=el.value.trim();if(v==el.dataset.o)return;
 try{if(el.dataset.rname!==undefined){const r=await api("rail",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:el.dataset.rname,name:v})});D.rails=r.rails}
