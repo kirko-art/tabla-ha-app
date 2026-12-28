@@ -1,3 +1,8 @@
+## 0.1.19
+- Multi-pole breakers (e.g. RCD) get a separate Оди кон per pole: L/N for 2-pole, L1 L2 L3 for 3-pole, L1 L2 L3 N for 4-pole. Existing values stay on pole 1.
+- Fed by shows the pole ("Осигурувач RCD · L1"). Poles go up to 4.
+- Табела › Осигурувачи shows one line per pole for multi-pole breakers.
+
 ## 0.1.18
 - Fix: linking a panel cable to a point could get stuck (a confirmation dialog that the Home Assistant app may not show, and phone keyboards not sending Enter). Picking a cable from the list now links it at once.
 - Linking a cable to a point no longer overwrites the cable's description ("Cable from…"); the link is stored separately. A cable linked elsewhere is moved, with a note.

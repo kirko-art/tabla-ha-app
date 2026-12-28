@@ -59,7 +59,7 @@ def norm_outs(outs, data):
 
 def outs_text(outs):
     return "; ".join(f"{o['name'] or o['id']} → {o['kind']} {o['to']}".strip() for o in outs or [])
-DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "note", "device", "entity", "status")
+DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "note", "device", "entity", "status")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
@@ -295,7 +295,7 @@ def export_xlsx(data):
     ws.freeze_panes = "F2"
     ws.auto_filter.ref = ws.dimensions
     d = wb.create_sheet("Devices")
-    keys = ["id", "group", "row", "mod", "label", "poles", "rating", "circuit", "in", "goes", "note", "device", "entity", "status"]
+    keys = ["id", "group", "row", "mod", "label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "note", "device", "entity", "status"]
     d.append(keys)
     for r in data["devices"]:
         d.append([r.get(k, "") for k in keys])
