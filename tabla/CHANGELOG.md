@@ -1,4 +1,5 @@
 ## 0.1.34
+- Link fields: once something is connected, it takes the full width with its name and cable, and only a small + stays for adding another. Press the name to change it, × to remove it. Relay pins take one клема, so they have no +.
 - "Слободно · not used" can go into any link field: contacts and pins of a relay, outputs of an осигурувач, the feed of a клема. A real link replaces it.
 - ○ Слободно on the Мапа now also marks осигурувачи, relays and network ports. They are striped, have a filter in Табела and no longer count under No HA entity.
 - Low voltage: one клема per voltage and шина, for example "2 · 5 V". V1, V2… are gone. Type "2 5V" or choose it from the list. Bridged V клеми are merged once at start; links, notes and supplies are kept, and the old file stays as tabla-before-voltages.json.
