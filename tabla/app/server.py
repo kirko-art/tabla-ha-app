@@ -46,6 +46,11 @@ def term_text(n):
     return f"V{-n}" if isinstance(n, int) and n < 0 else n
 
 
+def core_name(c):
+    """Name in logs: a low-voltage terminal goes by its voltage."""
+    return f"{c['rail']} · {c['volt']}" if c["term"] < 0 and c.get("volt") else f"{c['rail']}-{term_text(c['term'])}"
+
+
 def term_parse(v):
     t = str(v).strip()
     return -int(t[1:]) if t[:1] in "VvВв" else int(v)
@@ -90,6 +95,7 @@ def set_bridge(data, was, name, cores):
 
 
 GOES = ("goes", "goes2", "goes3", "goes4")
+FREE = "x:free"  # "Слободно · not used": an empty slot in any link field
 
 
 # ---- single relay boards ("Relay 3 · Top", sticker 3T) ----
@@ -188,7 +194,7 @@ def near_ref(x, slot):
 
 def attach(b, pin, tok, way):
     """Add tok to a board pin from the other side. An empty contact takes the direction that is needed."""
-    cur = toks(b.get(pin))
+    cur = [t for t in toks(b.get(pin)) if t != FREE]
     if pin in CONTACTS:
         if way and way != pin_dir(b, pin):
             if cur:
@@ -208,7 +214,7 @@ def check_link(data, b, pin, tok):
         if not any(c["rail"] == rail and str(c["term"]) == n for c in data["cores"]):
             raise ValueError("no such terminal")
     if pin not in CONTACTS:
-        if not tok.startswith("t:"):
+        if not tok.startswith("t:") and tok != FREE:
             raise ValueError(f"{pin_name(b, pin)} links only to a клема")
         return
     if not tok.startswith("d:"):
@@ -300,7 +306,7 @@ def relink(data, old, who):
 def log_links(user, old, devs, cores):
     now = datetime.now().isoformat(timespec="seconds")
     od, oc = {d["id"]: d for d in old["devices"]}, {(c["rail"], c["term"]): c for c in old["cores"]}
-    for x, o, what in [(d, od[d["id"]], d["id"]) for d in devs] + [(c, oc[c["rail"], c["term"]], f"{c['rail']}-{term_text(c['term'])}") for c in cores]:
+    for x, o, what in [(d, od[d["id"]], d["id"]) for d in devs] + [(c, oc[c["rail"], c["term"]], core_name(c)) for c in cores]:
         log({"t": now, "user": user, "what": what, "changes": {k: [o.get(k) or "", v] for k, v in x.items() if v != o.get(k)}})
 
 
@@ -409,7 +415,7 @@ def load():
     with open(DB, encoding="utf-8") as f:
         data = json.load(f)
     data.setdefault("boxes", [])
-    if ensure_ports(data) | ensure_channels(data) | ensure_boards(data) | ensure_layout(data):
+    if ensure_ports(data) | ensure_channels(data) | ensure_boards(data) | ensure_layout(data) | ensure_voltages(data):
         save(data)
     return data
 
@@ -538,6 +544,57 @@ def ensure_boards(data):
     return True
 
 
+def ensure_voltages(data):
+    """Low-voltage terminals bridged on one rail are the same spot: keep one terminal per voltage and rail.
+    Links to the others move to the one that stays. Every value is kept."""
+    groups = {}
+    for c in data["cores"]:
+        if c["term"] < 0 and c.get("bridge"):
+            groups.setdefault((c["rail"], c["bridge"]), []).append(c)
+    groups = [g for g in groups.values() if len(g) > 1]
+    if not groups:
+        return False
+    bak = DB.replace(".json", "-before-voltages.json")
+    if os.path.exists(DB) and not os.path.exists(bak):
+        shutil.copy(DB, bak)
+    moved, gone = {}, []
+    for g in groups:
+        one = g[0]
+        for k in {k for c in g for k in c} - {"rail", "term", "core", "bridge", "status", "comment"}:
+            vals = list(dict.fromkeys(c[k] for c in g if c.get(k)))
+            if k in ("in", "goes"):
+                one[k] = "|".join(dict.fromkeys(t for v in vals for t in toks(v)))
+            elif k in ("note", "note2"):
+                one[k] = "; ".join(map(str, vals))
+            elif vals:
+                one[k] = vals[0]
+                if vals[1:]:  # one terminal has one value: the others go to the comment
+                    g[-1]["comment"] = "; ".join(filter(None, [g[-1].get("comment"), f"{k}: " + ", ".join(map(str, vals[1:]))]))
+        one["comment"] = "; ".join(dict.fromkeys(c["comment"] for c in g if c.get("comment")))
+        have = {c.get("status") for c in g}
+        one["status"] = next((x for x in ("confirmed", "check", "known") if x in have), "unknown")
+        for c in g[1:]:
+            moved[f"t:{c['rail']}:{c['term']}"] = f"t:{one['rail']}:{one['term']}"
+            gone.append(id(c))
+    data["cores"] = [c for c in data["cores"] if id(c) not in gone]
+    for g in groups:
+        if not any(c is not g[0] and c.get("bridge") == g[0]["bridge"] for c in data["cores"]):
+            g[0]["bridge"] = ""
+
+    def fix(v):
+        if isinstance(v, str) and any(t in v for t in moved):
+            return "\n".join((lambda k, e, ts: k + e + "|".join(dict.fromkeys(moved.get(t, t) for t in ts.split("|"))))(
+                *(ln.partition("=") if "=" in ln else ("", "", ln))) for ln in v.split("\n"))
+        if isinstance(v, list):
+            return [fix(x) for x in v]
+        return {k: fix(x) for k, x in v.items()} if isinstance(v, dict) else v
+    for x in data["devices"] + data.get("boxes", []) + data["cores"]:
+        x.update(fix(x))
+    log({"t": datetime.now().isoformat(timespec="seconds"), "user": "Табла", "what": "low voltage",
+         "detail": f"{sum(map(len, groups))} terminals became {len(groups)}: one per voltage and rail"})
+    return True
+
+
 def next_id(data, group):
     pre = {"breaker": "Q", "relay": "E", "network": "N"}.get(group, "X")
     ids = {x["id"] for x in data["devices"]}
@@ -585,6 +642,10 @@ def empty():
 
 
 def save(data):
+    for x in data["devices"] + data["cores"]:  # a slot with a real link is not free any more
+        for k in GOES + ("in",) + tuple(PINS):
+            if FREE in str(x.get(k) or "") and len(toks(x[k])) > 1:
+                x[k] = "|".join(t for t in toks(x[k]) if t != FREE)
     tmp = DB + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False)
@@ -890,7 +951,7 @@ class H(BaseHTTPRequestHandler):
                     ldevs = relink(data, old, c)[0] if c["term"] < 0 else []
                     save(data)
                 if changes:
-                    what = f"{req['rail']}{c['term']}" if c["term"] > 0 else f"{req['rail']}-{term_text(c['term'])}"
+                    what = f"{req['rail']}{c['term']}" if c["term"] > 0 else core_name(c)
                     if len(grp) > 1 and {"volt", "in"} & set(changes):
                         what += f" (group {c['bridge']}, {len(grp)} terminals)"
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": what, "changes": changes})
@@ -915,7 +976,7 @@ class H(BaseHTTPRequestHandler):
                             more.update({(x["rail"], x["term"]): x for x in xs})
                     save(data)
                 pos = {k[2:]: i + 1 for i, k in enumerate(data.get("layout") or []) if k.startswith("t:")}
-                names = lambda d, tag: ", ".join(f"{pos.get(x['rail'], x['rail'])}-{term_text(x['term'])}" for x in d["cores"] if tag and x.get("bridge") == tag)
+                names = lambda d, tag: ", ".join(core_name({**x, "rail": pos.get(x["rail"], x["rail"])}) for x in d["cores"] if tag and x.get("bridge") == tag)
                 ch = {"клеми": [names(old, was), names(data, name)]}
                 if was and was != name and len(cs) > 1:
                     ch["name"] = [was, name]
@@ -962,6 +1023,8 @@ class H(BaseHTTPRequestHandler):
                         return self.send(409, {"error": "this rail already has a low-voltage block"})
                     data["cores"] = [c for c in data["cores"] if c not in old]
                     new = lv_block(data, rail, groups)
+                    ensure_voltages(data)
+                    new = [c for c in data["cores"] if c["rail"] == rail and c["term"] < 0]
                     save(data)
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"rail {rail}",
                      "detail": f"low-voltage block: {len(new)} terminals" if new else "low-voltage block removed"})
