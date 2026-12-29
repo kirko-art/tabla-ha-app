@@ -36,9 +36,10 @@ HA = "http://supervisor/core/api"
 PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
 CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge", "volt", "in", "goes")
-BOX_FIELDS = ("type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status")
-BOX_KEYS = ["id", "type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "clema list", "lands", "switches"]
-OUT_KEYS = ("id", "name", "kind", "to", "target", "room", "location", "from", "entity", "status", "note")
+BOX_FIELDS = ("type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "lsh")
+BOX_KEYS = ["id", "type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "clema list", "lands", "switches", "lsh"]
+OUT_KEYS = ("id", "name", "kind", "to", "target", "room", "location", "from", "entity", "status", "note", "ctype")
+POINTS = ("кутија", "прекинувач", "приклучница")
 
 
 def term_text(n):
@@ -369,6 +370,43 @@ def lv_block(data, rail, groups):
     return out
 
 
+def norm_wires(wires):
+    """Wires of an output cable, in order: a = клема in the box, z = terminal at the other end."""
+    if isinstance(wires, str):
+        try:
+            wires = json.loads(wires or "[]")
+        except ValueError:
+            wires = []
+    res = [{k: str(w.get(k, "") or "").strip() for k in ("a", "z")} for w in (wires if isinstance(wires, list) else [])[:24] if isinstance(w, dict)]
+    while res and not (res[-1]["a"] or res[-1]["z"]):
+        res.pop()
+    return res
+
+
+def add_point(data, room, kind="кутија", name=""):
+    """A new box, switch or socket, after the others in its room."""
+    ids = {x["id"] for x in data["boxes"]}
+    n = len(ids) + 1
+    while f"J-{n}" in ids:
+        n += 1
+    b = {"id": f"J-{n}", "type": kind, "name": name, "room": room, "location": "", "clemas": 0, "note": "", "status": "unknown", "cl": []}
+    same = [x for x in data["boxes"] if x.get("room") == room]
+    data["boxes"].insert(data["boxes"].index(same[-1]) + 1 if same else len(data["boxes"]), b)
+    return b
+
+
+def make_points(outs, box, data):
+    """Output cables marked mk go to a point that does not exist yet: create it and link the cable."""
+    made = []
+    for o in outs or []:
+        if isinstance(o, dict) and o.get("mk") and not o.get("target") and o.get("kind") in POINTS and str(o.get("to") or "").strip():
+            made.append(add_point(data, str(o.get("room") or box.get("room") or "").strip(), o["kind"], str(o["to"]).strip()))
+            if o["kind"] == "приклучница":
+                made[-1]["sockets"] = "1"
+            o["target"] = made[-1]["id"]
+    return made
+
+
 def norm_outs(outs, data):
     """Output cables of a junction box: give each a unique id (O-n) and only known keys."""
     used = {o.get("id") for b in data.get("boxes", []) for o in b.get("outs", [])}
@@ -376,7 +414,12 @@ def norm_outs(outs, data):
     for o in outs or []:
         if not isinstance(o, dict):
             continue
+        wires = norm_wires(o.get("wires"))
         o = {k: str(o.get(k, "") or "").strip() for k in OUT_KEYS}
+        if not o["ctype"]:
+            del o["ctype"]
+        if wires:
+            o["wires"] = wires
         o["status"] = o["status"] or "unknown"
         if not o["id"] or o["id"] in {x["id"] for x in res}:
             n = 1
@@ -389,7 +432,10 @@ def norm_outs(outs, data):
 
 
 def outs_text(outs):
-    return "; ".join(f"{o['name'] or o['id']} → {o['kind']} {o['to']}".strip() for o in outs or [])
+    def one(o):
+        w = ", ".join(f"{i}: {x['a'] or '?'} → {x['z'].replace(FREE, 'Слободно') or '?'}" for i, x in enumerate(o.get("wires", []), 1) if x["a"] or x["z"])
+        return " ".join(x for x in (o["name"] or o["id"], o.get("ctype", ""), "→", o["kind"], o["to"], f"({w})" if w else "") if x)
+    return "; ".join(map(one, outs or []))
 DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status",
               "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw", "v5", "gx", "entin")
 COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable origin", "origin"), ("Cable", "ctype"),
@@ -793,10 +839,10 @@ def export_xlsx(data):
     for r in data.get("boxes", []):
         b.append([cl_text(r.get("cl", [])) if k == "clema list" else json.dumps(r.get("lands", {}), ensure_ascii=False) if k == "lands" else json.dumps(r.get("sws", []), ensure_ascii=False) if k == "switches" else r.get(k, "") for k in BOX_KEYS])
     o = wb.create_sheet("Outputs")
-    o.append(["box"] + list(OUT_KEYS))
+    o.append(["box"] + list(OUT_KEYS) + ["wires"])
     for r in data.get("boxes", []):
         for x in r.get("outs", []):
-            o.append([r["id"]] + [x.get(k, "") for k in OUT_KEYS])
+            o.append([r["id"]] + [x.get(k, "") for k in OUT_KEYS] + [json.dumps(x["wires"], ensure_ascii=False) if x.get("wires") else ""])
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
@@ -860,7 +906,7 @@ def import_xlsx(raw, data):
             for r in orows[1:]:
                 x = {oh[i]: ("" if v is None else str(v)) for i, v in enumerate(r) if i < len(oh) and oh[i]}
                 if x.get("box") in byid:
-                    byid[x["box"]].setdefault("outs", []).append({k: x.get(k, "") for k in OUT_KEYS})
+                    byid[x["box"]].setdefault("outs", []).append({**{k: x.get(k, "") for k in OUT_KEYS if k != "ctype" or x.get(k)}, **({"wires": norm_wires(x["wires"])} if x.get("wires") else {})})
         data["boxes"] = boxes
     return len(cores)
 
@@ -1177,13 +1223,7 @@ class H(BaseHTTPRequestHandler):
                 room = str(req.get("room") or "").strip()
                 with lock:
                     data = load()
-                    ids = {x["id"] for x in data["boxes"]}
-                    n = len(ids) + 1
-                    while f"J-{n}" in ids:
-                        n += 1
-                    b = {"id": f"J-{n}", "type": str(req.get("type") or "кутија"), "name": "", "room": room, "location": "", "clemas": 0, "note": "", "status": "unknown", "cl": []}
-                    same = [x for x in data["boxes"] if x.get("room") == room]
-                    data["boxes"].insert(data["boxes"].index(same[-1]) + 1 if same else len(data["boxes"]), b)
+                    b = add_point(data, room, str(req.get("type") or "кутија"))
                     save(data)
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"box {room or '—'}", "detail": f"added {b['id']}"})
                 return self.send(200, {"ok": True, "box": b, "boxes": data["boxes"]})
@@ -1213,7 +1253,9 @@ class H(BaseHTTPRequestHandler):
                     if cl != norm_cl(b.get("cl"), int(b.get("clemas") or 0)) and "cl" in req:
                         changes["clemas list"] = [cl_text(b.get("cl", [])), cl_text(cl)]
                     b["cl"] = cl
+                    made = []
                     if "outs" in req:
+                        made = make_points(req["outs"], b, data)
                         old = b.get("outs", [])
                         b["outs"] = []
                         new = norm_outs(req["outs"], data)
@@ -1222,7 +1264,8 @@ class H(BaseHTTPRequestHandler):
                             changes["output cables"] = ch
                         b["outs"] = new
                     if "sws" in req and isinstance(req["sws"], list):
-                        sws = [{"ctl": str(x.get("ctl", "")).strip(), "entity": str(x.get("entity", "")).strip(), "note": str(x.get("note", "")).strip()}
+                        sws = [{"ctl": str(x.get("ctl", "")).strip(), "entity": str(x.get("entity", "")).strip(), "note": str(x.get("note", "")).strip(),
+                                **({"type": x["type"]} if x.get("type") in ("n", "v") else {})}
                                for x in req["sws"] if isinstance(x, dict)]
                         if sws != b.get("sws", []):
                             changes["switches"] = [str(len(b.get("sws", []))), str(len(sws))]
@@ -1235,7 +1278,9 @@ class H(BaseHTTPRequestHandler):
                     save(data)
                 if changes:
                     log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": b.get("name") or b["id"], "changes": changes})
-                return self.send(200, {"ok": True, "box": b})
+                for x in made:
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"box {x['room'] or '—'}", "detail": f"added {x['id']} {x['name']}"})
+                return self.send(200, {"ok": True, "box": b, **({"boxes": data["boxes"]} if made else {})})
             if p == "toggle":
                 eid = req["entity_id"]
                 if eid.split(".")[0] not in ("light", "switch", "input_boolean", "fan"):

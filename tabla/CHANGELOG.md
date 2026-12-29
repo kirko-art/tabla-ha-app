@@ -1,3 +1,9 @@
+## 0.1.35
+- Boxes: an output cable can now go to any switch, socket or box you already have. Type a new name to create it. The cable then also shows in that point's window.
+- Output cables have a type (3×1.5, 3×2.5, 5×1.5, 5×2.5 or your own) and a line for each wire: from which клема in the box, to which клема at the other end. Leave wires empty until you know them.
+- Switches have клеми: обичен 2, наизменичен 3, вкрстен 4. Several switches can share one L. Wires can come from a box or straight from the panel.
+- A yellow-green wire that is not used as earth gets a warning.
+
 ## 0.1.34
 - Link fields: once something is connected, it takes the full width with its name and cable, and only a small + stays for adding another. Press the name to change it, × to remove it. Relay pins take one клема, so they have no +.
 - "Слободно · not used" can go into any link field: contacts and pins of a relay, outputs of an осигурувач, the feed of a клема. A real link replaces it.
