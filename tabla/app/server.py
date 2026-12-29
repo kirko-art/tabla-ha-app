@@ -8,6 +8,7 @@ import shutil
 import threading
 import time
 import urllib.request
+import zipfile
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
@@ -16,6 +17,7 @@ APP = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("TABLA_DATA", "/data")
 DB = os.path.join(DATA_DIR, "tabla.json")
 HIST = os.path.join(DATA_DIR, "history.jsonl")
+HOUSE = os.path.join(DATA_DIR, "house.json")
 def _token():
     """SUPERVISOR_TOKEN from the environment, or from s6-overlay's saved container environment."""
     for k in ("SUPERVISOR_TOKEN", "HASSIO_TOKEN"):
@@ -703,6 +705,56 @@ def log(entry):
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
+def _nums(v, n=None):
+    v = [float(x) for x in v]
+    if (n and len(v) != n) or any(x != x or abs(x) > 1000 for x in v):
+        raise ValueError("The house file has a wrong size or position")
+    return v
+
+
+def house_import(raw):
+    """A house export (zip, or house.json alone) → only what the plan needs: rooms, openings, yard and light positions (metres)."""
+    files = {}
+    if raw[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            for i in z.infolist():
+                n = i.filename.rsplit("/", 1)[-1]
+                if n in ("house.json", "entities.json") and n not in files:
+                    if i.file_size > 5_000_000:
+                        raise ValueError(n + " is too big")
+                    files[n] = json.loads(z.read(i))
+    else:
+        files["house.json"] = json.loads(raw)
+    h, ents = files.get("house.json"), files.get("entities.json") or {}
+    if not isinstance(h, dict) or not h.get("storeys"):
+        raise ValueError("No house.json with storeys in this file")
+    out = {"name": str(h.get("name") or ""), "storeys": [], "yard": None, "lights": []}
+    for s in h["storeys"]:
+        out["storeys"].append({
+            "id": str(s["id"]), "name": str(s.get("name") or s["id"]), "z": _nums([s.get("z") or 0])[0],
+            "rooms": [{"id": str(r["id"]), "name": str(r.get("name") or r["id"]), "area": str(r.get("ha_area") or ""),
+                       "rects": [_nums(q, 4) for q in r["rects"]]} for r in s.get("rooms") or []],
+            "openings": [{"t": str(o.get("type") or ""), "w": "x" if o.get("wall_runs") == "x" else "y", "at": _nums([o["at"]])[0], "span": _nums(o["span"], 2)}
+                         for o in s.get("openings") or [] if o.get("at") is not None and len(o.get("span") or []) == 2]})
+    y = h.get("yard")
+    if y and y.get("plot"):
+        out["yard"] = {"plot": [_nums(q, 2) for q in y["plot"]],
+                       "items": [{"name": str(i.get("name") or ""), "kind": str(i.get("kind") or ""), "box": _nums(i["box"], 4)} for i in y.get("items") or [] if len(i.get("box") or []) == 4]}
+    ids = {s["id"] for s in out["storeys"]} | ({"yard"} if out["yard"] else set())
+    for e in (ents.get("lights") or []) + (ents.get("other") or []):
+        if e.get("entity_id") and e.get("storey") in ids and len(e.get("xy") or []) == 2:
+            x, yy = _nums(e["xy"])
+            out["lights"].append({"e": str(e["entity_id"]), "name": str(e.get("name") or ""), "s": e["storey"], "x": x, "y": yy})
+    return out
+
+
+def load_house():
+    if not os.path.exists(HOUSE):
+        return None
+    with open(HOUSE, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def history(n=200):
     if not os.path.exists(HIST):
         return []
@@ -942,6 +994,9 @@ class H(BaseHTTPRequestHandler):
         if p == "data":
             with lock:
                 return self.send(200, load())
+        if p == "house":
+            with lock:
+                return self.send(200, {"house": load_house()})
         if p == "states":
             return self.send(200, {"live": bool(TOKEN), "states": {s["entity_id"]: s["state"] for s in states()}})
         if p == "entities":
@@ -973,7 +1028,32 @@ class H(BaseHTTPRequestHandler):
                     save(data)
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": "import", "detail": f"{n} cores"})
                 return self.send(200, {"ok": True, "cores": n})
+            if p == "house_import":
+                h = house_import(self.body())
+                with lock:
+                    with open(HOUSE + ".tmp", "w", encoding="utf-8") as f:
+                        json.dump(h, f, ensure_ascii=False)
+                    os.replace(HOUSE + ".tmp", HOUSE)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": "house plan",
+                     "detail": f"{len(h['storeys'])} floors, {len(h['lights'])} lights"})
+                return self.send(200, {"ok": True, "house": h})
             req = json.loads(self.body() or b"{}")
+            if p == "place":
+                k, v = str(req["key"]), req.get("place")
+                with lock:
+                    data = load()
+                    if not (k == "panel" or (k[:2] == "b:" and any(b["id"] == k[2:] for b in data["boxes"])) or re.fullmatch(r"e:[a-z_]+\.\w+", k)):
+                        return self.send(404, {"error": "nothing to place"})
+                    pl = data.setdefault("places", {})
+                    if v:
+                        x, y, z = _nums([v["x"], v["y"], v["z"]])
+                        pl[k] = {"s": str(v["s"]), "x": round(x, 2), "y": round(y, 2), "z": round(z, 2)}
+                    else:
+                        pl.pop(k, None)
+                    save(data)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": "place " + k,
+                     "detail": f"{pl[k]['s']} {pl[k]['x']}, {pl[k]['y']}, height {pl[k]['z']} m" if v else "removed"})
+                return self.send(200, {"ok": True, "places": pl})
             if p == "core":
                 with lock:
                     data = load()
@@ -1234,6 +1314,7 @@ class H(BaseHTTPRequestHandler):
                     if not b:
                         return self.send(404, {"error": "no such box"})
                     data["boxes"].remove(b)
+                    data.get("places", {}).pop("b:" + b["id"], None)
                     save(data)
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"box {b.get('room') or '—'}",
                      "detail": f"removed {b.get('name') or b['id']}"})

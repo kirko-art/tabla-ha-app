@@ -1,3 +1,11 @@
+## 0.1.36
+- New view **Кола**: one circuit as nodes, from the осигурувач through relays, клеми and boxes to the lights. What is on now is yellow, what is missing is red. Choose an осигурувач, relay, box, switch, room, клема or light at the top.
+- Drag from a dot to another dot to connect; press a wire to remove it. These are the same links as in Мапа and Табела.
+- Next to it, your house: the plan of each floor and 3D. Add your own plan as a file (house export .zip with `house.json` and `entities.json`); it stays in the app's data. Boxes without a place show dashed in their room: drag them to the right spot and set the height.
+- Press a node and its place lights up in the house, and the other way round. On a phone the two are tabs.
+- When a light клема has no HA entity and only one free light is in its room, the app offers to link it.
+- Fixed: the page did not load fully before the first import.
+
 ## 0.1.35
 - Boxes: an output cable can now go to any switch, socket or box you already have. Type a new name to create it. The cable then also shows in that point's window.
 - Output cables have a type (3×1.5, 3×2.5, 5×1.5, 5×2.5 or your own) and a line for each wire: from which клема in the box, to which клема at the other end. Leave wires empty until you know them.
