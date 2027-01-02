@@ -1,3 +1,11 @@
+## 0.1.39
+- Junction boxes are made of parts: клеми, клеми on two levels (12a front, 12b back), мост, N bar, PE, Wago connectors and loose wires. Add them with the ＋ buttons under the picture in the box window. Boxes you already have stay as they are.
+- The picture shows each wire in its colour: above the клема what comes in, below it what leaves. Press a клема to see its wires, label it or give it two levels.
+- A мост really connects: the circuit goes on through it in the wizard and in Кола. All places on a Wago are one point. N and PE are where a wire ends, so a circuit does not run on through them.
+- The wizard shows the same picture when it asks where a wire lands. Blue is offered N and yellow-green PE when the box has them.
+- "Number them in order" skips клеми that are bridged to a used one.
+- Excel export and import keep the parts.
+
 ## 0.1.38
 - Fixed: with the wizard open, the edit window opened behind it. It now opens on top, and the wizard shows what you save there and goes on when that answers its question.
 - Fixed: messages like "Непознато 7" were hidden behind the wizard on a phone.

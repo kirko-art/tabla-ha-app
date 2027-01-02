@@ -39,7 +39,7 @@ PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
 CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge", "volt", "in", "goes", "col")
 BOX_FIELDS = ("type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "lsh")
-BOX_KEYS = ["id", "type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "clema list", "lands", "switches", "lsh"]
+BOX_KEYS = ["id", "type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "clema list", "lands", "switches", "lsh", "parts"]
 OUT_KEYS = ("id", "name", "kind", "to", "target", "room", "location", "from", "entity", "status", "note", "ctype")
 POINTS = ("кутија", "прекинувач", "приклучница", "светилка", "уред")
 
@@ -495,6 +495,24 @@ def norm_cl(cl, n):
     return (cl + [{"what": "", "joins": ""} for _ in range(n)])[:n]
 
 
+TOK = re.compile(r"(\d+[ab]?|(N|PE|W\d+)(/\d+)?)$")
+
+
+def norm_parts(p, n):
+    """What a box holds besides numbered клеми: two = numbers with two levels (12a, 12b), br = bridges, n / pe = places on the N and PE bar, wg = sizes of the Wago connectors, ls = loose wires."""
+    p = p if isinstance(p, dict) else {}
+    num = lambda v, hi: max(0, min(hi, int(v))) if str(v or "").strip().isdigit() else 0
+    br = [list(dict.fromkeys(str(t) for t in b if TOK.match(str(t)))) for b in p.get("br") or [] if isinstance(b, list)]
+    res = {"two": sorted({str(num(x, 200)) for x in p.get("two") or [] if 0 < num(x, 200) <= n}, key=int), "br": [b for b in br if len(b) > 1][:60],
+           "n": num(p.get("n"), 60), "pe": num(p.get("pe"), 60), "wg": [num(x, 12) for x in p.get("wg") or []][:40],
+           "ls": [{"col": str(x.get("col") or "")[:4], "note": str(x.get("note") or "").strip()[:200]} for x in p.get("ls") or [] if isinstance(x, dict)][:60]}
+    return {k: v for k, v in res.items() if v}
+
+
+def parts_text(p):
+    return "; ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in (p or {}).items())
+
+
 def cl_text(cl):
     return "\n".join(f"{i}: {x['what']} — {x['joins']}" for i, x in enumerate(cl, 1) if x["what"] or x["joins"])
 
@@ -889,7 +907,7 @@ def export_xlsx(data):
     b = wb.create_sheet("Boxes")
     b.append(BOX_KEYS)
     for r in data.get("boxes", []):
-        b.append([cl_text(r.get("cl", [])) if k == "clema list" else json.dumps(r.get("lands", {}), ensure_ascii=False) if k == "lands" else json.dumps(r.get("sws", []), ensure_ascii=False) if k == "switches" else r.get(k, "") for k in BOX_KEYS])
+        b.append([cl_text(r.get("cl", [])) if k == "clema list" else json.dumps(r.get("lands", {}), ensure_ascii=False) if k == "lands" else json.dumps(r.get("sws", []), ensure_ascii=False) if k == "switches" else json.dumps(r.get("parts") or {}, ensure_ascii=False) if k == "parts" else r.get(k, "") for k in BOX_KEYS])
     o = wb.create_sheet("Outputs")
     o.append(["box"] + list(OUT_KEYS) + ["wires"])
     for r in data.get("boxes", []):
@@ -946,7 +964,7 @@ def import_xlsx(raw, data):
                 n = int(x.get("clemas") or 0)
                 boxes.append({"id": str(x["id"]), **{k: str(x.get(k, "")) for k in BOX_FIELDS}, "clemas": n,
                               "status": str(x.get("status") or "unknown"), "cl": cl_parse(x.get("clema list"), n)})
-                for k, j, dflt in (("lands", "lands", {}), ("sws", "switches", [])):
+                for k, j, dflt in (("lands", "lands", {}), ("sws", "switches", []), ("parts", "parts", {})):
                     try:
                         boxes[-1][k] = json.loads(x.get(j) or json.dumps(dflt))
                     except ValueError:
@@ -1352,6 +1370,10 @@ class H(BaseHTTPRequestHandler):
                     if cl != norm_cl(b.get("cl"), int(b.get("clemas") or 0)) and "cl" in req:
                         changes["clemas list"] = [cl_text(b.get("cl", [])), cl_text(cl)]
                     b["cl"] = cl
+                    parts = norm_parts(req["parts"] if "parts" in req else b.get("parts"), int(b.get("clemas") or 0))
+                    if parts != (b.get("parts") or {}):
+                        changes["parts"] = [parts_text(b.get("parts")), parts_text(parts)]
+                        b["parts"] = parts
                     made = []
                     if "outs" in req:
                         made = make_points(req["outs"], b, data)
