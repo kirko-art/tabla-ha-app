@@ -37,11 +37,11 @@ TOKEN = _token()
 HA = "http://supervisor/core/api"
 PORT = 8099
 DOMAINS = ("light", "switch", "binary_sensor", "input_boolean", "fan", "climate", "cover", "valve", "sensor")
-CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge", "volt", "in", "goes")
+CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity", "status", "comment", "bridge", "volt", "in", "goes", "col")
 BOX_FIELDS = ("type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "lsh")
 BOX_KEYS = ["id", "type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "clema list", "lands", "switches", "lsh"]
 OUT_KEYS = ("id", "name", "kind", "to", "target", "room", "location", "from", "entity", "status", "note", "ctype")
-POINTS = ("кутија", "прекинувач", "приклучница")
+POINTS = ("кутија", "прекинувач", "приклучница", "светилка", "уред")
 
 
 def term_text(n):
@@ -444,7 +444,7 @@ COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable o
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
         ("Status", "status"), ("Comment", "comment"), ("Bridge", "bridge"), ("Point", "point"),
-        ("Voltage", "volt"), ("Fed by", "in"), ("Goes to", "goes")]
+        ("Voltage", "volt"), ("Fed by", "in"), ("Goes to", "goes"), ("Wire colour", "col")]
 
 lock = threading.Lock()
 
@@ -1038,6 +1038,22 @@ class H(BaseHTTPRequestHandler):
                      "detail": f"{len(h['storeys'])} floors, {len(h['lights'])} lights"})
                 return self.send(200, {"ok": True, "house": h})
             req = json.loads(self.body() or b"{}")
+            if p == "unk":  # wizard: "Не знам" keeps a number and a label until the question is answered
+                k = str(req["key"])[:120]
+                with lock:
+                    data = load()
+                    u = data.setdefault("unk", {})
+                    if req.get("on", True):
+                        if k not in u:
+                            if not k.startswith("w:"):  # skipped wire colours are optional and get no number
+                                data["unkn"] = int(data.get("unkn") or 0) + 1
+                            u[k] = {"n": 0 if k.startswith("w:") else data["unkn"], "label": ""}
+                        if "label" in req:
+                            u[k]["label"] = str(req["label"]).strip()[:200]
+                    else:
+                        u.pop(k, None)
+                    save(data)
+                return self.send(200, {"ok": True, "unk": u})
             if p == "place":
                 k, v = str(req["key"]), req.get("place")
                 with lock:
@@ -1314,6 +1330,8 @@ class H(BaseHTTPRequestHandler):
                     if not b:
                         return self.send(404, {"error": "no such box"})
                     data["boxes"].remove(b)
+                    gone = {"w:" + str(o.get("id")) for o in b.get("outs") or []}
+                    data["unk"] = {k: x for k, x in (data.get("unk") or {}).items() if k not in gone and not k.startswith(f"o:{b['id']}/")}
                     data.get("places", {}).pop("b:" + b["id"], None)
                     save(data)
                 log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"box {b.get('room') or '—'}",

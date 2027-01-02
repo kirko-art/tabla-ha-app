@@ -1,3 +1,11 @@
+## 0.1.37
+- New: **Поврзи**, a step by step wizard. It follows one wire from the панел to its end, one question at a time: what feeds the клема, where the cable goes, on which клема in the box, what goes out from there, and which wires are on the lamp, socket or switch. Start with a шина, the осигурувачи or the relays.
+- **Не знам** on every question: it gets a number (Непознато 7) and you go on. Write the number on the wire, and answer later from the list **Непознати**.
+- It suggests the likely answer: the same осигурувач as the клема before, the next relay, the box in the same room, or numbering a whole cable in order.
+- Wire colours are optional. For a lamp brown → L and blue → N are filled in for you to check, and you can skip the step.
+- What is already entered is not asked. Press any line of the path to change it. On a wide screen the circuit is drawn next to the questions.
+- Lamps and other devices can now be points of their own, like switches and sockets: a cable from the панел can go straight to one.
+
 ## 0.1.36
 - New view **Кола**: one circuit as nodes, from the осигурувач through relays, клеми and boxes to the lights. What is on now is yellow, what is missing is red. Choose an осигурувач, relay, box, switch, room, клема or light at the top.
 - Drag from a dot to another dot to connect; press a wire to remove it. These are the same links as in Мапа and Табела.
