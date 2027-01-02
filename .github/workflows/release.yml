@@ -43,7 +43,7 @@ jobs:
           push: true
           build-args: BUILD_FROM=${{ steps.meta.outputs.base }}
           labels: |
-            io.hass.name=Табла
+            io.hass.name=Tabla
             io.hass.type=addon
             io.hass.arch=${{ matrix.arch }}
             io.hass.version=${{ steps.meta.outputs.version }}

@@ -22,4 +22,4 @@ Home Assistant app (add-on) that maps the owner's main electrical panel: termina
 Bump `version` in `tabla/config.yaml`, add to `tabla/CHANGELOG.md`, push, create GitHub release `v<version>`.
 
 ## Owner preferences
-Brief, direct answers. Show a mockup before building any visual change. Bilingual MK/EN labels are fine; UI terms from the panel stay in Macedonian.
+Brief, direct answers. Show a mockup before building any visual change. Everything the app shows is in English (since 0.1.40); Macedonian input is still understood, and stored type keys (кутија, светилка…) stay as they are.

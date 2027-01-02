@@ -1,4 +1,4 @@
-# Табла
+# Tabla
 
 Opens from the sidebar. Tap a terminal to see its cable and cores, edit any field and press Save.
 

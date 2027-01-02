@@ -1,3 +1,11 @@
+## 0.1.40
+- The box window opens with one line per wire: RCD, breaker, main panel, wire number, terminal in the box, end (socket, light, device). Solid lines are known, dashed ones still need something.
+- **＋ Add end** starts with the end: what the box feeds, then its terminal, then the wire number. Names already written in the panel are offered.
+- The wire number on each line can be changed; two wires then change places.
+- Red warning when a phase wire is on PE or N, or two phases meet on one terminal.
+- The picture of the box and all other fields are behind two lines, one press away.
+- The whole app is in English. Notes that have an English version show it; the Macedonian note is kept and search still finds it. Typing Macedonian names still works. A copy of the data is kept before the change.
+
 ## 0.1.39
 - Junction boxes are made of parts: клеми, клеми on two levels (12a front, 12b back), мост, N bar, PE, Wago connectors and loose wires. Add them with the ＋ buttons under the picture in the box window. Boxes you already have stay as they are.
 - The picture shows each wire in its colour: above the клема what comes in, below it what leaves. Press a клема to see its wires, label it or give it two levels.

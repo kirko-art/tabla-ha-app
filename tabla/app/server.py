@@ -1,4 +1,4 @@
-"""Табла — small HTTP backend for the Home Assistant app (ingress)."""
+"""Tabla — small HTTP backend for the Home Assistant app (ingress)."""
 import copy
 import io
 import json
@@ -41,7 +41,8 @@ CORE_FIELDS = ("note", "note2", "en", "kind", "room", "device", "relay", "entity
 BOX_FIELDS = ("type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "lsh")
 BOX_KEYS = ["id", "type", "name", "room", "location", "clemas", "sockets", "entity", "note", "status", "clema list", "lands", "switches", "lsh", "parts"]
 OUT_KEYS = ("id", "name", "kind", "to", "target", "room", "location", "from", "entity", "status", "note", "ctype")
-POINTS = ("кутија", "прекинувач", "приклучница", "светилка", "уред")
+KINDS = {"кутија": "box", "прекинувач": "switch", "приклучница": "socket", "светилка": "light", "уред": "device"}  # stored: shown
+POINTS = tuple(KINDS)
 
 
 def term_text(n):
@@ -98,7 +99,7 @@ def set_bridge(data, was, name, cores):
 
 
 GOES = ("goes", "goes2", "goes3", "goes4")
-FREE = "x:free"  # "Слободно · not used": an empty slot in any link field
+FREE = "x:free"  # "Free · not used": an empty slot in any link field
 
 
 # ---- single relay boards ("Relay 3 · Top", sticker 3T) ----
@@ -204,9 +205,9 @@ def attach(b, pin, tok, way):
                 raise ValueError(f"{pin_name(b, pin)} is set to “{'goes to' if way == 'in' else 'fed by'}”. Change it on the board first.")
             b[pin + "d"] = way
     elif way == "out" or not tok.startswith("t:"):
-        raise ValueError(f"{pin_name(b, pin)} links only to a клема")
+        raise ValueError(f"{pin_name(b, pin)} links only to a terminal")
     elif cur and cur != [tok]:
-        raise ValueError(f"{pin_name(b, pin)} already has a клема. Change it on the board.")
+        raise ValueError(f"{pin_name(b, pin)} already has a terminal. Change it on the board.")
     if tok not in cur:
         b[pin] = "|".join(cur + [tok])
 
@@ -218,7 +219,7 @@ def check_link(data, b, pin, tok):
             raise ValueError("no such terminal")
     if pin not in CONTACTS:
         if not tok.startswith("t:") and tok != FREE:
-            raise ValueError(f"{pin_name(b, pin)} links only to a клема")
+            raise ValueError(f"{pin_name(b, pin)} links only to a terminal")
         return
     if not tok.startswith("d:"):
         return
@@ -234,7 +235,7 @@ def check_link(data, b, pin, tok):
             raise ValueError(f"Choose COM, NO or NC of {x['label']}")
     elif x.get("kind") == "dist":
         if (pin_dir(b, pin) == "in" or nums) and (len(nums) != 2 or not 1 <= nums[0] <= int(x.get("bars") or 4) or not 1 <= nums[1] <= int(x.get("screws") or 9)):
-            raise ValueError("Choose a screw of the Разделник")
+            raise ValueError("Choose a screw of the distribution block")
     elif x.get("group") == "breaker":
         poles = min(int(x.get("poles") or 1), 4)
         if (nums and not 1 <= nums[0] <= poles) or (not nums and poles > 1 and pin_dir(b, pin) == "in"):
@@ -271,7 +272,7 @@ def relink(data, old, who):
             turned = pin_dir(was, pin) != pin_dir(who, pin)
             back = f"d:{who['id']}/{pin}"
             if pin not in CONTACTS and len(b) > 1:
-                raise ValueError(f"{pin_name(who, pin)} takes one клема")
+                raise ValueError(f"{pin_name(who, pin)} takes one terminal")
             for t in a:
                 e = board_pin(data, t)
                 if e and e[1] and (turned or t not in b):
@@ -298,7 +299,7 @@ def relink(data, old, who):
                         raise ValueError(f"Choose COM, NO or NC of {e[0]['label']}")
                     attach(e[0], e[1], near_ref(who, slot), {"in": "out", "sg": None}.get(slot[0], "in"))
         if "term" in who and any(board_pin(data, t) and t not in toks(was.get("in")) for t in toks(who.get("in"))):
-            raise ValueError("Set this on the relay board: its contact goes to this клема")
+            raise ValueError("Set this on the relay board: its contact goes to this terminal")
     project(data)
     devs = {d["id"]: d for d in old["devices"]}
     cores = {(c["rail"], c["term"]): c for c in old["cores"]}
@@ -314,7 +315,7 @@ def log_links(user, old, devs, cores):
 
 
 def feed_edit(data, tok, feed, add):
-    """Add or remove terminal token tok ('t:A:12') in the Оди кон of the device named by feed.
+    """Add or remove terminal token tok ('t:A:12') in the “goes to” of the device named by feed.
 
     feed is 'd:<id>', 'd:<id>/<pole>' or 'd:<id>/<bar>/<screw>'. Returns (device, {field: [old, new]}).
     """
@@ -373,7 +374,7 @@ def lv_block(data, rail, groups):
 
 
 def norm_wires(wires):
-    """Wires of an output cable, in order: a = клема in the box, z = terminal at the other end."""
+    """Wires of an output cable, in order: a = terminal in the box, z = terminal at the other end."""
     if isinstance(wires, str):
         try:
             wires = json.loads(wires or "[]")
@@ -402,7 +403,7 @@ def make_points(outs, box, data):
     made = []
     for o in outs or []:
         if isinstance(o, dict) and o.get("mk") and not o.get("target") and o.get("kind") in POINTS and str(o.get("to") or "").strip():
-            made.append(add_point(data, str(o.get("room") or box.get("room") or "").strip(), o["kind"], str(o["to"]).strip()))
+            made.append(add_point(data, str(o["room"] if "room" in o else box.get("room") or "").strip(), o["kind"], str(o["to"]).strip()))
             if o["kind"] == "приклучница":
                 made[-1]["sockets"] = "1"
             o["target"] = made[-1]["id"]
@@ -435,8 +436,8 @@ def norm_outs(outs, data):
 
 def outs_text(outs):
     def one(o):
-        w = ", ".join(f"{i}: {x['a'] or '?'} → {x['z'].replace(FREE, 'Слободно') or '?'}" for i, x in enumerate(o.get("wires", []), 1) if x["a"] or x["z"])
-        return " ".join(x for x in (o["name"] or o["id"], o.get("ctype", ""), "→", o["kind"], o["to"], f"({w})" if w else "") if x)
+        w = ", ".join(f"{i}: {x['a'] or '?'} → {x['z'].replace(FREE, 'Free') or '?'}" for i, x in enumerate(o.get("wires", []), 1) if x["a"] or x["z"])
+        return " ".join(x for x in (o["name"] or o["id"], o.get("ctype", ""), "→", KINDS.get(o["kind"], o["kind"]), o["to"], f"({w})" if w else "") if x)
     return "; ".join(map(one, outs or []))
 DEV_FIELDS = ("label", "poles", "rating", "circuit", "in", "goes", "goes2", "goes3", "goes4", "kind", "bars", "screws", "cond", "sg", "note", "device", "entity", "status",
               "node", "ip", "com", "comd", "no", "nod", "nc", "ncd", "pp", "pn", "sw", "v5", "gx", "entin")
@@ -444,9 +445,65 @@ COLS = [("Rail", "rail"), ("Terminal", "term"), ("Cable ID", "cable"), ("Cable o
         ("Core #", "core"), ("Note", "note"), ("Note 2", "note2"), ("Function (EN)", "en"), ("Kind", "kind"),
         ("Tabla_wires_1", "file"), ("Room", "room"), ("HA device", "device"), ("Relay / ESP", "relay"), ("HA entity", "entity"),
         ("Status", "status"), ("Comment", "comment"), ("Bridge", "bridge"), ("Point", "point"),
-        ("Voltage", "volt"), ("Fed by", "in"), ("Goes to", "goes"), ("Wire colour", "col")]
+        ("Voltage", "volt"), ("Fed by", "in"), ("Goes to", "goes"), ("Wire colour", "col"), ("Macedonian note", "mk")]
 
 lock = threading.Lock()
+
+
+CYR = re.compile("[\u0400-\u04ff]")
+
+
+def ensure_english(data):
+    """Notes with an English version show that one; the Macedonian note stays in mk. A copy of the data is kept first."""
+    cs = [c for c in data["cores"] if CYR.search(str(c.get("note") or "")) and str(c.get("en") or "").strip() and not CYR.search(str(c["en"]))]
+    os_ = [o for b in data["boxes"] for o in b.get("outs") or [] if re.fullmatch(r"\u041a\d+", str(o.get("name") or ""))]
+    if not cs and not os_:
+        return False
+    bak = DB.replace(".json", "-before-english.json")
+    if os.path.exists(DB) and not os.path.exists(bak):
+        shutil.copy(DB, bak)
+    for c in cs:
+        c.update({"mk": c["note"], "note": str(c["en"]).strip(), "en": ""})
+    for o in os_:
+        o["name"] = "K" + o["name"][1:]
+    return True
+
+
+def use_names(data, names):
+    """Replace names everywhere they are written ({old: new}); the old one stays in data["mk"] for search. Returns how many changed."""
+    names = {str(k).strip(): str(x).strip() for k, x in names.items() if str(k).strip() and str(x).strip() and str(k).strip() != str(x).strip()}
+    old = {}
+    for k, x in names.items():
+        if old.setdefault(x.casefold(), k).casefold() != k.casefold():
+            raise ValueError(f"Two names would both become “{x}”")
+    n = 0
+
+    def put(d, keys):
+        nonlocal n
+        for k in keys:
+            new = names.get(str(d.get(k) or "").strip())
+            if new:
+                if k == "note" and "term" in d:
+                    d["mk"] = d[k]
+                d[k] = new
+                n += 1
+    for c in data["cores"]:
+        put(c, ("origin", "note", "note2", "comment"))
+    for d in data["devices"]:
+        put(d, ("row", "note", "circuit"))
+    for x in data["rails"]:
+        put(x, ("name",))
+    for b in data["boxes"]:
+        put(b, ("name", "location", "note"))
+        for o in b.get("outs") or []:
+            put(o, ("to", "location", "note"))
+        for o in b.get("cl") or []:
+            put(o, ("what", "joins"))
+        for o in b.get("sws") or []:
+            put(o, ("ctl", "note"))
+    data["layout"] = [f"{g}:{names.get(x, x)}" if g != "t" else k for k in data.get("layout", []) for g, _, x in [k.partition(":")]]
+    data.setdefault("mk", {}).update({x: k for k, x in names.items()})
+    return n
 
 
 def load():
@@ -463,13 +520,13 @@ def load():
     with open(DB, encoding="utf-8") as f:
         data = json.load(f)
     data.setdefault("boxes", [])
-    if ensure_ports(data) | ensure_channels(data) | ensure_boards(data) | ensure_layout(data) | ensure_voltages(data):
+    if ensure_ports(data) | ensure_channels(data) | ensure_boards(data) | ensure_layout(data) | ensure_voltages(data) | ensure_english(data):
         save(data)
     return data
 
 
 def layout_keys(data):
-    """Every DIN rail (шина): terminal rails, then breaker rows, then relay rows (default order)."""
+    """Every DIN rail: terminal rails, then breaker rows, then relay rows (default order)."""
     keys = ["t:" + r["id"] for r in data["rails"]]
     for g in ("breaker", "relay"):
         for d in data["devices"]:
@@ -499,7 +556,7 @@ TOK = re.compile(r"(\d+[ab]?|(N|PE|W\d+)(/\d+)?)$")
 
 
 def norm_parts(p, n):
-    """What a box holds besides numbered клеми: two = numbers with two levels (12a, 12b), br = bridges, n / pe = places on the N and PE bar, wg = sizes of the Wago connectors, ls = loose wires."""
+    """What a box holds besides numbered terminals: two = numbers with two levels (12a, 12b), br = bridges, n / pe = places on the N and PE bar, wg = sizes of the Wago connectors, ls = loose wires."""
     p = p if isinstance(p, dict) else {}
     num = lambda v, hi: max(0, min(hi, int(v))) if str(v or "").strip().isdigit() else 0
     br = [list(dict.fromkeys(str(t) for t in b if TOK.match(str(t)))) for b in p.get("br") or [] if isinstance(b, list)]
@@ -550,7 +607,7 @@ def ensure_channels(data):
             out.append(d)
             continue
         changed = True
-        d["mod"] = f"Релеј {m.group(1)}"
+        d["mod"] = f"Relay {m.group(1)}"
         d["label"] = "K1"
         d.setdefault("in", "")
         out.append(d)
@@ -656,7 +713,7 @@ def ensure_voltages(data):
         return {k: fix(x) for k, x in v.items()} if isinstance(v, dict) else v
     for x in data["devices"] + data.get("boxes", []) + data["cores"]:
         x.update(fix(x))
-    log({"t": datetime.now().isoformat(timespec="seconds"), "user": "Табла", "what": "low voltage",
+    log({"t": datetime.now().isoformat(timespec="seconds"), "user": "Tabla", "what": "low voltage",
          "detail": f"{sum(map(len, groups))} terminals became {len(groups)}: one per voltage and rail"})
     return True
 
@@ -696,14 +753,14 @@ def ensure_ports(data):
     num = lambda d: int(d["label"]) if str(d.get("label", "")).isdigit() else 10 ** 6
     others = [d for d in data["devices"] if d.get("group") != "network"]
     data["devices"] = others + sorted((d for d in data["devices"] if d.get("group") == "network"), key=num)
-    log({"t": datetime.now().isoformat(timespec="seconds"), "user": "Табла", "what": "network",
+    log({"t": datetime.now().isoformat(timespec="seconds"), "user": "Tabla", "what": "network",
          "detail": "added empty patch ports " + ", ".join(added)})
     return True
 
 
 def empty():
-    rails = [{"id": "A", "name": "Горен ред горе"}, {"id": "B", "name": "Долен ред горе"},
-             {"id": "C", "name": "Горен ред доле"}, {"id": "D", "name": "Долен ред доле"}]
+    rails = [{"id": "A", "name": "Top, upper row"}, {"id": "B", "name": "Top, lower row"},
+             {"id": "C", "name": "Bottom, upper row"}, {"id": "D", "name": "Bottom, lower row"}]
     return {"version": 1, "rails": rails, "cores": [], "devices": [], "boxes": []}
 
 
@@ -890,7 +947,7 @@ def export_xlsx(data):
     ws = wb.active
     ws.title = "Cores"
     pos = {k[2:]: i + 1 for i, k in enumerate(data.get("layout", [])) if k.startswith("t:")}
-    ws.append(["Шина"] + [c[0] for c in COLS])
+    ws.append(["Rail no."] + [c[0] for c in COLS])
     for c in ws[1]:
         c.font = Font(bold=True, color="FFFFFF")
         c.fill = PatternFill("solid", start_color="1F3A5F")
@@ -1056,7 +1113,7 @@ class H(BaseHTTPRequestHandler):
                      "detail": f"{len(h['storeys'])} floors, {len(h['lights'])} lights"})
                 return self.send(200, {"ok": True, "house": h})
             req = json.loads(self.body() or b"{}")
-            if p == "unk":  # wizard: "Не знам" keeps a number and a label until the question is answered
+            if p == "unk":  # wizard: "Don't know" keeps a number and a label until the question is answered
                 k = str(req["key"])[:120]
                 with lock:
                     data = load()
@@ -1072,6 +1129,16 @@ class H(BaseHTTPRequestHandler):
                         u.pop(k, None)
                     save(data)
                 return self.send(200, {"ok": True, "unk": u})
+            if p == "names":
+                with lock:
+                    data = load()
+                    bak = DB.replace(".json", "-before-names.json")
+                    if not os.path.exists(bak):
+                        shutil.copy(DB, bak)
+                    n = use_names(data, req["names"])
+                    save(data)
+                log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": "names", "detail": f"{n} changed"})
+                return self.send(200, {"ok": True, "changed": n})
             if p == "place":
                 k, v = str(req["key"]), req.get("place")
                 with lock:
@@ -1137,11 +1204,11 @@ class H(BaseHTTPRequestHandler):
                     save(data)
                 pos = {k[2:]: i + 1 for i, k in enumerate(data.get("layout") or []) if k.startswith("t:")}
                 names = lambda d, tag: ", ".join(core_name({**x, "rail": pos.get(x["rail"], x["rail"])}) for x in d["cores"] if tag and x.get("bridge") == tag)
-                ch = {"клеми": [names(old, was), names(data, name)]}
+                ch = {"terminals": [names(old, was), names(data, name)]}
                 if was and was != name and len(cs) > 1:
                     ch["name"] = [was, name]
                 if pairs:
-                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"Мост {name or was}", "changes": ch})
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": f"Bridge {name or was}", "changes": ch})
                 log_links(self.user(), old, list(devs.values()), [])
                 more.update({(b["rail"], b["term"]): b for _, b in pairs})
                 return self.send(200, {"ok": True, "cores": list(more.values()), "devices": list(devs.values())})
@@ -1215,7 +1282,7 @@ class H(BaseHTTPRequestHandler):
                     if g == "relay" and (not same or same[-1].get("mod")):
                         import re
                         nums = [int(m.group(1)) for x in data["devices"] for m in [re.match(MOD_RE, str(x.get("mod", "")))] if m]
-                        mod = {"id": next_id(data, g), "row": row, "mod": f"Релеј {max(nums, default=0) + 1}", "device": ""}
+                        mod = {"id": next_id(data, g), "row": row, "mod": f"Relay {max(nums, default=0) + 1}", "device": ""}
                         chs = [channel(mod, k) for k in range(1, CHANNELS + 1)]
                         at = data["devices"].index(same[-1]) + 1 if same else len(data["devices"])
                         data["devices"][at:at] = chs
@@ -1299,7 +1366,7 @@ class H(BaseHTTPRequestHandler):
                     data["layout"] = order
                     save(data)
                 if old != order:
-                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": "шини",
+                    log({"t": datetime.now().isoformat(timespec="seconds"), "user": self.user(), "what": "rails",
                          "changes": {"order": [" · ".join(old), " · ".join(order)]}})
                 return self.send(200, {"ok": True, "layout": data["layout"]})
             if p == "rail":
@@ -1417,5 +1484,5 @@ class H(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     with lock:
         load()
-    print(f"Табла listening on {PORT}, live={'yes' if TOKEN else 'no'}")
+    print(f"Tabla listening on {PORT}, live={'yes' if TOKEN else 'no'}")
     ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
