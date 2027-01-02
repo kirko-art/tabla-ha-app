@@ -1,3 +1,8 @@
+## 0.1.38
+- Fixed: with the wizard open, the edit window opened behind it. It now opens on top, and the wizard shows what you save there and goes on when that answers its question.
+- Fixed: messages like "Непознато 7" were hidden behind the wizard on a phone.
+- Fixed: Esc in an edit window closed the wizard too.
+
 ## 0.1.37
 - New: **Поврзи**, a step by step wizard. It follows one wire from the панел to its end, one question at a time: what feeds the клема, where the cable goes, on which клема in the box, what goes out from there, and which wires are on the lamp, socket or switch. Start with a шина, the осигурувачи or the relays.
 - **Не знам** on every question: it gets a number (Непознато 7) and you go on. Write the number on the wire, and answer later from the list **Непознати**.
